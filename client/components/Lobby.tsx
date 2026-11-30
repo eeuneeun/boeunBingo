@@ -1,25 +1,54 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { request } from '@/lib/socket';
-import { useGame } from '@/store/gameStore';
+import { useState } from "react";
+import { request } from "@/lib/socket";
+import { GameType, useGame } from "@/store/gameStore";
+
+const GAME_TYPES: { value: GameType; label: string; desc: string }[] = [
+  { value: "number", label: "숫자 빙고", desc: "1~25 숫자" },
+  { value: "champion", label: "챔피언 빙고", desc: "롤 챔피언 25명" },
+];
 
 export default function Lobby() {
-  const [code, setCode] = useState('');
+  const [code, setCode] = useState("");
+  const [gameType, setGameType] = useState<GameType>("number");
+
   const error = useGame((s) => s.error);
   const setError = useGame((s) => s.setError);
 
   const run = async (event: string, payload?: object) => {
     setError(null);
     const res = await request(event, payload);
-    if (!res.ok) setError(res.error ?? '요청에 실패했습니다.');
+    if (!res.ok) setError(res.error ?? "요청에 실패했습니다.");
   };
 
   return (
     <div className="space-y-5">
+      <div className="space-y-2">
+        <p className="text-sm font-medium text-gray-700">게임 종류</p>
+        <div className="grid grid-cols-2 gap-2">
+          {GAME_TYPES.map((t) => (
+            <button
+              key={t.value}
+              type="button"
+              aria-pressed={gameType === t.value}
+              onClick={() => setGameType(t.value)}
+              className={`rounded-lg border p-3 text-left transition-colors ${
+                gameType === t.value
+                  ? "border-blue-600 bg-blue-50 text-blue-900"
+                  : "border-gray-300 text-gray-700 hover:border-gray-400"
+              }`}
+            >
+              <span className="block text-sm font-medium">{t.label}</span>
+              <span className="block text-xs opacity-70">{t.desc}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
       <button
         className="w-full rounded-lg bg-blue-600 p-3 font-medium text-white hover:bg-blue-700"
-        onClick={() => run('room:create')}
+        onClick={() => run("room:create", { gameType })}
       >
         방 만들기
       </button>
@@ -40,7 +69,7 @@ export default function Lobby() {
         />
         <button
           className="rounded-lg bg-gray-900 px-5 font-medium text-white hover:bg-black"
-          onClick={() => run('room:join', { roomId: code })}
+          onClick={() => run("room:join", { roomId: code })}
         >
           입장
         </button>

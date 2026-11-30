@@ -11,7 +11,7 @@ import { Server, Socket } from 'socket.io';
 import { AuthService } from '../auth/auth.service.js';
 import type { AuthUser } from '../auth/auth.types.js';
 import { config } from '../config.js';
-import type { Room } from './game.types.js';
+import type { GameType, Room } from './game.types.js';
 import { RoomService } from './room.service.js';
 
 const RECONNECT_GRACE_MS = 30_000;
@@ -74,10 +74,16 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
   }
 
   @SubscribeMessage('room:create')
-  create(@ConnectedSocket() client: Socket) {
+  create(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() body: { gameType?: GameType },
+  ) {
     return this.safe(() => {
       const user = this.userOf(client);
-      this.broadcast(this.rooms.create(user.id, user.nickname));
+      // 알 수 없는 값은 숫자 모드로 처리 (클라이언트 값을 그대로 믿지 않기)
+      const gameType: GameType =
+        body?.gameType === 'champion' ? 'champion' : 'number';
+      this.broadcast(this.rooms.create(user.id, user.nickname, gameType));
     });
   }
 

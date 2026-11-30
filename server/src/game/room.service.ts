@@ -1,13 +1,31 @@
 import { Injectable } from '@nestjs/common';
 import { countLines, isValidBoard, SIZE, WIN_LINES } from './bingo.logic.js';
-import type { Room, RoomView } from './game.types.js';
+import type { GameType, Room, RoomView } from './game.types.js';
+import { CHAMPION_KEYS } from './champions.data.js';
 
 @Injectable()
 export class RoomService {
   private readonly rooms = new Map<string, Room>();
   private readonly playerRoom = new Map<string, string>();
 
-  create(playerId: string, nickname: string): Room {
+  private makeItems(type: GameType): number[] {
+    const count = SIZE * SIZE;
+    if (type === 'number')
+      return Array.from({ length: count }, (_, i) => i + 1);
+    // 챔피언: 전체 key 목록에서 무작위로 25개 (Fisher-Yates)
+    const pool = [...CHAMPION_KEYS];
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    return pool.slice(0, count);
+  }
+
+  create(
+    playerId: string,
+    nickname: string,
+    gameType: GameType = 'number',
+  ): Room {
     this.assertNotInRoom(playerId);
     const room: Room = {
       id: this.newId(),
@@ -23,6 +41,8 @@ export class RoomService {
       marked: [],
       turnIndex: 0,
       winnerId: null,
+      gameType,
+      items: this.makeItems(gameType),
     };
     this.rooms.set(room.id, room);
     this.playerRoom.set(playerId, room.id);
@@ -54,7 +74,8 @@ export class RoomService {
   ready(playerId: string, board: unknown): Room {
     const room = this.roomOf(playerId);
     if (room.phase !== 'waiting') throw new Error('이미 시작된 게임입니다.');
-    if (!isValidBoard(board)) throw new Error('올바르지 않은 보드입니다.');
+    if (!isValidBoard(board, room.items))
+      throw new Error('올바르지 않은 보드입니다.');
     const me = room.players.find((p) => p.id === playerId)!;
     me.board = board;
     me.ready = true;
@@ -70,16 +91,11 @@ export class RoomService {
     if (room.phase !== 'playing') throw new Error('게임이 진행 중이 아닙니다.');
     if (room.players[room.turnIndex].id !== playerId)
       throw new Error('내 차례가 아닙니다.');
-    if (
-      typeof number !== 'number' ||
-      !Number.isInteger(number) ||
-      number < 1 ||
-      number > SIZE * SIZE
-    ) {
-      throw new Error('올바르지 않은 숫자입니다.');
+    if (typeof number !== 'number' || !room.items.includes(number)) {
+      throw new Error('올바르지 않은 항목입니다.');
     }
     if (room.marked.includes(number))
-      throw new Error('이미 선택된 숫자입니다.');
+      throw new Error('이미 선택된 항목입니다.');
 
     room.marked.push(number);
     const marked = new Set(room.marked);
@@ -123,6 +139,7 @@ export class RoomService {
   viewFor(room: Room, viewerId: string): RoomView {
     const marked = new Set(room.marked);
     const me = room.players.find((p) => p.id === viewerId);
+
     return {
       id: room.id,
       phase: room.phase,
@@ -140,6 +157,8 @@ export class RoomService {
         lines: p.board ? countLines(p.board, marked) : 0,
         marks: p.board ? p.board.map((n) => marked.has(n)) : null, // 숫자 대신 칠해진 여부만
       })),
+      gameType: room.gameType, // 추가
+      items: room.items,
     };
   }
 

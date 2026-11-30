@@ -1,5 +1,7 @@
 import { create } from "zustand";
 
+export type GameType = "number" | "champion";
+
 export type ChatMsg =
   | {
       id: string;
@@ -18,6 +20,8 @@ export interface RoomView {
   turnPlayerId: string | null;
   winnerId: string | null;
   myBoard: number[] | null;
+  gameType: GameType;
+  items: number[]; // 이 방의 25개 항목 (서버가 추첨)
   players: {
     id: string;
     nickname: string;
@@ -32,6 +36,7 @@ interface GameStore {
   myId: string | null;
   room: RoomView | null;
   error: string | null;
+
   setConnected: (connected: boolean, myId: string | null) => void;
   setRoom: (room: RoomView | null) => void;
   setError: (error: string | null) => void;

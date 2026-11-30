@@ -2,6 +2,7 @@
 
 import { request } from "@/lib/socket";
 import { useGame } from "@/store/gameStore";
+import ItemFace from "@/components/ItemFace";
 
 export default function Play() {
   const room = useGame((s) => s.room)!;
@@ -21,9 +22,12 @@ export default function Play() {
     if (!res.ok) setError(res.error ?? "요청에 실패했습니다.");
   };
 
+  const noun = room.gameType === "champion" ? "챔피언을" : "숫자를";
+
   let status = myTurn
-    ? "내 차례입니다. 숫자를 고르세요."
+    ? `내 차례입니다. ${noun} 고르세요.`
     : "상대의 차례입니다.";
+
   if (room.phase === "finished") {
     if (room.winnerId === "draw") status = "무승부입니다.";
     else status = room.winnerId === myId ? "승리했습니다!" : "패배했습니다.";
@@ -98,7 +102,7 @@ export default function Play() {
                 "disabled:cursor-not-allowed",
               ].join(" ")}
             >
-              {n}
+              <ItemFace id={n} gameType={room.gameType} marked={isMarked} />
               {isLast && (
                 <span className="bingo-burst absolute inset-0 rounded-lg border-2 border-amber-400" />
               )}
