@@ -32,6 +32,15 @@ export default function GameApp() {
     <main className="mx-auto max-w-md space-y-4 p-6">
       <header className="flex items-center justify-between text-sm">
         <span className="font-medium">{user.nickname}</span>
+        {room && (
+          <button
+            className="rounded-lg border border-gray-300 p-2 text-gray-700 hover:bg-gray-50"
+            style={{ fontSize: 10, width: 80, height: 30 }}
+            onClick={leave}
+          >
+            방 나가기
+          </button>
+        )}
         <button className="text-gray-500 underline" onClick={signOut}>
           로그아웃
         </button>
@@ -43,14 +52,6 @@ export default function GameApp() {
         <>
           {!room ? <Lobby /> : room.phase === "waiting" ? <Setup /> : <Play />}
           {room && <ChatBox key={room.id} />}
-          {room && (
-            <button
-              className="w-full rounded-lg border border-gray-300 p-3 text-gray-700 hover:bg-gray-50"
-              onClick={leave}
-            >
-              방 나가기
-            </button>
-          )}
         </>
       )}
     </main>

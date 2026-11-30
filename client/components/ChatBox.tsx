@@ -26,7 +26,7 @@ export default function ChatBox() {
   const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [input, setInput] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
-
+  const [chatBoxToggle, setChatBoxToggle] = useState(false);
   useEffect(() => {
     const onMsg = (m: ChatMsg) =>
       setMessages((prev) => [...prev.slice(-99), m]);
@@ -57,24 +57,39 @@ export default function ChatBox() {
   return (
     <div
       style={{
+        width: "100%",
+        maxWidth: 400,
         border: "1px solid #e5e5e5",
-        borderRadius: 8,
+        height: chatBoxToggle ? "500px" : "150px",
         overflow: "hidden",
+        borderRadius: 8,
         background: "#fff",
         fontSize: 13,
+        position: "fixed",
+        left: "calc(50% - 200px)",
+        bottom: 20,
       }}
+      className={chatBoxToggle ? `chatBoxToggle` : ``}
     >
       {/* 대화 영역 */}
       <div
         ref={listRef}
         style={{
-          height: 320,
+          width: 400,
+          height: chatBoxToggle ? "450px" : "100px",
           overflowY: "auto",
           background: "#b2c7d9",
           padding: "12px 10px",
           display: "flex",
           flexDirection: "column",
           gap: 4,
+          position: "absolute",
+          bottom: 50,
+          borderRadius: "9px 9px 0 0",
+        }}
+        onClick={(e) => {
+          setChatBoxToggle(!chatBoxToggle);
+          e.stopPropagation();
         }}
       >
         {messages.map((m, i) => {
@@ -164,12 +179,20 @@ export default function ChatBox() {
       {/* 입력 영역 */}
       <div
         style={{
+          width: "100%",
+          height: 50,
+          overflow: "hidden",
           display: "flex",
           alignItems: "center",
           gap: 6,
           padding: 8,
+          borderRadius: "0 0 9px 9px",
           background: "#fff",
           borderTop: "1px solid #e5e5e5",
+          position: "absolute",
+          bottom: 0,
+          left: 0,
+          right: 0,
         }}
       >
         <input

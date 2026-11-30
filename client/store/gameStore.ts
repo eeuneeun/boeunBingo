@@ -18,7 +18,13 @@ export interface RoomView {
   turnPlayerId: string | null;
   winnerId: string | null;
   myBoard: number[] | null;
-  players: { id: string; nickname: string; ready: boolean; lines: number }[];
+  players: {
+    id: string;
+    nickname: string;
+    ready: boolean;
+    lines: number;
+    marks: boolean[] | null;
+  }[];
 }
 
 interface GameStore {

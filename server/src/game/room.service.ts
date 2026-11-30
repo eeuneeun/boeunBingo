@@ -12,7 +12,14 @@ export class RoomService {
     const room: Room = {
       id: this.newId(),
       phase: 'waiting',
-      players: [{ id: playerId, nickname: this.cleanName(nickname), board: null, ready: false }],
+      players: [
+        {
+          id: playerId,
+          nickname: this.cleanName(nickname),
+          board: null,
+          ready: false,
+        },
+      ],
       marked: [],
       turnIndex: 0,
       winnerId: null,
@@ -29,7 +36,12 @@ export class RoomService {
     if (room.phase !== 'waiting' || room.players.length >= 2) {
       throw new Error('입장할 수 없는 방입니다.');
     }
-    room.players.push({ id: playerId, nickname: this.cleanName(nickname), board: null, ready: false });
+    room.players.push({
+      id: playerId,
+      nickname: this.cleanName(nickname),
+      board: null,
+      ready: false,
+    });
     this.playerRoom.set(playerId, room.id);
     return room;
   }
@@ -56,15 +68,24 @@ export class RoomService {
   pick(playerId: string, number: unknown): Room {
     const room = this.roomOf(playerId);
     if (room.phase !== 'playing') throw new Error('게임이 진행 중이 아닙니다.');
-    if (room.players[room.turnIndex].id !== playerId) throw new Error('내 차례가 아닙니다.');
-    if (typeof number !== 'number' || !Number.isInteger(number) || number < 1 || number > SIZE * SIZE) {
+    if (room.players[room.turnIndex].id !== playerId)
+      throw new Error('내 차례가 아닙니다.');
+    if (
+      typeof number !== 'number' ||
+      !Number.isInteger(number) ||
+      number < 1 ||
+      number > SIZE * SIZE
+    ) {
       throw new Error('올바르지 않은 숫자입니다.');
     }
-    if (room.marked.includes(number)) throw new Error('이미 선택된 숫자입니다.');
+    if (room.marked.includes(number))
+      throw new Error('이미 선택된 숫자입니다.');
 
     room.marked.push(number);
     const marked = new Set(room.marked);
-    const winners = room.players.filter((p) => countLines(p.board!, marked) >= WIN_LINES);
+    const winners = room.players.filter(
+      (p) => countLines(p.board!, marked) >= WIN_LINES,
+    );
 
     if (winners.length === 2) {
       room.phase = 'finished';
@@ -106,7 +127,10 @@ export class RoomService {
       id: room.id,
       phase: room.phase,
       marked: room.marked,
-      turnPlayerId: room.phase === 'playing' ? (room.players[room.turnIndex]?.id ?? null) : null,
+      turnPlayerId:
+        room.phase === 'playing'
+          ? (room.players[room.turnIndex]?.id ?? null)
+          : null,
       winnerId: room.winnerId,
       myBoard: me?.board ?? null,
       players: room.players.map((p) => ({
@@ -114,6 +138,7 @@ export class RoomService {
         nickname: p.nickname,
         ready: p.ready,
         lines: p.board ? countLines(p.board, marked) : 0,
+        marks: p.board ? p.board.map((n) => marked.has(n)) : null, // 숫자 대신 칠해진 여부만
       })),
     };
   }
@@ -125,18 +150,26 @@ export class RoomService {
   }
 
   private assertNotInRoom(playerId: string) {
-    if (this.playerRoom.has(playerId)) throw new Error('이미 방에 참여 중입니다.');
+    if (this.playerRoom.has(playerId))
+      throw new Error('이미 방에 참여 중입니다.');
   }
 
   private cleanName(nickname: string): string {
-    return String(nickname ?? '').trim().slice(0, 12) || '플레이어';
+    return (
+      String(nickname ?? '')
+        .trim()
+        .slice(0, 12) || '플레이어'
+    );
   }
 
   private newId(): string {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 헷갈리는 글자(O, 0, I, 1) 제외
     let id: string;
     do {
-      id = Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+      id = Array.from(
+        { length: 4 },
+        () => chars[Math.floor(Math.random() * chars.length)],
+      ).join('');
     } while (this.rooms.has(id));
     return id;
   }

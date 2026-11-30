@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { request } from '@/lib/socket';
-import { useGame } from '@/store/gameStore';
+import { useState } from "react";
+import { request } from "@/lib/socket";
+import { useGame } from "@/store/gameStore";
 
 function shuffled(): number[] {
   const a = Array.from({ length: 25 }, (_, i) => i + 1);
@@ -26,12 +26,15 @@ export default function Setup() {
 
   const sendReady = async () => {
     setError(null);
-    const res = await request('game:ready', { board });
-    if (!res.ok) setError(res.error ?? '요청에 실패했습니다.');
+    const res = await request("game:ready", { board });
+    if (!res.ok) setError(res.error ?? "요청에 실패했습니다.");
   };
 
   return (
-    <div className="space-y-5">
+    <div
+      className="space-y-5"
+      style={{ maxHeight: "calc(100vh - 250px)", overflowY: "auto" }}
+    >
       <div>
         <p className="text-sm text-gray-500">방 코드</p>
         <h2 className="text-3xl font-bold tracking-[0.3em]">{room.id}</h2>
@@ -42,10 +45,10 @@ export default function Setup() {
           <li key={p.id} className="flex justify-between">
             <span>
               {p.nickname}
-              {p.id === myId && ' (나)'}
+              {p.id === myId && " (나)"}
             </span>
-            <span className={p.ready ? 'text-green-600' : 'text-gray-400'}>
-              {p.ready ? '준비 완료' : '준비 중'}
+            <span className={p.ready ? "text-green-600" : "text-gray-400"}>
+              {p.ready ? "준비 완료" : "준비 중"}
             </span>
           </li>
         ))}

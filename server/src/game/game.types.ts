@@ -7,6 +7,16 @@ export interface Player {
   ready: boolean;
 }
 
+export interface PlayerView {
+  players: {
+    id: string;
+    nickname: string;
+    ready: boolean;
+    lines: number;
+    marks: boolean[] | null;
+  }[];
+}
+
 export interface Room {
   id: string;
   phase: Phase;
