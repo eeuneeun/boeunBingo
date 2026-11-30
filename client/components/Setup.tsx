@@ -55,8 +55,8 @@ export default function Setup() {
 
   return (
     <div
-      className="slim-scroll space-y-5"
-      style={{ maxHeight: "calc(100vh - 250px)", overflowY: "auto" }}
+      className="slim-scroll space-y-3 overflow-y-auto overflow-x-hidden pr-1"
+      style={{ height: "calc(100vh - 220px)" }}
     >
       <div>
         <p className="text-sm text-gray-500">

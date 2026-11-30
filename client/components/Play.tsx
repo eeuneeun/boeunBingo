@@ -35,8 +35,8 @@ export default function Play() {
 
   return (
     <div
-      className="space-y-3 overflow-y-auto pr-1"
-      style={{ maxHeight: "calc(100vh - 200px)" }}
+      className="space-y-3 overflow-y-auto overflow-x-hidden pr-1"
+      style={{ width: "100%", maxHeight: "calc(100vh - 220px)" }}
     >
       <div className="grid grid-cols-2 gap-3 text-sm">
         <div

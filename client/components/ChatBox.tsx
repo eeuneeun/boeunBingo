@@ -60,14 +60,15 @@ export default function ChatBox() {
         width: "100%",
         maxWidth: 400,
         border: "1px solid #e5e5e5",
-        height: chatBoxToggle ? "500px" : "150px",
+        height: chatBoxToggle ? "450px" : "150px",
         overflow: "hidden",
         borderRadius: 8,
         background: "#fff",
         fontSize: 13,
-        position: "fixed",
-        left: "calc(50% - 200px)",
-        bottom: 20,
+        position: "absolute",
+        left: "50%",
+        transform: "translateX(-50%)",
+        bottom: 0,
       }}
       className={chatBoxToggle ? `chatBoxToggle` : ``}
     >
@@ -75,8 +76,8 @@ export default function ChatBox() {
       <div
         ref={listRef}
         style={{
-          width: 400,
-          height: chatBoxToggle ? "450px" : "100px",
+          width: "100%",
+          height: chatBoxToggle ? "450px" : "150px",
           overflowY: "auto",
           background: "#b2c7d9",
           padding: "12px 10px",

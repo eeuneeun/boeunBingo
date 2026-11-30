@@ -29,7 +29,7 @@ export default function GameApp() {
   };
 
   return (
-    <main className="mx-auto max-w-md space-y-4 p-6">
+    <main className="mx-auto max-w-md space-y-4 p-3">
       <header className="flex items-center justify-between text-sm">
         <span className="font-medium">{user.nickname}</span>
         {room && (
