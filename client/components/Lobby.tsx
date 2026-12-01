@@ -52,6 +52,9 @@ export default function Lobby() {
       >
         방 만들기
       </button>
+      <p className="-mt-3 text-center text-xs text-gray-400">
+        최대 5명까지 함께할 수 있어요
+      </p>
 
       <div className="flex items-center gap-3 text-sm text-gray-400">
         <span className="h-px flex-1 bg-gray-200" />
@@ -65,7 +68,7 @@ export default function Lobby() {
           placeholder="방 코드"
           maxLength={4}
           value={code}
-          onChange={(e) => setCode(e.target.value)}
+          onChange={(e) => setCode(e.target.value.toUpperCase())}
         />
         <button
           className="rounded-lg bg-gray-900 px-5 font-medium text-white hover:bg-black"

@@ -12,13 +12,15 @@ export type ChatMsg =
       at: number;
     }
   | { id: string; type: "system"; message: string; at: number };
-
 export interface RoomView {
   id: string;
   phase: "waiting" | "playing" | "finished";
   marked: number[];
   turnPlayerId: string | null;
-  winnerId: string | null;
+  winnerId: string | null; // 단독 승리면 그 ID, 2명 이상 동시 빙고면 "draw"
+  winnerIds: string[]; // 실제 승리자 전체 (공동 승리 포함)
+  hostId: string; // 방장 (게임 시작 권한)
+  maxPlayers: number; // 방 정원 (5)
   myBoard: number[] | null;
   gameType: GameType;
   items: number[]; // 이 방의 25개 항목 (서버가 추첨)

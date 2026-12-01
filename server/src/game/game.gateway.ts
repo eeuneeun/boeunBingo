@@ -73,6 +73,22 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
     this.leaveTimers.set(user.id, timer);
   }
 
+  private announceResult(room: Room) {
+    const winners = room.players.filter((p) => room.winnerIds.includes(p.id));
+    if (winners.length === 0) {
+      this.announce(room, '게임이 종료되었습니다.');
+    } else if (winners.length > 1 && winners.length === room.players.length) {
+      this.announce(room, '무승부로 게임이 종료되었습니다.');
+    } else if (winners.length === 1) {
+      this.announce(room, `${winners[0].nickname}님이 승리했습니다!`);
+    } else {
+      this.announce(
+        room,
+        `${winners.map((p) => p.nickname).join(', ')}님이 공동 승리했습니다!`,
+      );
+    }
+  }
+
   @SubscribeMessage('room:create')
   create(
     @ConnectedSocket() client: Socket,
@@ -135,6 +151,16 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
     });
   }
 
+  @SubscribeMessage('game:start')
+  start(@ConnectedSocket() client: Socket) {
+    return this.safe(() => {
+      const user = this.userOf(client);
+      const room = this.rooms.start(user.id);
+      this.broadcast(room);
+      this.announce(room, '게임이 시작되었습니다!');
+    });
+  }
+
   @SubscribeMessage('game:pick')
   pick(
     @ConnectedSocket() client: Socket,
@@ -145,18 +171,21 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
       const before = this.rooms.findByPlayer(user.id)?.phase;
       const room = this.rooms.pick(user.id, body?.number);
       this.broadcast(room);
+      // if (before !== 'finished' && room.phase === 'finished') {
+      //   if (room.winnerId === 'draw') {
+      //     this.announce(room, '무승부로 게임이 종료되었습니다.');
+      //   } else {
+      //     const winner = room.players.find((p) => p.id === room.winnerId);
+      //     this.announce(
+      //       room,
+      //       winner
+      //         ? `${winner.nickname}님이 승리했습니다!`
+      //         : '게임이 종료되었습니다.',
+      //     );
+      //   }
+      // }
       if (before !== 'finished' && room.phase === 'finished') {
-        if (room.winnerId === 'draw') {
-          this.announce(room, '무승부로 게임이 종료되었습니다.');
-        } else {
-          const winner = room.players.find((p) => p.id === room.winnerId);
-          this.announce(
-            room,
-            winner
-              ? `${winner.nickname}님이 승리했습니다!`
-              : '게임이 종료되었습니다.',
-          );
-        }
+        this.announceResult(room);
       }
     });
   }
@@ -165,10 +194,14 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
   leave(@ConnectedSocket() client: Socket) {
     return this.safe(() => {
       const user = this.userOf(client);
+      const before = this.rooms.findByPlayer(user.id)?.phase;
       const room = this.rooms.leave(user.id);
       if (room) {
         this.broadcast(room);
         this.announce(room, `${user.nickname}님이 퇴장했습니다.`);
+        if (before === 'playing' && room.phase === 'finished') {
+          this.announceResult(room);
+        }
       }
     });
   }

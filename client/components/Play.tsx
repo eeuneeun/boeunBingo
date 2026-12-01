@@ -13,8 +13,18 @@ export default function Play() {
   const marked = new Set(room.marked);
   const lastPicked = room.marked[room.marked.length - 1];
   const myTurn = room.phase === "playing" && room.turnPlayerId === myId;
-  const me = room.players.find((p) => p.id === myId);
-  const opp = room.players.find((p) => p.id !== myId);
+  const turnPlayer = room.players.find((p) => p.id === room.turnPlayerId);
+  const opponents = room.players.filter((p) => p.id !== myId); // 변경: 최대 4명
+
+  // 변경: 승리자 목록 (서버가 winnerIds를 안 보내는 옛 버전과도 호환)
+  const winnerIds: string[] =
+    room.winnerIds ??
+    (room.winnerId === "draw"
+      ? room.players.map((p) => p.id)
+      : room.winnerId
+        ? [room.winnerId]
+        : []);
+  const winners = room.players.filter((p) => winnerIds.includes(p.id));
 
   const pick = async (n: number) => {
     setError(null);
@@ -26,11 +36,21 @@ export default function Play() {
 
   let status = myTurn
     ? `내 차례입니다. ${noun} 고르세요.`
-    : "상대의 차례입니다.";
+    : `${turnPlayer?.nickname ?? "다른 플레이어"}님의 차례입니다.`;
 
+  // 변경: 단독 승리 / 공동 승리 / 무승부(전원 동시 빙고) / 패배
   if (room.phase === "finished") {
-    if (room.winnerId === "draw") status = "무승부입니다.";
-    else status = room.winnerId === myId ? "승리했습니다!" : "패배했습니다.";
+    const everyoneWon =
+      winners.length > 1 && winners.length === room.players.length;
+    if (winners.length === 0) {
+      status = "게임이 종료되었습니다.";
+    } else if (everyoneWon) {
+      status = "무승부입니다.";
+    } else if (myId && winnerIds.includes(myId)) {
+      status = winners.length > 1 ? "공동 승리했습니다!" : "승리했습니다!";
+    } else {
+      status = `패배했습니다. (승자: ${winners.map((p) => p.nickname).join(", ")})`;
+    }
   }
 
   return (
@@ -38,27 +58,32 @@ export default function Play() {
       className="space-y-3 overflow-y-auto overflow-x-hidden pr-1"
       style={{ width: "100%", maxHeight: "calc(100vh - 220px)" }}
     >
-      <div className="grid grid-cols-2 gap-3 text-sm">
-        <div
-          className={`rounded-lg border p-3 ${
-            myTurn
-              ? "border-blue-500 bg-blue-50 text-blue-900"
-              : "border-gray-200 text-gray-700"
-          }`}
-        >
-          <span className="font-medium">{me?.nickname} (나)</span>
-          <span className="font-large">{me?.lines ?? 0}줄 완성</span>
-        </div>
-        <div
-          className={`rounded-lg border p-3 ${
-            room.phase === "playing" && !myTurn
-              ? "border-blue-500 bg-blue-50 text-blue-900"
-              : "border-gray-200 text-gray-700"
-          }`}
-        >
-          <span className="font-medium">{opp?.nickname ?? "상대 없음"}</span>
-          <span className="font-large">{opp?.lines ?? 0}줄 완성</span>
-        </div>
+      {/* 변경: 플레이어 전원 카드 */}
+      <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">
+        {room.players.map((p) => {
+          const isTurn = room.phase === "playing" && room.turnPlayerId === p.id;
+          const isWinner =
+            room.phase === "finished" && winnerIds.includes(p.id);
+          return (
+            <div
+              key={p.id}
+              className={[
+                "rounded-lg border p-2",
+                isWinner
+                  ? "border-amber-400 bg-amber-50 text-amber-900"
+                  : isTurn
+                    ? "border-blue-500 bg-blue-50 text-blue-900"
+                    : "border-gray-200 text-gray-700",
+              ].join(" ")}
+            >
+              <span className="block truncate font-medium">
+                {p.nickname}
+                {p.id === myId && " (나)"}
+              </span>
+              <span className="block text-xs">{p.lines}줄 완성</span>
+            </div>
+          );
+        })}
       </div>
 
       <p className="text-lg font-semibold">{status}</p>
@@ -113,26 +138,36 @@ export default function Play() {
 
       {error && <p className="text-sm text-red-600">{error}</p>}
 
-      {room.phase !== "waiting" && opp?.marks && (
-        <div>
-          <p className="mb-1 text-xs text-gray-500">{opp.nickname}의 판</p>
-          <div
-            className="grid max-w-[120px] grid-cols-5 gap-0.5"
-            role="img"
-            aria-label={`${opp.nickname}의 판, ${opp.lines}줄 완성`}
-          >
-            {opp.marks.map((on, i) => (
-              <div
-                key={i}
-                className={[
-                  "aspect-square rounded-md border transition-colors duration-300",
-                  on
-                    ? "border-blue-600 bg-blue-600"
-                    : "border-gray-300 bg-white",
-                ].join(" ")}
-              />
-            ))}
-          </div>
+      {/* 변경: 상대 보드 여러 개 (숫자 없이 칠해진 칸만) */}
+      {room.phase !== "waiting" && opponents.length > 0 && (
+        <div className="grid grid-cols-2 gap-3">
+          {opponents.map(
+            (opp) =>
+              opp.marks && (
+                <div key={opp.id}>
+                  <p className="mb-1 truncate text-xs text-gray-500">
+                    {opp.nickname}의 판 · {opp.lines}줄
+                  </p>
+                  <div
+                    className="grid max-w-[120px] grid-cols-5 gap-0.5"
+                    role="img"
+                    aria-label={`${opp.nickname}의 판, ${opp.lines}줄 완성`}
+                  >
+                    {opp.marks.map((on, i) => (
+                      <div
+                        key={i}
+                        className={[
+                          "aspect-square rounded-md border transition-colors duration-300",
+                          on
+                            ? "border-blue-600 bg-blue-600"
+                            : "border-gray-300 bg-white",
+                        ].join(" ")}
+                      />
+                    ))}
+                  </div>
+                </div>
+              ),
+          )}
         </div>
       )}
     </div>
