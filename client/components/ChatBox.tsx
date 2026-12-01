@@ -21,26 +21,78 @@ const formatTime = (at: number) =>
     minute: "2-digit",
   });
 
+// 채팅 열기 아이콘 (말풍선)
+function ChatIcon() {
+  return (
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+    </svg>
+  );
+}
+
+// 채팅 닫기 아이콘 (X)
+function CloseIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M18 6 6 18" />
+      <path d="m6 6 12 12" />
+    </svg>
+  );
+}
+
 export default function ChatBox() {
-  const myId = useGame((s) => s.myId); // 내 메시지 구분용 (아래 참고)
+  const myId = useGame((s) => s.myId); // 내 메시지 구분용
   const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [input, setInput] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
-  const [chatBoxToggle, setChatBoxToggle] = useState(false);
+  const [chatBoxToggle, setChatBoxToggle] = useState(false); // 높이 확대/축소
+  const [open, setOpen] = useState(false); // 채팅창 열림/닫힘 (처음엔 닫힘)
+  const [unread, setUnread] = useState(0); // 닫혀 있는 동안 도착한 메시지 수
+  const openRef = useRef(open);
+
   useEffect(() => {
-    const onMsg = (m: ChatMsg) =>
+    openRef.current = open;
+    if (open) setUnread(0);
+  }, [open]);
+
+  // 닫혀 있어도 이 컴포넌트는 계속 살아 있어서 메시지를 계속 받는다.
+  useEffect(() => {
+    const onMsg = (m: ChatMsg) => {
       setMessages((prev) => [...prev.slice(-99), m]);
+      const mine = m.type === "user" && m.userId === useGame.getState().myId;
+      if (!openRef.current && !mine) setUnread((n) => n + 1);
+    };
     socket.on("chat:message", onMsg);
     return () => {
       socket.off("chat:message", onMsg);
     };
   }, []);
 
-  // 페이지 전체가 아니라 채팅 목록만 맨 아래로 스크롤
+  // 페이지 전체가 아니라 채팅 목록만 맨 아래로 스크롤 (열릴 때도 실행)
   useEffect(() => {
     const el = listRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [messages]);
+  }, [messages, open]);
 
   const send = () => {
     if (!input.trim()) return;
@@ -54,30 +106,107 @@ export default function ChatBox() {
     setInput("");
   };
 
+  // 닫힌 상태: 화면 오른쪽 아래에 열기 아이콘만 보인다.
+  if (!open) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label="채팅 열기"
+        style={{
+          position: "absolute",
+          right: 16,
+          bottom: 16,
+          width: 48,
+          height: 48,
+          borderRadius: "50%",
+          border: "none",
+          background: "#fee500",
+          color: "#191919",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          boxShadow: "0 2px 8px rgba(0,0,0,0.25)",
+          cursor: "pointer",
+          zIndex: 50,
+        }}
+      >
+        <ChatIcon />
+        {unread > 0 && (
+          <span
+            style={{
+              position: "absolute",
+              top: -4,
+              right: -4,
+              minWidth: 18,
+              height: 18,
+              padding: "0 5px",
+              borderRadius: 9,
+              background: "#e5484d",
+              color: "#fff",
+              fontSize: 11,
+              fontWeight: 700,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            {unread > 99 ? "99+" : unread}
+          </span>
+        )}
+      </button>
+    );
+  }
+
+  // 열린 상태
   return (
     <div
       style={{
+        position: "relative",
+        flex: "none",
         width: "100%",
         maxWidth: 400,
+        margin: "0 auto",
         border: "1px solid #e5e5e5",
-        height: chatBoxToggle ? "450px" : "150px",
+        // 작은 화면에서 펼쳐도 게임 영역이 사라지지 않게 화면의 60%까지만
+        height: chatBoxToggle ? "min(450px, 60dvh)" : "150px",
         overflow: "hidden",
         borderRadius: 8,
         background: "#fff",
         fontSize: 13,
-        position: "absolute",
-        left: "50%",
-        transform: "translateX(-50%)",
-        bottom: 0,
       }}
-      className={chatBoxToggle ? `chatBoxToggle` : ``}
     >
-      {/* 대화 영역 */}
+      {/* 닫기 아이콘 */}
+      <button
+        type="button"
+        onClick={() => setOpen(false)}
+        aria-label="채팅 닫기"
+        style={{
+          position: "absolute",
+          top: 6,
+          right: 14,
+          zIndex: 2,
+          width: 28,
+          height: 28,
+          borderRadius: "50%",
+          border: "none",
+          background: "rgba(0,0,0,0.25)",
+          color: "#fff",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          cursor: "pointer",
+        }}
+      >
+        <CloseIcon />
+      </button>
+
+      {/* 대화 영역 (누르면 높이 확대/축소) */}
       <div
         ref={listRef}
         style={{
           width: "100%",
-          height: chatBoxToggle ? "450px" : "150px",
+          top: 0, // 변경: height 대신 위쪽 고정
           overflowY: "auto",
           background: "#b2c7d9",
           padding: "12px 10px",

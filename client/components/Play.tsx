@@ -54,10 +54,7 @@ export default function Play() {
   }
 
   return (
-    <div
-      className="space-y-3 overflow-y-auto overflow-x-hidden pr-1"
-      style={{ width: "100%", maxHeight: "calc(100vh - 220px)" }}
-    >
+    <div className="space-y-3" style={{ width: "100%" }}>
       {/* 변경: 플레이어 전원 카드 */}
       <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">
         {room.players.map((p) => {

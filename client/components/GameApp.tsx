@@ -29,8 +29,11 @@ export default function GameApp() {
   };
 
   return (
-    <main className="mx-auto max-w-md space-y-4 p-3 position-relative h-screen">
-      <header className="flex items-center justify-between text-sm">
+    <main
+      className="mx-auto flex max-w-md flex-col gap-3 p-3"
+      style={{ height: "100dvh" }} // 모바일 주소창/툴바를 뺀 실제 보이는 높이
+    >
+      <header className="flex flex-none items-center justify-between text-sm">
         <span className="font-medium">{user.nickname}</span>
         {room && (
           <button
@@ -50,7 +53,16 @@ export default function GameApp() {
         <p className="text-gray-500">서버에 연결하는 중...</p>
       ) : (
         <>
-          {!room ? <Lobby /> : room.phase === "waiting" ? <Setup /> : <Play />}
+          {/* 남는 공간을 전부 차지하는 스크롤 영역 (채팅창이 닫히면 자동으로 길어짐) */}
+          <div className="slim-scroll min-h-0 flex-1 overflow-y-auto overflow-x-hidden pb-16 pr-1">
+            {!room ? (
+              <Lobby />
+            ) : room.phase === "waiting" ? (
+              <Setup />
+            ) : (
+              <Play />
+            )}
+          </div>
           {room && <ChatBox key={room.id} />}
         </>
       )}

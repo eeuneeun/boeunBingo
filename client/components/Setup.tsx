@@ -67,17 +67,13 @@ export default function Setup() {
   };
 
   return (
-    <div
-      className="slim-scroll space-y-3 overflow-y-auto overflow-x-hidden pr-1"
-      style={{ height: "calc(100vh - 220px)" }}
-    >
+    <div className="space-y-3">
       <div>
         <p className="text-sm text-gray-500">
           방 코드 · {room.gameType === "champion" ? "챔피언 빙고" : "숫자 빙고"}
         </p>
         <h2 className="text-3xl font-bold tracking-[0.3em]">{room.id}</h2>
       </div>
-
       {/* 변경: 참가자 수 표시 */}
       <p className="text-xs text-gray-500">
         참가자 {room.players.length}/{maxPlayers}명
@@ -105,7 +101,6 @@ export default function Setup() {
           </li>
         )}
       </ul>
-
       <div>
         {!ready && (
           <p className="mb-2 text-xs text-gray-500">
@@ -132,7 +127,6 @@ export default function Setup() {
           ))}
         </div>
       </div>
-
       <div className="flex gap-2">
         <button
           className="flex-1 rounded-lg border border-gray-300 p-3 disabled:opacity-40"
@@ -149,7 +143,6 @@ export default function Setup() {
           준비 완료
         </button>
       </div>
-
       {/* 추가: 방장은 시작 버튼, 나머지는 대기 안내 */}
       {isHost ? (
         <div className="space-y-1">
@@ -173,7 +166,6 @@ export default function Setup() {
           </p>
         )
       )}
-
       {error && <p className="text-sm text-red-600">{error}</p>}
     </div>
   );
