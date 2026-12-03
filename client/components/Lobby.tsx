@@ -1,60 +1,56 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { request } from "@/lib/socket";
-import { GameType, useGame } from "@/store/gameStore";
+import { useState } from 'react';
+import { request } from '@/lib/socket';
+import { GameMode, useGame } from '@/store/gameStore';
 
-const GAME_TYPES: { value: GameType; label: string; desc: string }[] = [
-  { value: "number", label: "숫자 빙고", desc: "1~25 숫자" },
-  { value: "champion", label: "챔피언 빙고", desc: "롤 챔피언 25명" },
+const MODES: { value: GameMode; title: string; desc: string }[] = [
+  { value: 'numbers', title: '숫자 모드', desc: '1~35 중 25개를 골라 배치' },
+  { value: 'champions', title: '챔피언 모드', desc: '롤 챔피언 35명 중 25명을 골라 배치' },
 ];
 
 export default function Lobby() {
-  const [code, setCode] = useState("");
-  const [gameType, setGameType] = useState<GameType>("number");
-
+  const [mode, setMode] = useState<GameMode>('numbers');
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
   const error = useGame((s) => s.error);
   const setError = useGame((s) => s.setError);
 
   const run = async (event: string, payload?: object) => {
     setError(null);
+    setBusy(true);
     const res = await request(event, payload);
-    if (!res.ok) setError(res.error ?? "요청에 실패했습니다.");
+    setBusy(false);
+    if (!res.ok) setError(res.error ?? '요청에 실패했습니다.');
   };
 
   return (
     <div className="space-y-5">
-      <div className="space-y-2">
-        <p className="text-sm font-medium text-gray-700">게임 종류</p>
-        <div className="grid grid-cols-2 gap-2">
-          {GAME_TYPES.map((t) => (
-            <button
-              key={t.value}
-              type="button"
-              aria-pressed={gameType === t.value}
-              onClick={() => setGameType(t.value)}
-              className={`rounded-lg border p-3 text-left transition-colors ${
-                gameType === t.value
-                  ? "border-blue-600 bg-blue-50 text-blue-900"
-                  : "border-gray-300 text-gray-700 hover:border-gray-400"
-              }`}
-            >
-              <span className="block text-sm font-medium">{t.label}</span>
-              <span className="block text-xs opacity-70">{t.desc}</span>
-            </button>
-          ))}
-        </div>
+      <div className="grid grid-cols-2 gap-2">
+        {MODES.map((m) => (
+          <button
+            key={m.value}
+            type="button"
+            onClick={() => setMode(m.value)}
+            className={`rounded-lg border p-3 text-left ${
+              mode === m.value
+                ? 'border-blue-600 bg-blue-50 ring-2 ring-blue-500'
+                : 'border-gray-300 hover:bg-gray-50'
+            }`}
+          >
+            <p className="font-medium">{m.title}</p>
+            <p className="mt-1 text-xs text-gray-500">{m.desc}</p>
+          </button>
+        ))}
       </div>
 
       <button
-        className="w-full rounded-lg bg-blue-600 p-3 font-medium text-white hover:bg-blue-700"
-        onClick={() => run("room:create", { gameType })}
+        disabled={busy}
+        className="w-full rounded-lg bg-blue-600 p-3 font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+        onClick={() => run('room:create', { mode })}
       >
-        방 만들기
+        {mode === 'numbers' ? '숫자 모드로 방 만들기' : '챔피언 모드로 방 만들기'}
       </button>
-      <p className="-mt-3 text-center text-xs text-gray-400">
-        최대 5명까지 함께할 수 있어요
-      </p>
 
       <div className="flex items-center gap-3 text-sm text-gray-400">
         <span className="h-px flex-1 bg-gray-200" />
@@ -68,11 +64,12 @@ export default function Lobby() {
           placeholder="방 코드"
           maxLength={4}
           value={code}
-          onChange={(e) => setCode(e.target.value.toUpperCase())}
+          onChange={(e) => setCode(e.target.value)}
         />
         <button
-          className="rounded-lg bg-gray-900 px-5 font-medium text-white hover:bg-black"
-          onClick={() => run("room:join", { roomId: code })}
+          disabled={busy}
+          className="rounded-lg bg-gray-900 px-5 font-medium text-white hover:bg-black disabled:opacity-50"
+          onClick={() => run('room:join', { roomId: code })}
         >
           입장
         </button>

@@ -1,57 +1,41 @@
 export type Phase = 'waiting' | 'playing' | 'finished';
-export type GameType = 'number' | 'champion';
+export type GameMode = 'numbers' | 'champions';
 
-export const MAX_PLAYERS = 5;
-export const MIN_PLAYERS = 2;
+/** 후보 한 개. 숫자 모드는 id/label 이 같은 숫자 문자열, 챔피언 모드는 챔피언 id/이름/아이콘 주소. */
+export interface PoolItem {
+  id: string;
+  label: string;
+  image?: string;
+}
 
 export interface Player {
   id: string;
   nickname: string;
-  board: number[] | null;
+  board: string[] | null; // 25칸, 후보 id 를 칸 순서대로
   ready: boolean;
-}
-
-export interface PlayerView {
-  players: {
-    id: string;
-    nickname: string;
-    ready: boolean;
-    lines: number;
-    marks: boolean[] | null;
-  }[];
 }
 
 export interface Room {
   id: string;
+  mode: GameMode;
+  pool: PoolItem[]; // 35개
   phase: Phase;
   players: Player[];
-  marked: number[];
+  marked: string[];
   turnIndex: number;
-  // 승자가 1명이면 그 ID, 공동 승리나 전원 동시 빙고면 'draw' (기존 화면과의 호환용)
-  winnerId: string | null;
-  winnerIds: string[]; // 실제 승리자 전체 (비어 있으면 승자 없음)
-  hostId: string;
-  gameType: GameType;
-  items: number[]; // 이 방에서 쓰는 25개 항목 (숫자 모드는 1~25)
+  winnerId: string | null; // 'draw'면 무승부
 }
 
 export interface RoomView {
   id: string;
+  mode: GameMode;
+  pool: PoolItem[];
+  hostId: string | null;
+  canEditPool: boolean;
   phase: Phase;
-  marked: number[];
+  marked: string[];
   turnPlayerId: string | null;
   winnerId: string | null;
-  winnerIds: string[];
-  hostId: string;
-  maxPlayers: number;
-  myBoard: number[] | null;
-  players: {
-    id: string;
-    nickname: string;
-    ready: boolean;
-    lines: number;
-    marks: boolean[] | null; // 칠해진 칸 여부만 (숫자는 노출 안 함)
-  }[];
-  gameType: GameType;
-  items: number[];
+  myBoard: string[] | null;
+  players: { id: string; nickname: string; ready: boolean; lines: number }[];
 }

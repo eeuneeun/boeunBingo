@@ -1,21 +1,27 @@
+import type { PoolItem } from './game.types.js';
+
 export const SIZE = 5;
+export const CELLS = SIZE * SIZE; // 보드 칸 수 (25)
+export const POOL_SIZE = 35; // 후보 수. 보드에 25개를 쓰고 10개는 여분
 export const WIN_LINES = 5;
 
-const RANGE = [0, 1, 2, 3, 4];
+const RANGE = Array.from({ length: SIZE }, (_, i) => i);
 
-export function isValidBoard(
-  board: unknown,
-  items: number[],
-): board is number[] {
-  return (
-    Array.isArray(board) &&
-    board.length === items.length &&
-    new Set(board).size === board.length && // 중복 없음
-    board.every((n) => items.includes(n)) // 모두 이 방의 항목
-  );
+export function numberPool(): PoolItem[] {
+  return Array.from({ length: POOL_SIZE }, (_, i) => ({
+    id: String(i + 1),
+    label: String(i + 1),
+  }));
 }
 
-export function countLines(board: number[], marked: Set<number>): number {
+/** 25칸이 모두 후보 안에 있고 서로 겹치지 않는지 검사한다. */
+export function isValidBoard(board: unknown, poolIds: Set<string>): board is string[] {
+  if (!Array.isArray(board) || board.length !== CELLS) return false;
+  if (!board.every((id) => typeof id === 'string' && poolIds.has(id))) return false;
+  return new Set(board).size === CELLS;
+}
+
+export function countLines(board: string[], marked: Set<string>): number {
   const isMarked = (r: number, c: number) => marked.has(board[r * SIZE + c]);
   let lines = 0;
   for (const i of RANGE) {
