@@ -13,10 +13,10 @@ interface Props {
 }
 
 const STATE_CLASS: Record<CellState, string> = {
-  idle: "border-gray-300 bg-white text-gray-900",
-  selected: "border-blue-600 bg-blue-50 text-gray-900 ring-2 ring-blue-500",
-  marked: "border-blue-600 bg-blue-600 text-white",
-  last: "border-blue-600 bg-blue-600 text-white ring-2 ring-amber-400 ring-offset-2",
+  idle: "border-[#ddd5f8] bg-white text-ink",
+  selected: "border-brand-purple bg-tint text-ink ring-2 ring-brand-purple",
+  marked: "border-brand-purple bg-brand-purple text-white",
+  last: "border-brand-purple bg-brand-purple text-white ring-2 ring-brand-pink ring-offset-2",
 };
 
 /** 숫자 모드는 숫자, 챔피언 모드는 아이콘과 이름을 보여 주는 칸. */

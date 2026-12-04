@@ -1,19 +1,81 @@
 @import "tailwindcss";
 
+/* 브랜드 색: bg-brand-purple, text-ink, border-line 같은 클래스로 쓸 수 있어요 */
+@theme {
+  --color-ink: #1a1240;
+  --color-muted: #5b5680;
+  --color-line: #e4defa;
+  --color-tint: #efe9ff;
+  --color-canvas: #f8f6ff;
+  --color-brand-blue: #2f7bff;
+  --color-brand-purple: #6d3df5;
+  --color-brand-pink: #ff3d9a;
+  --color-brand-pink-deep: #d61f85;
+}
+
 body {
-  background: #ffffff;
-  color: #171717;
+  color: var(--color-ink);
+  background:
+    radial-gradient(800px 420px at 88% -8%, #ffd9ee, transparent 62%),
+    radial-gradient(700px 420px at 0% 18%, #dce6ff, transparent 62%),
+    var(--color-canvas);
+  background-attachment: fixed;
   font-family:
+    var(--font-noto),
+    "Noto Sans KR",
     system-ui,
     -apple-system,
     "Segoe UI",
-    "Noto Sans KR",
     sans-serif;
 }
 
+:focus-visible {
+  outline: 2px solid var(--color-brand-purple);
+  outline-offset: 2px;
+}
+
+@layer components {
+  /* 제목용 그라데이션 글자 */
+  .text-brand-gradient {
+    background: linear-gradient(90deg, #3b5bff, #6d3df5 50%, #d61f85);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  /* 주요 버튼 */
+  .btn-primary {
+    min-height: 52px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #5b3df5, #d61f85);
+    box-shadow: 0 8px 20px rgb(109 61 245 / 0.28);
+    color: #fff;
+    font-weight: 700;
+    transition:
+      filter 0.15s,
+      transform 0.05s;
+  }
+  .btn-primary:hover:not(:disabled) {
+    filter: brightness(1.06);
+  }
+  .btn-primary:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  .btn-primary:disabled {
+    opacity: 0.4;
+    box-shadow: none;
+  }
+  /* 흰 카드 */
+  .card-brand {
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-radius: 20px;
+    box-shadow: 0 16px 40px rgb(109 61 245 / 0.12);
+  }
+}
+
 .slim-scroll {
-  --thumb: #d1d5db;
-  --thumb-hover: #9ca3af;
+  --thumb: #cfc6f2;
+  --thumb-hover: #a99ae6;
   scrollbar-width: thin; /* Chrome 121+, Firefox */
   scrollbar-color: var(--thumb) transparent; /* 막대색, 바탕색(투명) */
 }
@@ -32,7 +94,7 @@ body {
   background: var(--thumb-hover);
 }
 .slim-scroll:hover {
-  scrollbar-color: #d1d5db transparent;
+  scrollbar-color: var(--thumb-hover) transparent;
 }
 
 .chatBoxToggle {

@@ -45,9 +45,15 @@ export default function AuthForm() {
     "w-full rounded-lg border border-gray-300 p-3 outline-none focus:border-blue-500";
 
   return (
-    <div className="space-y-5">
-      <h1 className="text-3xl font-bold tracking-tight">빙고</h1>
-
+    <div className="space-y-6 pt-6">
+      <div>
+        <h1 className="text-brand-gradient text-4xl font-bold leading-tight tracking-tight">
+          보은 빙고
+        </h1>
+        <p className="mt-2 text-[15px] leading-relaxed text-muted">
+          친구들과 최대 5명까지, 가볍고 산뜻하게 즐기는 빙고
+        </p>
+      </div>
       <a
         href={`${SERVER_URL}/api/auth/google`}
         className="flex w-full items-center justify-center rounded-lg border border-gray-300 p-3 font-medium hover:bg-gray-50"
@@ -93,7 +99,7 @@ export default function AuthForm() {
         <button
           type="submit"
           disabled={busy}
-          className="w-full rounded-lg bg-blue-600 p-3 font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+          className="w-full rounded-lg bg-blue-600 p-3 font-medium text-white hover:bg-blue-700 disabled:opacity-50 btn-primary"
         >
           {mode === "login" ? "로그인" : "가입하기"}
         </button>

@@ -8,6 +8,7 @@ import { request } from "@/lib/socket";
 import { useAuth } from "@/store/authStore";
 import { useGame } from "@/store/gameStore";
 import ChatBox from "./ChatBox";
+import { BrandLockup } from "@/components/Logo";
 
 export default function GameApp() {
   const user = useAuth((s) => s.user)!;
@@ -34,7 +35,10 @@ export default function GameApp() {
       style={{ height: "100dvh" }} // 모바일 주소창/툴바를 뺀 실제 보이는 높이
     >
       <header className="flex flex-none items-center justify-between text-sm">
-        <span className="font-medium">{user.nickname}</span>
+        <div className="flex items-center gap-3">
+          <BrandLockup />
+          <span className="text-xs text-muted">{user.nickname}</span>
+        </div>
         {room && (
           <button
             className="rounded-lg border border-gray-300 p-2 text-gray-700 hover:bg-gray-50"
