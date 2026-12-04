@@ -1,6 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { countLines, isValidBoard, WIN_LINES } from './bingo.logic.js';
-import type { GameMode, PoolItem, Room, RoomView } from './game.types.js';
+import type {
+  GameMode,
+  PoolItem,
+  PublicRoomSummary,
+  Room,
+  RoomView,
+  RoomVisibility,
+} from './game.types.js';
 import {
   advanceTurn,
   applyItem,
@@ -22,6 +29,7 @@ export class RoomService {
     nickname: string,
     mode: GameMode,
     pool: PoolItem[],
+    visibility: RoomVisibility = 'private',
   ): Room {
     this.assertNotInRoom(playerId);
     const room: Room = {
@@ -45,6 +53,7 @@ export class RoomService {
       extraPicks: 0,
       skipIds: [],
       bans: [],
+      visibility,
     };
     this.rooms.set(room.id, room);
     this.playerRoom.set(playerId, room.id);
@@ -150,6 +159,7 @@ export class RoomService {
     const room = this.rooms.get(roomId);
     if (!room) return null;
 
+    room.players = room.players.filter((p) => p.id !== playerId);
     room.skipIds = room.skipIds.filter((id) => id !== playerId);
     room.bans = room.bans.filter((b) => b.targetId !== playerId);
 
@@ -169,6 +179,18 @@ export class RoomService {
     return room;
   }
 
+  listPublicRooms(): PublicRoomSummary[] {
+    return Array.from(this.rooms.values())
+      .filter((room) => room.visibility === 'public' && room.players.length > 0)
+      .map((room) => ({
+        roomId: room.id,
+        hostNickname: room.players[0]?.nickname ?? '방장',
+        mode: room.mode,
+        playerCount: room.players.length,
+        maxPlayers: 5, // 로비 문구 기준 최대 5명
+        inProgress: room.phase !== 'waiting', // 실제 대기 상태 필드명에 맞게 조정
+      }));
+  }
   viewFor(room: Room, viewerId: string): RoomView {
     const marked = new Set(room.marked);
     const me = room.players.find((p) => p.id === viewerId);

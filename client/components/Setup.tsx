@@ -298,7 +298,7 @@ export default function Setup() {
             다시 섞기
           </button>
           <button
-            className="flex-1 rounded-lg bg-blue-600 p-3 font-medium text-white disabled:opacity-40"
+            className="flex-1 rounded-lg btn-primary w-full p-3 font-medium text-white disabled:opacity-40"
             disabled={ready}
             onClick={sendReady}
           >

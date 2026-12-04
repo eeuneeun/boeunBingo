@@ -34,6 +34,7 @@ export interface Room {
   extraPicks: number;
   skipIds: string[];
   bans: { targetId: string; value: string }[];
+  visibility: RoomVisibility;
 }
 
 export interface RoomView {
@@ -64,6 +65,18 @@ export interface RoomView {
   direction: 1 | -1;
   extraPicks: number;
 }
+
+export interface PublicRoomSummary {
+  roomId: string;
+  hostNickname: string;
+  mode: GameMode;
+  playerCount: number;
+  maxPlayers: number;
+  inProgress: boolean;
+}
+
+export type RoomVisibility = 'private' | 'public';
+
 export type ItemId =
   | 'reveal'
   | 'scan'
