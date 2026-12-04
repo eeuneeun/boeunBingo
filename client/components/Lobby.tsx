@@ -38,7 +38,7 @@ export default function Lobby() {
             onClick={() => setMode(m.value)}
             className={`rounded-lg border p-3 text-left ${
               mode === m.value
-                ? "border-blue-600 bg-blue-50 ring-2 ring-blue-500"
+                ? "border-blue-600 bg-blue-50 ring-blue-500"
                 : "border-gray-300 hover:bg-gray-50"
             }`}
           >
