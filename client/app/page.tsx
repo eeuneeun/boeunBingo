@@ -22,7 +22,7 @@ export default function Home() {
     return (
       <main className="mx-auto max-w-md p-3">
         <AuthForm />
-        <Link href="/info">정보</Link>
+        {/* <Link href="/info">정보</Link> */}
       </main>
     );
   }

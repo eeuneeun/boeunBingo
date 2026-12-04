@@ -1,17 +1,21 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { request } from '@/lib/socket';
-import { GameMode, useGame } from '@/store/gameStore';
+import { useState } from "react";
+import { request } from "@/lib/socket";
+import { GameMode, useGame } from "@/store/gameStore";
 
 const MODES: { value: GameMode; title: string; desc: string }[] = [
-  { value: 'numbers', title: '숫자 모드', desc: '1~35 중 25개를 골라 배치' },
-  { value: 'champions', title: '챔피언 모드', desc: '롤 챔피언 35명 중 25명을 골라 배치' },
+  { value: "numbers", title: "숫자 모드", desc: "1~35 중 25개를 골라 배치" },
+  {
+    value: "champions",
+    title: "챔피언 모드",
+    desc: "롤 챔피언 35명 중 25명을 골라 배치",
+  },
 ];
 
 export default function Lobby() {
-  const [mode, setMode] = useState<GameMode>('numbers');
-  const [code, setCode] = useState('');
+  const [mode, setMode] = useState<GameMode>("numbers");
+  const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const error = useGame((s) => s.error);
   const setError = useGame((s) => s.setError);
@@ -21,7 +25,7 @@ export default function Lobby() {
     setBusy(true);
     const res = await request(event, payload);
     setBusy(false);
-    if (!res.ok) setError(res.error ?? '요청에 실패했습니다.');
+    if (!res.ok) setError(res.error ?? "요청에 실패했습니다.");
   };
 
   return (
@@ -34,8 +38,8 @@ export default function Lobby() {
             onClick={() => setMode(m.value)}
             className={`rounded-lg border p-3 text-left ${
               mode === m.value
-                ? 'border-blue-600 bg-blue-50 ring-2 ring-blue-500'
-                : 'border-gray-300 hover:bg-gray-50'
+                ? "border-blue-600 bg-blue-50 ring-2 ring-blue-500"
+                : "border-gray-300 hover:bg-gray-50"
             }`}
           >
             <p className="font-medium">{m.title}</p>
@@ -47,9 +51,11 @@ export default function Lobby() {
       <button
         disabled={busy}
         className="w-full rounded-lg bg-blue-600 p-3 font-medium text-white hover:bg-blue-700 disabled:opacity-50"
-        onClick={() => run('room:create', { mode })}
+        onClick={() => run("room:create", { mode })}
       >
-        {mode === 'numbers' ? '숫자 모드로 방 만들기' : '챔피언 모드로 방 만들기'}
+        {mode === "numbers"
+          ? "숫자 모드로 방 만들기"
+          : "챔피언 모드로 방 만들기"}
       </button>
 
       <div className="flex items-center gap-3 text-sm text-gray-400">
@@ -69,7 +75,7 @@ export default function Lobby() {
         <button
           disabled={busy}
           className="rounded-lg bg-gray-900 px-5 font-medium text-white hover:bg-black disabled:opacity-50"
-          onClick={() => run('room:join', { roomId: code })}
+          onClick={() => run("room:join", { roomId: code })}
         >
           입장
         </button>

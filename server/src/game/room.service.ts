@@ -134,7 +134,7 @@ export class RoomService {
     if (ban && ban.value === item)
       throw new Error('봉인된 항목입니다. 다른 항목을 고르세요.');
 
-    room.marked.push(item);
+    // room.marked.push(item);
     room.bans = room.bans.filter((b) => b.targetId !== playerId); // 봉인은 다음 선택 1회에만 적용
     if (!finishIfWon(room)) {
       grantFirstBingoItems(room);
