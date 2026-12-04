@@ -10,3 +10,4 @@ src/generated/
 .env.*
 !*.example
 *.tsbuildinfo
+*.tsbuildinfo
