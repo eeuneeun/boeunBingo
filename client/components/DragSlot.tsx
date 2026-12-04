@@ -38,8 +38,9 @@ export default function DragSlot({
         drop.setNodeRef(node);
       }}
       {...drag.listeners}
+      {...drag.attributes}
       className={[
-        "min-w-0 rounded-lg transition",
+        "relative w-full min-w-0 transition",
         drag.isDragging ? "opacity-30" : "",
         drop.isOver && !drag.isDragging
           ? "ring-2 ring-amber-400 ring-offset-1"

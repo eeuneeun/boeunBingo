@@ -13,6 +13,11 @@ export interface Player {
   nickname: string;
   board: string[] | null; // 25칸, 후보 id 를 칸 순서대로
   ready: boolean;
+  // 아이템 관련
+  item: ItemId | null; // 보유 아이템 (최대 1개)
+  gotItem: boolean; // 첫 빙고 보상을 이미 받았는지
+  wild: string[]; // 와일드로 칠해진 항목
+  shield: boolean; // 방어막 활성 여부
 }
 
 export interface Room {
@@ -24,6 +29,11 @@ export interface Room {
   marked: string[];
   turnIndex: number;
   winnerId: string | null; // 'draw'면 무승부
+  // 아이템 관련
+  direction: 1 | -1;
+  extraPicks: number;
+  skipIds: string[];
+  bans: { targetId: string; value: string }[];
 }
 
 export interface RoomView {
@@ -37,5 +47,30 @@ export interface RoomView {
   turnPlayerId: string | null;
   winnerId: string | null;
   myBoard: string[] | null;
-  players: { id: string; nickname: string; ready: boolean; lines: number }[];
+  players: {
+    id: string;
+    nickname: string;
+    ready: boolean;
+    lines: number;
+    hasItem: boolean;
+    marks: boolean[] | null;
+  }[];
+  // 아이템 관련
+  myItem: ItemId | null;
+  myGotItem: Boolean;
+  myShield: boolean;
+  myWild: string[];
+  sealedValue: string | null;
+  direction: 1 | -1;
+  extraPicks: number;
 }
+export type ItemId =
+  | 'reveal'
+  | 'scan'
+  | 'double'
+  | 'skip'
+  | 'reverse'
+  | 'seal'
+  | 'shield'
+  | 'swap'
+  | 'wild';

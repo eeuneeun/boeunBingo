@@ -39,3 +39,20 @@ body {
   z-index: 999;
   opacity: 0.7;
 }
+@keyframes orb-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 3px var(--orb));
+  }
+  50% {
+    filter: drop-shadow(0 0 11px var(--orb));
+  }
+}
+.orb-glow {
+  animation: orb-glow 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .orb-glow {
+    animation: none;
+  }
+}

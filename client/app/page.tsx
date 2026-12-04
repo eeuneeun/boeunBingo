@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import AuthForm from "@/components/AuthForm";
 import GameApp from "@/components/GameApp";
 import { useAuth } from "@/store/authStore";
+import Link from "next/link";
 
 export default function Home() {
   const status = useAuth((s) => s.status);
@@ -21,6 +22,7 @@ export default function Home() {
     return (
       <main className="mx-auto max-w-md p-3">
         <AuthForm />
+        <Link href="/info">정보</Link>
       </main>
     );
   }

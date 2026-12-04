@@ -19,6 +19,8 @@ import { RoomService } from './room.service.js';
 const RECONNECT_GRACE_MS = 30_000;
 const userRoom = (userId: string) => `user:${userId}`;
 
+type Reply = Record<string, unknown> | void;
+
 @WebSocketGateway({ cors: { origin: config.clientUrl, credentials: true } })
 export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @WebSocketServer() server!: Server;
@@ -32,7 +34,9 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
   ) {}
 
   async handleConnection(client: Socket) {
-    const user = this.auth.userFromCookieHeader(client.handshake.headers.cookie);
+    const user = this.auth.userFromCookieHeader(
+      client.handshake.headers.cookie,
+    );
     if (!user) {
       client.emit('auth:error');
       client.disconnect(true);
@@ -68,18 +72,27 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
   }
 
   @SubscribeMessage('room:create')
-  create(@ConnectedSocket() client: Socket, @MessageBody() body: { mode?: string }) {
+  create(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() body: { mode?: string },
+  ) {
     return this.safe(async () => {
       const user = this.userOf(client);
-      const mode: GameMode = body?.mode === 'champions' ? 'champions' : 'numbers';
+      const mode: GameMode =
+        body?.mode === 'champions' ? 'champions' : 'numbers';
       const pool =
-        mode === 'champions' ? await this.champions.randomPool(POOL_SIZE) : numberPool();
+        mode === 'champions'
+          ? await this.champions.randomPool(POOL_SIZE)
+          : numberPool();
       this.broadcast(this.rooms.create(user.id, user.nickname, mode, pool));
     });
   }
 
   @SubscribeMessage('room:join')
-  join(@ConnectedSocket() client: Socket, @MessageBody() body: { roomId: string }) {
+  join(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() body: { roomId: string },
+  ) {
     return this.safe(() => {
       const user = this.userOf(client);
       this.broadcast(this.rooms.join(body?.roomId, user.id, user.nickname));
@@ -95,12 +108,17 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
       const user = this.userOf(client);
       const incoming = await this.champions.find(String(body?.inId ?? ''));
       if (!incoming) throw new Error('존재하지 않는 챔피언입니다.');
-      this.broadcast(this.rooms.replacePoolItem(user.id, body?.outId, incoming));
+      this.broadcast(
+        this.rooms.replacePoolItem(user.id, body?.outId, incoming),
+      );
     });
   }
 
   @SubscribeMessage('game:ready')
-  ready(@ConnectedSocket() client: Socket, @MessageBody() body: { board: string[] }) {
+  ready(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() body: { board: string[] },
+  ) {
     return this.safe(() => {
       const user = this.userOf(client);
       this.broadcast(this.rooms.ready(user.id, body?.board));
@@ -108,10 +126,30 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
   }
 
   @SubscribeMessage('game:pick')
-  pick(@ConnectedSocket() client: Socket, @MessageBody() body: { item: string }) {
+  pick(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() body: { item: string },
+  ) {
     return this.safe(() => {
       const user = this.userOf(client);
-      this.broadcast(this.rooms.pick(user.id, body?.item));
+      // 첫 빙고 보상을 새로 받은 사람을 알리기 위해, 선택 전에 이미 받은 사람을 기억해 둔다.
+      const had = new Set(
+        this.rooms
+          .findByPlayer(user.id)
+          ?.players.filter((p) => p.gotItem)
+          .map((p) => p.id),
+      );
+      const room = this.rooms.pick(user.id, body?.item); // 한 번만 호출
+      this.broadcast(room);
+      for (const p of room.players) {
+        if (p.gotItem && !had.has(p.id)) {
+          this.announce(
+            room,
+            `${p.nickname}님이 첫 빙고 보상으로 아이템을 받았습니다!`,
+          );
+        }
+      }
+      if (room.phase === 'finished') this.announceWinner(room);
     });
   }
 
@@ -124,6 +162,27 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
     });
   }
 
+  @SubscribeMessage('item:use')
+  useItem(
+    @ConnectedSocket() client: Socket,
+    @MessageBody()
+    body: { target?: string; cell?: number; cells?: number[]; value?: string },
+  ) {
+    return this.safe(() => {
+      const user = this.userOf(client);
+      const { room, outcome } = this.rooms.useItem(user.id, {
+        target: body?.target,
+        cell: body?.cell,
+        cells: body?.cells,
+        value: body?.value,
+      });
+      this.broadcast(room);
+      this.announce(room, outcome.announce);
+      if (room.phase === 'finished') this.announceWinner(room);
+      return { result: outcome.result ?? null }; // 투시/스캔 결과는 사용한 사람의 응답으로만 간다
+    });
+  }
+
   private userOf(client: Socket): AuthUser {
     const user = client.data.user as AuthUser | undefined;
     if (!user) throw new Error('로그인이 필요합니다.');
@@ -132,16 +191,46 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
   private broadcast(room: Room) {
     for (const p of room.players) {
-      this.server.to(userRoom(p.id)).emit('room:state', this.rooms.viewFor(room, p.id));
+      this.server
+        .to(userRoom(p.id))
+        .emit('room:state', this.rooms.viewFor(room, p.id));
     }
   }
 
-  private async safe(fn: () => void | Promise<void>) {
+  /** 방 전체에 시스템 안내를 채팅창으로 보낸다. */
+  private announce(room: Room, text: string) {
+    const now = Date.now();
+    const payload = {
+      id: `sys-${now}-${Math.random().toString(36).slice(2, 8)}`,
+      type: 'system' as const,
+      message: text,
+      at: now,
+    };
+    for (const p of room.players) {
+      this.server.to(userRoom(p.id)).emit('chat:message', payload);
+    }
+  }
+
+  private announceWinner(room: Room) {
+    const winner = room.players.find((p) => p.id === room.winnerId);
+    this.announce(
+      room,
+      winner
+        ? `${winner.nickname}님이 승리했습니다!`
+        : '무승부로 게임이 종료되었습니다.',
+    );
+  }
+
+  // 동기/비동기 핸들러 모두 처리하고, 에러는 { ok: false, error } 로 돌려준다.
+  private async safe(fn: () => Reply | Promise<Reply>) {
     try {
-      await fn();
-      return { ok: true };
+      const data = (await fn()) as Record<string, unknown> | undefined;
+      return { ok: true, ...(data ?? {}) };
     } catch (e) {
-      return { ok: false, error: e instanceof Error ? e.message : '알 수 없는 오류' };
+      return {
+        ok: false,
+        error: e instanceof Error ? e.message : '알 수 없는 오류',
+      };
     }
   }
 }

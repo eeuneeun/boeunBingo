@@ -1,6 +1,6 @@
-import { create } from 'zustand';
+import { create } from "zustand";
 
-export type GameMode = 'numbers' | 'champions';
+export type GameMode = "numbers" | "champions";
 
 /** 후보 한 개. 숫자 모드는 id/label 이 같은 숫자 문자열, 챔피언 모드는 챔피언 id/이름/아이콘 주소. */
 export interface PoolItem {
@@ -15,12 +15,28 @@ export interface RoomView {
   pool: PoolItem[];
   hostId: string | null;
   canEditPool: boolean;
-  phase: 'waiting' | 'playing' | 'finished';
+  phase: "waiting" | "playing" | "finished";
   marked: string[];
   turnPlayerId: string | null;
   winnerId: string | null;
   myBoard: string[] | null;
-  players: { id: string; nickname: string; ready: boolean; lines: number }[];
+  players: {
+    id: string;
+    nickname: string;
+    ready: boolean;
+    lines: number;
+    hasItem: boolean;
+    marks: boolean[] | null;
+  }[];
+
+  // RoomView 에 추가
+  myItem: ItemId | null;
+  myShield: boolean;
+  myWild: string[];
+  sealedValue: string | null;
+  direction: 1 | -1;
+  extraPicks: number;
+  myGotItem: boolean; // 첫 빙고 보상을 이미 받았는지
 }
 
 interface GameStore {
@@ -42,3 +58,14 @@ export const useGame = create<GameStore>((set) => ({
   setRoom: (room) => set({ room }),
   setError: (error) => set({ error }),
 }));
+
+export type ItemId =
+  | "reveal"
+  | "scan"
+  | "double"
+  | "skip"
+  | "reverse"
+  | "seal"
+  | "shield"
+  | "swap"
+  | "wild";
