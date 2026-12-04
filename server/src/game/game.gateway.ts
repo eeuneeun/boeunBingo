@@ -162,6 +162,36 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
     });
   }
 
+  @SubscribeMessage('chat:send')
+  chat(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() body: { message?: string },
+  ) {
+    return this.safe(() => {
+      const user = this.userOf(client);
+      const text = String(body?.message ?? '')
+        .trim()
+        .slice(0, 200);
+      if (!text) throw new Error('메시지가 비어 있습니다.');
+
+      const room = this.rooms.findByPlayer(user.id);
+      if (!room) throw new Error('방에 입장하지 않았습니다.');
+
+      const now = Date.now();
+      const payload = {
+        id: `msg-${now}-${Math.random().toString(36).slice(2, 8)}`,
+        type: 'user' as const,
+        userId: user.id,
+        nickname: user.nickname,
+        message: text,
+        at: now,
+      };
+      for (const p of room.players) {
+        this.server.to(userRoom(p.id)).emit('chat:message', payload);
+      }
+    });
+  }
+
   @SubscribeMessage('item:use')
   useItem(
     @ConnectedSocket() client: Socket,

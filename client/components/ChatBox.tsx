@@ -96,16 +96,23 @@ export default function ChatBox() {
 
   const send = () => {
     if (!input.trim()) return;
-    socket.emit(
-      "chat:send",
-      { message: input },
-      (res: { ok: boolean; error?: string }) => {
-        if (!res.ok) alert(res.error);
-      },
-    );
+    console.log("connected?", socket.connected);
+    socket
+      .timeout(5000)
+      .emit(
+        "chat:send",
+        { message: input },
+        (err: Error | null, res?: { ok: boolean; error?: string }) => {
+          if (err)
+            return console.error(
+              "서버 응답 없음 (이벤트 이름 불일치 또는 서버 구버전)",
+              err,
+            );
+          if (!res?.ok) alert(res?.error);
+        },
+      );
     setInput("");
   };
-
   // 닫힌 상태: 화면 오른쪽 아래에 열기 아이콘만 보인다.
   if (!open) {
     return (
