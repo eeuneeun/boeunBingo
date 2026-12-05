@@ -27,8 +27,8 @@ const MODES: { value: GameMode; label: string; desc: string }[] = [
 ];
 
 const VISIBILITIES: { value: RoomVisibility; label: string; desc: string }[] = [
-  { value: "private", label: "1:1 대전", desc: "초대 코드로 입장" },
-  { value: "public", label: "무작위 대전", desc: "방 목록에 공개" },
+  { value: "private", label: "친구와 함께", desc: "초대 코드로 입장" },
+  { value: "public", label: "누구나 함께", desc: "방 목록에 공개" },
 ];
 
 export default function Lobby() {

@@ -7,6 +7,11 @@ datasource db {
   provider = "postgresql"
 }
 
+enum Role {
+  USER
+  ADMIN
+}
+
 model User {
   id            String    @id @default(cuid())
   email         String    @unique
@@ -15,6 +20,7 @@ model User {
   nickname      String
   createdAt     DateTime  @default(now())
   accounts      Account[]
+  role Role @default(USER)
 }
 
 model Account {
@@ -25,5 +31,47 @@ model Account {
   user              User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+
+// model User { ... } 안에 추가
+//   role Role @default(USER)
+
+model GameMatch {
+  id          String        @id @default(cuid())
+  roomCode    String
+  mode        String
+  visibility  String
+  playerCount Int
+  startedAt   DateTime
+  endedAt     DateTime
+  endReason   String // WIN | DRAW | LEAVE
+  totalPicks  Int
+  players     MatchPlayer[]
+
+  @@index([endedAt])
+}
+
+model MatchPlayer {
+  id       String    @id @default(cuid())
+  matchId  String
+  match    GameMatch @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  userId   String
+  won      Boolean
+  lines    Int
+  usedItem Boolean
+
+  @@index([userId])
+}
+
+model AppEvent {
+  id        String   @id @default(cuid())
+  type      String // visit | room_created | room_joined | match_started | item_used
+  userId    String?
+  props     Json
+  createdAt DateTime @default(now())
+
+  @@index([type, createdAt])
   @@index([userId])
 }
