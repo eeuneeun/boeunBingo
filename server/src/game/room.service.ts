@@ -18,6 +18,7 @@ import {
   resetItemState,
   type ItemParams,
 } from './items.js';
+import { newChat } from './chat.js';
 
 @Injectable()
 export class RoomService {
@@ -54,6 +55,7 @@ export class RoomService {
       skipIds: [],
       bans: [],
       visibility,
+      chat: newChat(),
     };
     this.rooms.set(room.id, room);
     this.playerRoom.set(playerId, room.id);

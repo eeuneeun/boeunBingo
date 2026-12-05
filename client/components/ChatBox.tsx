@@ -7,21 +7,22 @@ import { useGame } from "@/store/gameStore";
 type ChatMsg =
   | {
       id: string;
+      seq: number;
       type: "user";
       userId: string;
       nickname: string;
       message: string;
       at: number;
     }
-  | { id: string; type: "system"; message: string; at: number };
+  | { id: string; seq: number; type: "system"; message: string; at: number };
 
 const formatTime = (at: number) =>
   new Date(at).toLocaleTimeString("ko-KR", {
     hour: "numeric",
     minute: "2-digit",
   });
+const minuteOf = (at: number) => Math.floor(at / 60000);
 
-// 채팅 열기 아이콘 (말풍선)
 function ChatIcon() {
   return (
     <svg
@@ -40,7 +41,6 @@ function ChatIcon() {
   );
 }
 
-// 채팅 닫기 아이콘 (X)
 function CloseIcon() {
   return (
     <svg
@@ -60,33 +60,99 @@ function CloseIcon() {
   );
 }
 
+// 안 읽은 사람 수 표시 (읽으면 사라진다)
+const pill = {
+  minWidth: 16,
+  height: 16,
+  padding: "0 4px",
+  borderRadius: 999,
+  background: "#D61F85",
+  color: "#fff",
+  fontSize: 10,
+  fontWeight: 700,
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+} as const;
+
 export default function ChatBox() {
-  const myId = useGame((s) => s.myId); // 내 메시지 구분용
+  const myId = useGame((s) => s.myId);
+  const players = useGame((s) => s.room?.players);
   const [messages, setMessages] = useState<ChatMsg[]>([]);
+  const [reads, setReads] = useState<Record<string, number>>({}); // 사용자 id -> 읽은 마지막 번호
   const [input, setInput] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
   const [chatBoxToggle, setChatBoxToggle] = useState(false); // 높이 확대/축소
-  const [open, setOpen] = useState(false); // 채팅창 열림/닫힘 (처음엔 닫힘)
-  const [unread, setUnread] = useState(0); // 닫혀 있는 동안 도착한 메시지 수
-  const openRef = useRef(open);
+  const [open, setOpen] = useState(false); // 채팅창 열림/닫힘
 
+  // 서버가 기억하는 대화와 읽음 상태를 받는다 (처음, 재연결할 때)
   useEffect(() => {
-    openRef.current = open;
-    if (open) setUnread(0);
-  }, [open]);
-
-  // 닫혀 있어도 이 컴포넌트는 계속 살아 있어서 메시지를 계속 받는다.
-  useEffect(() => {
+    const sync = () =>
+      socket.emit(
+        "chat:sync",
+        (res: {
+          ok: boolean;
+          messages?: ChatMsg[];
+          reads?: Record<string, number>;
+        }) => {
+          if (!res?.ok) return;
+          setMessages(res.messages ?? []);
+          setReads(res.reads ?? {});
+        },
+      );
     const onMsg = (m: ChatMsg) => {
-      setMessages((prev) => [...prev.slice(-99), m]);
-      const mine = m.type === "user" && m.userId === useGame.getState().myId;
-      if (!openRef.current && !mine) setUnread((n) => n + 1);
+      setMessages((prev) =>
+        prev.some((x) => x.seq === m.seq) ? prev : [...prev.slice(-99), m],
+      );
+      // 보낸 사람은 자기 메시지까지 읽은 것이다 (서버와 같은 규칙)
+      if (m.type === "user")
+        setReads((r) => ({
+          ...r,
+          [m.userId]: Math.max(r[m.userId] ?? 0, m.seq),
+        }));
     };
+    const onRead = (e: { userId: string; upTo: number }) =>
+      setReads((r) => ({
+        ...r,
+        [e.userId]: Math.max(r[e.userId] ?? 0, e.upTo),
+      }));
+
+    sync();
+    socket.on("connect", sync);
     socket.on("chat:message", onMsg);
+    socket.on("chat:read", onRead);
     return () => {
+      socket.off("connect", sync);
       socket.off("chat:message", onMsg);
+      socket.off("chat:read", onRead);
     };
   }, []);
+
+  const lastSeq = messages.length ? messages[messages.length - 1].seq : 0;
+
+  // 채팅창이 열려 있고 화면이 보이면 "여기까지 읽었다"고 서버에 알린다
+  useEffect(() => {
+    if (!open || !lastSeq) return;
+    const markRead = () => {
+      if (document.visibilityState === "visible")
+        socket.emit("chat:read", { upTo: lastSeq });
+    };
+    markRead();
+    document.addEventListener("visibilitychange", markRead);
+    return () => document.removeEventListener("visibilitychange", markRead);
+  }, [open, lastSeq]);
+
+  // 닫혀 있을 때 아이콘에 보이는 안 읽은 메시지 수 (서버의 읽음 기록 기준)
+  const myRead = reads[myId ?? ""] ?? 0;
+  const unread = messages.filter(
+    (m) => m.type === "user" && m.userId !== myId && m.seq > myRead,
+  ).length;
+
+  // 이 메시지를 아직 안 읽은 사람 수 (보낸 사람 제외)
+  const unreadBy = (m: Extract<ChatMsg, { type: "user" }>) =>
+    (players ?? []).filter(
+      (p) => p.id !== m.userId && (reads[p.id] ?? 0) < m.seq,
+    ).length;
 
   // 페이지 전체가 아니라 채팅 목록만 맨 아래로 스크롤 (열릴 때도 실행)
   useEffect(() => {
@@ -96,32 +162,27 @@ export default function ChatBox() {
 
   const send = () => {
     if (!input.trim()) return;
-    console.log("connected?", socket.connected);
-    socket
-      .timeout(5000)
-      .emit(
-        "chat:send",
-        { message: input },
-        (err: Error | null, res?: { ok: boolean; error?: string }) => {
-          if (err)
-            return console.error(
-              "서버 응답 없음 (이벤트 이름 불일치 또는 서버 구버전)",
-              err,
-            );
-          if (!res?.ok) alert(res?.error);
-        },
-      );
+    socket.emit(
+      "chat:send",
+      { message: input },
+      (res: { ok: boolean; error?: string }) => {
+        if (!res.ok) alert(res.error);
+      },
+    );
     setInput("");
   };
-  // 닫힌 상태: 화면 오른쪽 아래에 열기 아이콘만 보인다.
+
+  // 닫힌 상태: 오른쪽 아래에 열기 아이콘만 보인다.
   if (!open) {
     return (
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label="채팅 열기"
+        aria-label={
+          unread > 0 ? `채팅 열기, 안 읽은 메시지 ${unread}개` : "채팅 열기"
+        }
         style={{
-          position: "absolute",
+          position: "fixed",
           right: 16,
           bottom: 16,
           width: 48,
@@ -142,20 +203,13 @@ export default function ChatBox() {
         {unread > 0 && (
           <span
             style={{
+              ...pill,
               position: "absolute",
               top: -4,
               right: -4,
               minWidth: 18,
               height: 18,
-              padding: "0 5px",
-              borderRadius: 9,
-              background: "#e5484d",
-              color: "#fff",
               fontSize: 11,
-              fontWeight: 700,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
             }}
           >
             {unread > 99 ? "99+" : unread}
@@ -165,7 +219,6 @@ export default function ChatBox() {
     );
   }
 
-  // 열린 상태
   return (
     <div
       style={{
@@ -175,7 +228,6 @@ export default function ChatBox() {
         maxWidth: 400,
         margin: "0 auto",
         border: "1px solid #e5e5e5",
-        // 작은 화면에서 펼쳐도 게임 영역이 사라지지 않게 화면의 60%까지만
         height: chatBoxToggle ? "min(450px, 60dvh)" : "150px",
         overflow: "hidden",
         borderRadius: 8,
@@ -183,7 +235,6 @@ export default function ChatBox() {
         fontSize: 13,
       }}
     >
-      {/* 닫기 아이콘 */}
       <button
         type="button"
         onClick={() => setOpen(false)}
@@ -213,7 +264,7 @@ export default function ChatBox() {
         ref={listRef}
         style={{
           width: "100%",
-          top: 0, // 변경: height 대신 위쪽 고정
+          top: 0,
           overflowY: "auto",
           background: "#b2c7d9",
           padding: "12px 10px",
@@ -251,10 +302,19 @@ export default function ChatBox() {
 
           const mine = m.userId === myId;
           const prev = messages[i - 1];
+          const next = messages[i + 1];
           // 같은 사람이 연속으로 보낸 경우 닉네임 생략
           const showName =
             !mine &&
             !(prev && prev.type === "user" && prev.userId === m.userId);
+          // 같은 사람이 같은 분에 연속으로 보냈으면 마지막 메시지에만 시각 표시
+          const showTime = !(
+            next &&
+            next.type === "user" &&
+            next.userId === m.userId &&
+            minuteOf(next.at) === minuteOf(m.at)
+          );
+          const left = unreadBy(m);
 
           return (
             <div
@@ -297,16 +357,36 @@ export default function ChatBox() {
                 >
                   {m.message}
                 </div>
-                <span
+                {/* 안 읽은 사람 수(읽으면 사라짐) + 보낸 시각 */}
+                <div
                   style={{
-                    fontSize: 10,
-                    color: "#555",
-                    whiteSpace: "nowrap",
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: mine ? "flex-end" : "flex-start",
+                    gap: 2,
                     flexShrink: 0,
                   }}
                 >
-                  {formatTime(m.at)}
-                </span>
+                  {left > 0 && (
+                    <span
+                      style={pill}
+                      aria-label={`${left}명이 아직 읽지 않음`}
+                    >
+                      {left}
+                    </span>
+                  )}
+                  {showTime && (
+                    <span
+                      style={{
+                        fontSize: 10,
+                        color: "#3a3a3a",
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      {formatTime(m.at)}
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
           );

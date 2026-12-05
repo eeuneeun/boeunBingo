@@ -1,5 +1,6 @@
 export type Phase = 'waiting' | 'playing' | 'finished';
 export type GameMode = 'numbers' | 'champions';
+import type { ChatState } from './chat.js';
 
 /** 후보 한 개. 숫자 모드는 id/label 이 같은 숫자 문자열, 챔피언 모드는 챔피언 id/이름/아이콘 주소. */
 export interface PoolItem {
@@ -35,6 +36,7 @@ export interface Room {
   skipIds: string[];
   bans: { targetId: string; value: string }[];
   visibility: RoomVisibility;
+  chat: ChatState;
 }
 
 export interface RoomView {

@@ -15,6 +15,7 @@ import { config } from '../config.js';
 import { numberPool, POOL_SIZE } from './bingo.logic.js';
 import type { GameMode, Room, RoomVisibility } from './game.types.js';
 import { RoomService } from './room.service.js';
+import { markRead, newChat, pushChat } from './chat.js';
 
 const RECONNECT_GRACE_MS = 30_000;
 const LOBBY_ROOM = 'lobby:public';
@@ -27,7 +28,7 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @WebSocketServer() server!: Server;
 
   private readonly leaveTimers = new Map<string, NodeJS.Timeout>();
-
+  private readonly lastChatAt = new Map<string, number>(); // 채팅 도배 방지용
   constructor(
     private readonly rooms: RoomService,
     private readonly auth: AuthService,
@@ -72,10 +73,8 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
     const timer = setTimeout(() => {
       this.leaveTimers.delete(user.id);
       const room = this.rooms.leave(user.id);
-      if (room) {
-        this.broadcast(room);
-        this.broadcastPublicRooms();
-      }
+      if (room) this.broadcast(room);
+      this.broadcastPublicRooms();
     }, RECONNECT_GRACE_MS);
     this.leaveTimers.set(user.id, timer);
   }
@@ -127,6 +126,8 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
     return this.safe(async () => {
       const user = this.userOf(client);
       const room = this.rooms.join(body?.roomId, user.id, user.nickname);
+      room.chat ??= newChat();
+      room.chat.reads[user.id] = room.chat.seq;
       await client.leave(LOBBY_ROOM);
       this.broadcast(room);
       this.broadcastPublicRooms();
@@ -201,30 +202,60 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @SubscribeMessage('chat:send')
   chat(
     @ConnectedSocket() client: Socket,
-    @MessageBody() body: { message?: string },
+    @MessageBody() body: { message: string },
   ) {
     return this.safe(() => {
       const user = this.userOf(client);
       const text = String(body?.message ?? '')
         .trim()
         .slice(0, 200);
-      if (!text) throw new Error('메시지가 비어 있습니다.');
-
+      if (!text) throw new Error('메시지를 입력해주세요.');
       const room = this.rooms.findByPlayer(user.id);
-      if (!room) throw new Error('방에 입장하지 않았습니다.');
+      if (!room) throw new Error('방에 참가 중이 아닙니다.');
 
       const now = Date.now();
-      const payload = {
-        id: `msg-${now}-${Math.random().toString(36).slice(2, 8)}`,
-        type: 'user' as const,
+      if (now - (this.lastChatAt.get(user.id) ?? 0) < 500) {
+        throw new Error('너무 빠르게 보내고 있어요.');
+      }
+      this.lastChatAt.set(user.id, now);
+
+      const msg = pushChat(room, {
+        type: 'user',
         userId: user.id,
         nickname: user.nickname,
         message: text,
-        at: now,
-      };
-      for (const p of room.players) {
-        this.server.to(userRoom(p.id)).emit('chat:message', payload);
+      });
+      this.emitToRoom(room, 'chat:message', msg);
+    });
+  }
+
+  // 채팅창을 열어 둔 상태에서 "여기까지 읽었다"고 알린다
+  @SubscribeMessage('chat:read')
+  readChat(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() body: { upTo: number },
+  ) {
+    return this.safe(() => {
+      const user = this.userOf(client);
+      const room = this.rooms.findByPlayer(user.id);
+      if (!room) return;
+      if (markRead(room, user.id, Number(body?.upTo))) {
+        this.emitToRoom(room, 'chat:read', {
+          userId: user.id,
+          upTo: room.chat.reads[user.id],
+        });
       }
+    });
+  }
+
+  // 처음 열 때나 재접속했을 때 대화와 읽음 상태를 한 번에 내려준다
+  @SubscribeMessage('chat:sync')
+  syncChat(@ConnectedSocket() client: Socket) {
+    return this.safe(() => {
+      const user = this.userOf(client);
+      const room = this.rooms.findByPlayer(user.id);
+      if (!room) return { messages: [], reads: {} };
+      return { messages: room.chat.messages, reads: room.chat.reads };
     });
   }
 
@@ -232,7 +263,13 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
   useItem(
     @ConnectedSocket() client: Socket,
     @MessageBody()
-    body: { target?: string; cell?: number; cells?: number[]; value?: string },
+    body: {
+      target?: string;
+      cell?: number;
+      cells?: number[];
+      value?: string;
+      message: string;
+    },
   ) {
     return this.safe(() => {
       const user = this.userOf(client);
@@ -267,16 +304,15 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
     this.server.to(LOBBY_ROOM).emit('rooms:list', this.rooms.listPublicRooms());
   }
 
+  /** 방 전체에 시스템 안내를 채팅창으로 보낸다. */
   private announce(room: Room, text: string) {
-    const now = Date.now();
-    const payload = {
-      id: `sys-${now}-${Math.random().toString(36).slice(2, 8)}`,
-      type: 'system' as const,
-      message: text,
-      at: now,
-    };
+    const msg = pushChat(room, { type: 'system', message: text });
+    this.emitToRoom(room, 'chat:message', msg);
+  }
+
+  private emitToRoom(room: Room, event: string, payload: unknown) {
     for (const p of room.players) {
-      this.server.to(userRoom(p.id)).emit('chat:message', payload);
+      this.server.to(userRoom(p.id)).emit(event, payload);
     }
   }
 
