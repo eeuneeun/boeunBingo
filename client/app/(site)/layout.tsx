@@ -29,6 +29,13 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ko">
+      <head>
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5391013560230314"
+          crossOrigin="anonymous"
+        ></script>
+      </head>
       <body>
         {children}
         {process.env.NEXT_PUBLIC_GA_ID && (
