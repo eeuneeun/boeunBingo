@@ -6,7 +6,7 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { compare, hash } from 'bcryptjs';
 import type { User } from '../generated/prisma/client.js';
-import { PrismaService } from '../prisma.service.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 import type { AuthUser, GoogleProfile, JwtPayload } from './auth.types.js';
 import { AUTH_COOKIE, parseCookies } from './cookies.js';
 
@@ -36,9 +36,13 @@ export class AuthService {
   async login(input: { email: string; password: string }) {
     const email = input.email.trim().toLowerCase();
     const user = await this.prisma.user.findUnique({ where: { email } });
-    const ok = user?.passwordHash ? await compare(input.password, user.passwordHash) : false;
+    const ok = user?.passwordHash
+      ? await compare(input.password, user.passwordHash)
+      : false;
     if (!user || !ok) {
-      throw new UnauthorizedException('이메일 또는 비밀번호가 올바르지 않습니다.');
+      throw new UnauthorizedException(
+        '이메일 또는 비밀번호가 올바르지 않습니다.',
+      );
     }
     return user;
   }
@@ -51,7 +55,10 @@ export class AuthService {
 
     const linked = await this.prisma.account.findUnique({
       where: {
-        provider_providerAccountId: { provider: 'google', providerAccountId: profile.sub },
+        provider_providerAccountId: {
+          provider: 'google',
+          providerAccountId: profile.sub,
+        },
       },
       include: { user: true },
     });
@@ -77,7 +84,11 @@ export class AuthService {
     }
 
     await this.prisma.account.create({
-      data: { provider: 'google', providerAccountId: profile.sub, userId: user.id },
+      data: {
+        provider: 'google',
+        providerAccountId: profile.sub,
+        userId: user.id,
+      },
     });
     return user;
   }

@@ -244,6 +244,22 @@ export class RoomService {
     return { room, outcome };
   }
 
+  liveCounts() {
+    let playing = 0,
+      waiting = 0,
+      publicOpen = 0,
+      players = 0;
+    for (const r of this.rooms.values()) {
+      players += r.players.length;
+      if (r.phase === 'playing') playing++;
+      else if (r.phase === 'waiting') {
+        waiting++;
+        if (r.visibility === 'public') publicOpen++;
+      }
+    }
+    return { rooms: this.rooms.size, playing, waiting, publicOpen, players };
+  }
+
   private roomOf(playerId: string): Room {
     const room = this.rooms.get(this.playerRoom.get(playerId) ?? '');
     if (!room) throw new Error('참여 중인 방이 없습니다.');

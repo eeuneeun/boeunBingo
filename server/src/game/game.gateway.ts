@@ -8,6 +8,7 @@ import {
   WebSocketServer,
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
+import { AnalyticsService } from '../analytics/analytics.service.js'; // 추가
 import { AuthService } from '../auth/auth.service.js';
 import type { AuthUser } from '../auth/auth.types.js';
 import { ChampionsService } from '../champions/champions.service.js';
@@ -15,7 +16,7 @@ import { config } from '../config.js';
 import { numberPool, POOL_SIZE } from './bingo.logic.js';
 import type { GameMode, Room, RoomVisibility } from './game.types.js';
 import { RoomService } from './room.service.js';
-import { markRead, newChat, pushChat } from './chat.js';
+import { markRead, pushChat } from './chat.js';
 
 const RECONNECT_GRACE_MS = 30_000;
 const LOBBY_ROOM = 'lobby:public';
@@ -33,7 +34,11 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
     private readonly rooms: RoomService,
     private readonly auth: AuthService,
     private readonly champions: ChampionsService,
-  ) {}
+    private readonly analytics: AnalyticsService, // 추가
+  ) {
+    // 추가: 관리자 대시보드가 현재 방 수를 물어볼 수 있게 연결
+    this.analytics.setLiveProvider(() => this.rooms.liveCounts());
+  }
 
   async handleConnection(client: Socket) {
     const user = this.auth.userFromCookieHeader(
@@ -45,6 +50,7 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
       return;
     }
     client.data.user = user;
+    this.analytics.connect(user.id, client.id); // 추가
     await client.join(userRoom(user.id));
 
     const timer = this.leaveTimers.get(user.id);
@@ -66,6 +72,7 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
   async handleDisconnect(client: Socket) {
     const user = client.data.user as AuthUser | undefined;
     if (!user) return;
+    this.analytics.disconnect(user.id, client.id); // 추가
 
     const remaining = await this.server.in(userRoom(user.id)).fetchSockets();
     if (remaining.length > 0) return;
@@ -74,7 +81,7 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
       this.leaveTimers.delete(user.id);
       const room = this.rooms.leave(user.id);
       if (room) this.broadcast(room);
-      this.broadcastPublicRooms();
+      this.broadcastPublicRooms(); // 변경: 방이 삭제된 경우에도 목록 갱신
     }, RECONNECT_GRACE_MS);
     this.leaveTimers.set(user.id, timer);
   }
@@ -112,6 +119,11 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
         pool,
         visibility,
       );
+      this.analytics.event('room_created', user.id, {
+        roomId: room.id,
+        mode,
+        visibility,
+      }); // 추가
       await client.leave(LOBBY_ROOM);
       this.broadcast(room);
       if (visibility === 'public') this.broadcastPublicRooms();
@@ -126,8 +138,8 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
     return this.safe(async () => {
       const user = this.userOf(client);
       const room = this.rooms.join(body?.roomId, user.id, user.nickname);
-      room.chat ??= newChat();
       room.chat.reads[user.id] = room.chat.seq;
+      this.analytics.event('room_joined', user.id, { roomId: room.id }); // 추가
       await client.leave(LOBBY_ROOM);
       this.broadcast(room);
       this.broadcastPublicRooms();
@@ -156,7 +168,18 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
   ) {
     return this.safe(() => {
       const user = this.userOf(client);
-      this.broadcast(this.rooms.ready(user.id, body?.board));
+      const before = this.rooms.findByPlayer(user.id)?.phase; // 추가
+      const room = this.rooms.ready(user.id, body?.board);
+      // 추가: 게임이 시작되는 순간을 기록
+      if (before !== 'playing' && room.phase === 'playing') {
+        room.startedAt = Date.now();
+        this.analytics.event('match_started', user.id, {
+          roomId: room.id,
+          mode: room.mode,
+          players: room.players.length,
+        });
+      }
+      this.broadcast(room);
     });
   }
 
@@ -268,17 +291,20 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
       cell?: number;
       cells?: number[];
       value?: string;
-      message: string;
-    },
+    }, // 변경: 쓰이지 않던 message 필드 삭제
   ) {
     return this.safe(() => {
       const user = this.userOf(client);
+      const usedItem =
+        this.rooms.findByPlayer(user.id)?.players.find((p) => p.id === user.id)
+          ?.item ?? null; // 추가
       const { room, outcome } = this.rooms.useItem(user.id, {
         target: body?.target,
         cell: body?.cell,
         cells: body?.cells,
         value: body?.value,
       });
+      this.analytics.event('item_used', user.id, { item: usedItem }); // 추가
       this.broadcast(room);
       this.announce(room, outcome.announce);
       if (room.phase === 'finished') this.announceWinner(room);
@@ -293,6 +319,8 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
   }
 
   private broadcast(room: Room) {
+    // 추가: 방의 모든 상태 변화가 여기를 지나므로, 끝난 판은 여기서 한 번만 저장된다.
+    if (room.phase === 'finished') void this.analytics.matchFinished(room);
     for (const p of room.players) {
       this.server
         .to(userRoom(p.id))

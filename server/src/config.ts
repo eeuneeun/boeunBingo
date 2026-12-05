@@ -1,6 +1,9 @@
 function required(name: string): string {
   const value = process.env[name];
-  if (!value) throw new Error(`환경변수 ${name}이(가) 설정되지 않았습니다. server/.env를 확인하세요.`);
+  if (!value)
+    throw new Error(
+      `환경변수 ${name}이(가) 설정되지 않았습니다. server/.env를 확인하세요.`,
+    );
   return value;
 }
 
@@ -16,6 +19,11 @@ export const config = {
     clientId: process.env.GOOGLE_CLIENT_ID ?? '',
     clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? '',
     callbackUrl:
-      process.env.GOOGLE_CALLBACK_URL ?? 'http://localhost:4000/auth/google/callback',
+      process.env.GOOGLE_CALLBACK_URL ??
+      'http://localhost:4000/auth/google/callback',
   },
+  adminEmails: (process.env.ADMIN_EMAILS ?? '')
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean),
 };

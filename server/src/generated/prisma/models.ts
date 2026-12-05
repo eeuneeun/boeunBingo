@@ -10,4 +10,7 @@
  */
 export type * from './models/User.js'
 export type * from './models/Account.js'
+export type * from './models/GameMatch.js'
+export type * from './models/MatchPlayer.js'
+export type * from './models/AppEvent.js'
 export type * from './commonInputTypes.js'

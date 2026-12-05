@@ -27,3 +27,18 @@ export type User = Prisma.UserModel
  * 
  */
 export type Account = Prisma.AccountModel
+/**
+ * Model GameMatch
+ * 
+ */
+export type GameMatch = Prisma.GameMatchModel
+/**
+ * Model MatchPlayer
+ * 
+ */
+export type MatchPlayer = Prisma.MatchPlayerModel
+/**
+ * Model AppEvent
+ * 
+ */
+export type AppEvent = Prisma.AppEventModel

@@ -37,6 +37,8 @@ export interface Room {
   bans: { targetId: string; value: string }[];
   visibility: RoomVisibility;
   chat: ChatState;
+  startedAt?: number; // 게임이 시작된 시각 (통계용)
+  recorded?: boolean; // 통계에 이미 저장했는지
 }
 
 export interface RoomView {
