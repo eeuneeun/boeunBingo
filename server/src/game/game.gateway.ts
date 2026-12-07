@@ -17,6 +17,11 @@ import { numberPool, POOL_SIZE } from './bingo.logic.js';
 import type { GameMode, Room, RoomVisibility } from './game.types.js';
 import { RoomService } from './room.service.js';
 import { markRead, pushChat } from './chat.js';
+import {
+  AdminBridge,
+  BanService,
+  SettingsService,
+} from '../analytics/platform.js';
 
 const RECONNECT_GRACE_MS = 30_000;
 const LOBBY_ROOM = 'lobby:public';
@@ -34,10 +39,32 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
     private readonly rooms: RoomService,
     private readonly auth: AuthService,
     private readonly champions: ChampionsService,
-    private readonly analytics: AnalyticsService, // 추가
+    private readonly analytics: AnalyticsService,
+    private readonly ban: BanService,
+    private readonly settings: SettingsService,
+    private readonly bridge: AdminBridge,
   ) {
     // 추가: 관리자 대시보드가 현재 방 수를 물어볼 수 있게 연결
     this.analytics.setLiveProvider(() => this.rooms.liveCounts());
+    this.bridge.listRooms = () => this.rooms.listAll();
+    this.bridge.closeRoom = (roomId) => {
+      const room = this.rooms.forceClose(roomId);
+      if (!room) return false;
+      for (const p of room.players) {
+        this.server
+          .to(userRoom(p.id))
+          .emit('room:closed', { reason: '관리자가 방을 닫았습니다.' });
+      }
+      this.broadcastPublicRooms();
+      return true;
+    };
+    this.bridge.kick = (userId) => {
+      const room = this.rooms.leave(userId);
+      if (room) this.broadcast(room);
+      this.server.to(userRoom(userId)).emit('auth:banned');
+      this.server.in(userRoom(userId)).disconnectSockets(true);
+      this.broadcastPublicRooms();
+    };
   }
 
   async handleConnection(client: Socket) {
@@ -46,6 +73,11 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
     );
     if (!user) {
       client.emit('auth:error');
+      client.disconnect(true);
+      return;
+    }
+    if (this.ban.has(user.id)) {
+      client.emit('auth:banned');
       client.disconnect(true);
       return;
     }
@@ -101,6 +133,9 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
     @MessageBody() body: { mode?: string; visibility?: string },
   ) {
     return this.safe(async () => {
+      if (this.settings.maintenance) {
+        throw new Error('점검 중이에요. 잠시 후 다시 시도해 주세요.');
+      }
       const user = this.userOf(client);
       const mode: GameMode =
         body?.mode === 'champions' ? 'champions' : 'numbers';

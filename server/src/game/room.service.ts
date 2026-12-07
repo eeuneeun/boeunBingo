@@ -260,6 +260,30 @@ export class RoomService {
     return { rooms: this.rooms.size, playing, waiting, publicOpen, players };
   }
 
+  listAll() {
+    return [...this.rooms.values()].map((r) => ({
+      id: r.id,
+      mode: r.mode,
+      visibility: r.visibility,
+      phase: r.phase,
+      picks: r.marked.length,
+      startedAt: r.startedAt ?? null,
+      players: r.players.map((p) => ({
+        id: p.id,
+        nickname: p.nickname,
+        ready: p.ready,
+      })),
+    }));
+  }
+
+  forceClose(roomId: string): Room | null {
+    const room = this.rooms.get(roomId);
+    if (!room) return null;
+    for (const p of room.players) this.playerRoom.delete(p.id);
+    this.rooms.delete(roomId);
+    return room;
+  }
+
   private roomOf(playerId: string): Room {
     const room = this.rooms.get(this.playerRoom.get(playerId) ?? '');
     if (!room) throw new Error('참여 중인 방이 없습니다.');

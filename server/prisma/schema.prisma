@@ -12,6 +12,11 @@ enum Role {
   ADMIN
 }
 
+enum UserStatus {
+  ACTIVE
+  BANNED
+}
+
 model User {
   id            String    @id @default(cuid())
   email         String    @unique
@@ -21,6 +26,7 @@ model User {
   createdAt     DateTime  @default(now())
   accounts      Account[]
   role Role @default(USER)
+  status UserStatus @default(ACTIVE)
 }
 
 model Account {
@@ -74,4 +80,39 @@ model AppEvent {
 
   @@index([type, createdAt])
   @@index([userId])
+}
+
+
+model Report {
+  id         String    @id @default(cuid())
+  reporterId String
+  targetId   String
+  kind       String // NICKNAME | CHAT | OTHER
+  detail     String
+  status     String    @default("OPEN") // OPEN | RESOLVED | DISMISSED
+  note       String?
+  handledBy  String?
+  handledAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([status, createdAt])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  adminId   String
+  adminName String
+  action    String
+  target    String?
+  payload   Json
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([target])
+}
+
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
 }

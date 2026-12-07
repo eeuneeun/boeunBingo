@@ -9,6 +9,7 @@ import { useAuth } from "@/store/authStore";
 import { useGame } from "@/store/gameStore";
 import ChatBox from "./ChatBox";
 import { BrandLockup } from "@/components/Logo";
+import AnnouncementBar from "./AnnouncementBar";
 
 export default function GameApp() {
   const user = useAuth((s) => s.user)!;
@@ -52,7 +53,7 @@ export default function GameApp() {
           로그아웃
         </button>
       </header>
-
+      <AnnouncementBar />
       {!connected ? (
         <p className="text-gray-500">서버에 연결하는 중...</p>
       ) : (

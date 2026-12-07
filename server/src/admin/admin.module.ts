@@ -5,6 +5,18 @@ import { PrismaModule } from '../prisma/prisma.module.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AdminController } from './admin.controller.js';
 import { AdminGuard } from './admin.guard.js';
+import { AdminAdsController } from './admin-ads.controller.js';
+import {
+  AdminOpsController,
+  PublicController,
+} from './admin-ops.controller.js';
+import { AdminStatsController } from './admin-stats.controller.js';
+import { AdminTrafficController } from './admin-traffic.controller.js';
+import { AdminUsersController } from './admin-users.controller.js';
+import { AdsenseService } from './adsense.service.js';
+import { AuditService } from './audit.service.js';
+import { Ga4Service } from './ga4.service.js';
+import { SettingsModule } from '../settings/settings.module.js';
 import { AnalyticsModule } from '../analytics/analytics.module.js';
 
 /** 서버가 시작될 때 ADMIN_EMAILS 에 있는 가입자를 관리자로 지정한다. */
@@ -26,8 +38,22 @@ class AdminBootstrap implements OnModuleInit {
 }
 
 @Module({
-  imports: [AuthModule, PrismaModule, AnalyticsModule],
-  controllers: [AdminController],
-  providers: [AdminGuard, AdminBootstrap],
+  imports: [AuthModule, PrismaModule, SettingsModule, AnalyticsModule],
+  controllers: [
+    AdminController,
+    AdminStatsController,
+    AdminUsersController,
+    AdminTrafficController,
+    AdminAdsController,
+    AdminOpsController,
+    PublicController,
+  ],
+  providers: [
+    AdminGuard,
+    AdminBootstrap,
+    AuditService,
+    Ga4Service,
+    AdsenseService,
+  ],
 })
 export class AdminModule {}

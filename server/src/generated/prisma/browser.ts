@@ -42,3 +42,18 @@ export type MatchPlayer = Prisma.MatchPlayerModel
  * 
  */
 export type AppEvent = Prisma.AppEventModel
+/**
+ * Model Report
+ * 
+ */
+export type Report = Prisma.ReportModel
+/**
+ * Model AuditLog
+ * 
+ */
+export type AuditLog = Prisma.AuditLogModel
+/**
+ * Model Setting
+ * 
+ */
+export type Setting = Prisma.SettingModel
