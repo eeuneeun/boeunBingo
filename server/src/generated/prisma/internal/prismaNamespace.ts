@@ -1123,10 +1123,11 @@ export const ReportScalarFieldEnum = {
   targetId: 'targetId',
   kind: 'kind',
   detail: 'detail',
+  roomCode: 'roomCode',
   status: 'status',
-  note: 'note',
   handledBy: 'handledBy',
   handledAt: 'handledAt',
+  note: 'note',
   createdAt: 'createdAt'
 } as const
 
@@ -1289,6 +1290,34 @@ export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'J
  * Reference to a field of type 'QueryMode'
  */
 export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
+    
+
+
+/**
+ * Reference to a field of type 'ReportKind'
+ */
+export type EnumReportKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReportKind'>
+    
+
+
+/**
+ * Reference to a field of type 'ReportKind[]'
+ */
+export type ListEnumReportKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReportKind[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ReportStatus'
+ */
+export type EnumReportStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReportStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ReportStatus[]'
+ */
+export type ListEnumReportStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReportStatus[]'>
     
 
 

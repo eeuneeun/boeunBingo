@@ -20,3 +20,11 @@ export interface GoogleProfile {
   emailVerified: boolean;
   name?: string;
 }
+
+export interface KakaoProfile {
+  /** 카카오 회원번호 (숫자여도 문자열로 통일) */
+  id: string;
+  email?: string | null;
+  emailVerified?: boolean;
+  nickname?: string | null;
+}

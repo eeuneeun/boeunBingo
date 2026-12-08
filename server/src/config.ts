@@ -22,6 +22,11 @@ export const config = {
       process.env.GOOGLE_CALLBACK_URL ??
       'http://localhost:4000/auth/google/callback',
   },
+  kakao: {
+    clientId: process.env.KAKAO_REST_API_KEY ?? '',
+    clientSecret: process.env.KAKAO_CLIENT_SECRET ?? '',
+    redirectUri: process.env.KAKAO_REDIRECT_URI ?? '',
+  },
   adminEmails: (process.env.ADMIN_EMAILS ?? '')
     .split(',')
     .map((s) => s.trim().toLowerCase())

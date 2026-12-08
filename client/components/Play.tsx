@@ -7,8 +7,15 @@ import RiotNotice from "@/components/RiotNotice";
 import { request } from "@/lib/socket";
 import { useGame } from "@/store/gameStore";
 import ItemOrb from "@/components/ItemOrb";
+import { useState } from "react";
+import ReportModal from "@/components/ReportModal";
 
 export default function Play() {
+  const [reportTarget, setReportTarget] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
+
   const room = useGame((s) => s.room)!;
   const myId = useGame((s) => s.myId);
   const error = useGame((s) => s.error);
@@ -58,23 +65,31 @@ export default function Play() {
           return (
             <div
               key={p.id}
-              className={`rounded-lg border p-3 ${
+              className={`relative rounded-lg border p-3 ${
                 isTurn
                   ? "border-blue-500 bg-blue-50 text-blue-900"
                   : "border-gray-200 text-gray-700"
               }`}
             >
-              <p className="truncate font-medium">
+              {p.id !== myId && (
+                <button
+                  type="button"
+                  aria-label={`${p.nickname} 신고`}
+                  onClick={() =>
+                    setReportTarget({ id: p.id, name: p.nickname })
+                  }
+                  className="absolute right-1 top-1 px-1.5 text-gray-400 hover:text-gray-600"
+                >
+                  ⋯
+                </button>
+              )}
+              <p className="truncate pr-5 font-medium">
                 {p.nickname}
                 {p.id === myId && " (나)"}
               </p>
               <p>
                 {p.lines}줄 완성
-                {p.hasItem && (
-                  <span className="ml-1.5 inline-block align-middle">
-                    <ItemOrb item={null} unknown size={16} />
-                  </span>
-                )}
+                {/* 기존 ItemOrb 부분 그대로 */}
               </p>
             </div>
           );
@@ -180,6 +195,13 @@ export default function Play() {
 
       {error && <p className="text-sm text-red-600">{error}</p>}
       {isChampions && <RiotNotice />}
+      {reportTarget && (
+        <ReportModal
+          targetId={reportTarget.id}
+          targetName={reportTarget.name}
+          onClose={() => setReportTarget(null)}
+        />
+      )}
     </div>
   );
 }

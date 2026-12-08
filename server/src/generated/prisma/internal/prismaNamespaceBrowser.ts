@@ -145,10 +145,11 @@ export const ReportScalarFieldEnum = {
   targetId: 'targetId',
   kind: 'kind',
   detail: 'detail',
+  roomCode: 'roomCode',
   status: 'status',
-  note: 'note',
   handledBy: 'handledBy',
   handledAt: 'handledAt',
+  note: 'note',
   createdAt: 'createdAt'
 } as const
 

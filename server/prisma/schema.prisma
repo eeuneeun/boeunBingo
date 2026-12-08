@@ -17,16 +17,39 @@ enum UserStatus {
   BANNED
 }
 
+enum ReportReason {
+  ABUSE
+  NICKNAME
+  CHEATING
+  LEAVING
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+enum ReportKind {
+  NICKNAME
+  CHAT
+  OTHER
+}
+
 model User {
-  id            String    @id @default(cuid())
-  email         String    @unique
+  id            String     @id @default(cuid())
+  email         String     @unique
   passwordHash  String?
-  emailVerified Boolean   @default(false)
+  emailVerified Boolean    @default(false)
   nickname      String
-  createdAt     DateTime  @default(now())
+  createdAt     DateTime   @default(now())
   accounts      Account[]
-  role Role @default(USER)
-  status UserStatus @default(ACTIVE)
+  role          Role       @default(USER)
+  status        UserStatus @default(ACTIVE)
+
+  reportsMade     Report[] @relation("ReportsMade")
+  reportsReceived Report[] @relation("ReportsReceived")
 }
 
 model Account {
@@ -39,10 +62,6 @@ model Account {
   @@unique([provider, providerAccountId])
   @@index([userId])
 }
-
-
-// model User { ... } 안에 추가
-//   role Role @default(USER)
 
 model GameMatch {
   id          String        @id @default(cuid())
@@ -82,20 +101,24 @@ model AppEvent {
   @@index([userId])
 }
 
-
 model Report {
-  id         String    @id @default(cuid())
+  id         String       @id @default(cuid())
   reporterId String
   targetId   String
-  kind       String // NICKNAME | CHAT | OTHER
-  detail     String
-  status     String    @default("OPEN") // OPEN | RESOLVED | DISMISSED
-  note       String?
+  kind       ReportKind   @default(OTHER)
+  detail     String?
+  roomCode   String?
+  status     ReportStatus @default(OPEN)
   handledBy  String?
   handledAt  DateTime?
-  createdAt  DateTime  @default(now())
+  note       String?
+  createdAt  DateTime     @default(now())
+
+  reporter User @relation("ReportsMade", fields: [reporterId], references: [id], onDelete: Cascade)
+  target   User @relation("ReportsReceived", fields: [targetId], references: [id], onDelete: Cascade)
 
   @@index([status, createdAt])
+  @@index([targetId])
 }
 
 model AuditLog {

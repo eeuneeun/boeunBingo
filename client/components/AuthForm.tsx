@@ -7,6 +7,9 @@ import { useAuth } from "@/store/authStore";
 const QUERY_ERRORS: Record<string, string> = {
   google: "구글 로그인에 실패했습니다. 다시 시도해 주세요.",
   google_disabled: "구글 로그인이 아직 설정되지 않았습니다.",
+  kakao: "카카오 로그인에 실패했습니다. 다시 시도해 주세요.",
+  kakao_disabled: "카카오 로그인이 아직 설정되지 않았습니다.",
+  kakao_cancel: "카카오 로그인이 취소되었습니다.",
 };
 
 export default function AuthForm() {
@@ -20,7 +23,7 @@ export default function AuthForm() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  // 구글 로그인 실패 시 서버가 ?error=... 로 돌려보낸다.
+  // 소셜 로그인 실패 시 서버가 ?error=... 로 돌려보낸다.
   useEffect(() => {
     const code = new URLSearchParams(window.location.search).get("error");
     if (code) {
@@ -54,12 +57,21 @@ export default function AuthForm() {
           친구들과 최대 5명까지, 가볍고 산뜻하게 즐기는 빙고
         </p>
       </div>
-      <a
-        href={`${SERVER_URL}/api/auth/google`}
-        className="flex w-full items-center justify-center rounded-lg border border-gray-300 p-3 font-medium hover:bg-gray-50"
-      >
-        구글로 계속하기
-      </a>
+
+      <div className="space-y-3">
+        <a
+          href={`${SERVER_URL}/api/auth/google`}
+          className="flex w-full items-center justify-center rounded-lg border border-gray-300 p-3 font-medium hover:bg-gray-50"
+        >
+          구글로 계속하기
+        </a>
+        <a
+          href={`${SERVER_URL}/api/auth/kakao`}
+          className="flex w-full items-center justify-center rounded-lg bg-[#FFF9DB] border border-[#F3E28A] text-[#3C2E00] hover:bg-[#FFF3BF] p-3 font-medium text-[#191919] hover:brightness-95"
+        >
+          카카오로 계속하기
+        </a>
+      </div>
 
       <div className="flex items-center gap-3 text-sm text-gray-400">
         <span className="h-px flex-1 bg-gray-200" />

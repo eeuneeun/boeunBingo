@@ -7,7 +7,12 @@ import { JwtService } from '@nestjs/jwt';
 import { compare, hash } from 'bcryptjs';
 import type { User } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import type { AuthUser, GoogleProfile, JwtPayload } from './auth.types.js';
+import type {
+  AuthUser,
+  GoogleProfile,
+  JwtPayload,
+  KakaoProfile,
+} from './auth.types.js';
 import { AUTH_COOKIE, parseCookies } from './cookies.js';
 
 const BCRYPT_ROUNDS = 12;
@@ -90,6 +95,81 @@ export class AuthService {
         userId: user.id,
       },
     });
+    return user;
+  }
+
+  async loginWithKakao(profile: KakaoProfile): Promise<User> {
+    const providerAccountId = String(profile.id);
+
+    // 1. 이미 카카오 계정이 연동된 경우 바로 반환
+    const linked = await this.prisma.account.findUnique({
+      where: {
+        provider_providerAccountId: {
+          provider: 'kakao',
+          providerAccountId,
+        },
+      },
+      include: { user: true },
+    });
+    if (linked) return linked.user;
+
+    const normalizedEmail = profile.email?.trim().toLowerCase() || null;
+    const canLinkByEmail = Boolean(normalizedEmail && profile.emailVerified);
+
+    let user: User | null = null;
+
+    // 2. 인증된 이메일이 있는 경우 기존 유저와 계정 통합 시도
+    if (canLinkByEmail && normalizedEmail) {
+      user = await this.prisma.user.findUnique({
+        where: { email: normalizedEmail },
+      });
+
+      if (user && !user.emailVerified) {
+        user = await this.prisma.user.update({
+          where: { id: user.id },
+          data: { emailVerified: true, passwordHash: null },
+        });
+      }
+    }
+
+    // 3. 기존 유저가 없으면 새 유저 생성 (이메일이 없으면 대체 이메일 생성)
+    if (!user) {
+      const emailToSave =
+        normalizedEmail ?? `kakao-${providerAccountId}@no-email.kakao.invalid`;
+
+      // 만약 대체 이메일이 이미 존재할 경우를 대비한 방어 로직
+      const existingFallbackUser = !normalizedEmail
+        ? await this.prisma.user.findUnique({ where: { email: emailToSave } })
+        : null;
+
+      if (existingFallbackUser) {
+        user = existingFallbackUser;
+      } else {
+        const fallbackNickname =
+          profile.nickname?.trim() ||
+          (normalizedEmail
+            ? normalizedEmail.split('@')[0]
+            : `kakao_${providerAccountId.slice(-6)}`);
+
+        user = await this.prisma.user.create({
+          data: {
+            email: emailToSave,
+            emailVerified: canLinkByEmail,
+            nickname: fallbackNickname.slice(0, 12),
+          },
+        });
+      }
+    }
+
+    // 4. 소셜 Account 연결
+    await this.prisma.account.create({
+      data: {
+        provider: 'kakao',
+        providerAccountId,
+        userId: user.id,
+      },
+    });
+
     return user;
   }
 

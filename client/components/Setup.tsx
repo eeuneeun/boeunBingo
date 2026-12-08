@@ -16,6 +16,7 @@ import ItemCell from "@/components/ItemCell";
 import RiotNotice from "@/components/RiotNotice";
 import { request } from "@/lib/socket";
 import { PoolItem, RoomView, useGame } from "@/store/gameStore";
+import ReportModal from "@/components/ReportModal";
 
 const CELLS = 25;
 
@@ -60,6 +61,10 @@ export default function Setup() {
   const [dragging, setDragging] = useState<{
     item: PoolItem;
     width: number;
+  } | null>(null);
+  const [reportTarget, setReportTarget] = useState<{
+    id: string;
+    name: string;
   } | null>(null);
 
   // 추가: 마우스는 6px 움직이면 시작, 터치는 길게 눌러야 시작(그 전에는 일반 스크롤)
@@ -222,14 +227,28 @@ export default function Setup() {
 
         <ul className="space-y-1 text-sm">
           {room.players.map((p) => (
-            <li key={p.id} className="flex justify-between">
+            <li key={p.id} className="flex items-center justify-between">
               <span>
                 {p.nickname}
                 {p.id === myId && " (나)"}
                 {p.id === room.hostId && " · 방장"}
               </span>
-              <span className={p.ready ? "text-green-600" : "text-gray-400"}>
-                {p.ready ? "준비 완료" : "준비 중"}
+              <span className="flex items-center gap-1">
+                <span className={p.ready ? "text-green-600" : "text-gray-400"}>
+                  {p.ready ? "준비 완료" : "준비 중"}
+                </span>
+                {p.id !== myId && (
+                  <button
+                    type="button"
+                    aria-label={`${p.nickname} 신고`}
+                    onClick={() =>
+                      setReportTarget({ id: p.id, name: p.nickname })
+                    }
+                    className="px-1.5 text-gray-400 hover:text-gray-600"
+                  >
+                    ⋯
+                  </button>
+                )}
               </span>
             </li>
           ))}
@@ -308,6 +327,13 @@ export default function Setup() {
 
         {error && <p className="text-sm text-red-600">{error}</p>}
         {isChampions && <RiotNotice />}
+        {reportTarget && (
+          <ReportModal
+            targetId={reportTarget.id}
+            targetName={reportTarget.name}
+            onClose={() => setReportTarget(null)}
+          />
+        )}
       </div>
 
       {/* 추가: 손가락/마우스를 따라다니는 미리보기 */}

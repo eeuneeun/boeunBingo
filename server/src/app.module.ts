@@ -7,6 +7,7 @@ import { GameModule } from './game/game.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { AdminModule } from './admin/admin.module.js';
 import { AnalyticsModule } from './analytics/analytics.module.js';
+import { ReportModule } from './report/report.module.js';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { AnalyticsModule } from './analytics/analytics.module.js';
     GameModule,
     AnalyticsModule,
     AdminModule,
+    ReportModule,
   ],
   controllers: [AppController],
   providers: [AppService],

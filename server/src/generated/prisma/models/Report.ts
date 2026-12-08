@@ -28,12 +28,13 @@ export type ReportMinAggregateOutputType = {
   id: string | null
   reporterId: string | null
   targetId: string | null
-  kind: string | null
+  kind: $Enums.ReportKind | null
   detail: string | null
-  status: string | null
-  note: string | null
+  roomCode: string | null
+  status: $Enums.ReportStatus | null
   handledBy: string | null
   handledAt: Date | null
+  note: string | null
   createdAt: Date | null
 }
 
@@ -41,12 +42,13 @@ export type ReportMaxAggregateOutputType = {
   id: string | null
   reporterId: string | null
   targetId: string | null
-  kind: string | null
+  kind: $Enums.ReportKind | null
   detail: string | null
-  status: string | null
-  note: string | null
+  roomCode: string | null
+  status: $Enums.ReportStatus | null
   handledBy: string | null
   handledAt: Date | null
+  note: string | null
   createdAt: Date | null
 }
 
@@ -56,10 +58,11 @@ export type ReportCountAggregateOutputType = {
   targetId: number
   kind: number
   detail: number
+  roomCode: number
   status: number
-  note: number
   handledBy: number
   handledAt: number
+  note: number
   createdAt: number
   _all: number
 }
@@ -71,10 +74,11 @@ export type ReportMinAggregateInputType = {
   targetId?: true
   kind?: true
   detail?: true
+  roomCode?: true
   status?: true
-  note?: true
   handledBy?: true
   handledAt?: true
+  note?: true
   createdAt?: true
 }
 
@@ -84,10 +88,11 @@ export type ReportMaxAggregateInputType = {
   targetId?: true
   kind?: true
   detail?: true
+  roomCode?: true
   status?: true
-  note?: true
   handledBy?: true
   handledAt?: true
+  note?: true
   createdAt?: true
 }
 
@@ -97,10 +102,11 @@ export type ReportCountAggregateInputType = {
   targetId?: true
   kind?: true
   detail?: true
+  roomCode?: true
   status?: true
-  note?: true
   handledBy?: true
   handledAt?: true
+  note?: true
   createdAt?: true
   _all?: true
 }
@@ -181,12 +187,13 @@ export type ReportGroupByOutputType = {
   id: string
   reporterId: string
   targetId: string
-  kind: string
-  detail: string
-  status: string
-  note: string | null
+  kind: $Enums.ReportKind
+  detail: string | null
+  roomCode: string | null
+  status: $Enums.ReportStatus
   handledBy: string | null
   handledAt: Date | null
+  note: string | null
   createdAt: Date
   _count: ReportCountAggregateOutputType | null
   _min: ReportMinAggregateOutputType | null
@@ -215,13 +222,16 @@ export type ReportWhereInput = {
   id?: Prisma.StringFilter<"Report"> | string
   reporterId?: Prisma.StringFilter<"Report"> | string
   targetId?: Prisma.StringFilter<"Report"> | string
-  kind?: Prisma.StringFilter<"Report"> | string
-  detail?: Prisma.StringFilter<"Report"> | string
-  status?: Prisma.StringFilter<"Report"> | string
-  note?: Prisma.StringNullableFilter<"Report"> | string | null
+  kind?: Prisma.EnumReportKindFilter<"Report"> | $Enums.ReportKind
+  detail?: Prisma.StringNullableFilter<"Report"> | string | null
+  roomCode?: Prisma.StringNullableFilter<"Report"> | string | null
+  status?: Prisma.EnumReportStatusFilter<"Report"> | $Enums.ReportStatus
   handledBy?: Prisma.StringNullableFilter<"Report"> | string | null
   handledAt?: Prisma.DateTimeNullableFilter<"Report"> | Date | string | null
+  note?: Prisma.StringNullableFilter<"Report"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Report"> | Date | string
+  reporter?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  target?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
 
 export type ReportOrderByWithRelationInput = {
@@ -229,12 +239,15 @@ export type ReportOrderByWithRelationInput = {
   reporterId?: Prisma.SortOrder
   targetId?: Prisma.SortOrder
   kind?: Prisma.SortOrder
-  detail?: Prisma.SortOrder
+  detail?: Prisma.SortOrderInput | Prisma.SortOrder
+  roomCode?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
-  note?: Prisma.SortOrderInput | Prisma.SortOrder
   handledBy?: Prisma.SortOrderInput | Prisma.SortOrder
   handledAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  note?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  reporter?: Prisma.UserOrderByWithRelationInput
+  target?: Prisma.UserOrderByWithRelationInput
 }
 
 export type ReportWhereUniqueInput = Prisma.AtLeast<{
@@ -244,13 +257,16 @@ export type ReportWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.ReportWhereInput | Prisma.ReportWhereInput[]
   reporterId?: Prisma.StringFilter<"Report"> | string
   targetId?: Prisma.StringFilter<"Report"> | string
-  kind?: Prisma.StringFilter<"Report"> | string
-  detail?: Prisma.StringFilter<"Report"> | string
-  status?: Prisma.StringFilter<"Report"> | string
-  note?: Prisma.StringNullableFilter<"Report"> | string | null
+  kind?: Prisma.EnumReportKindFilter<"Report"> | $Enums.ReportKind
+  detail?: Prisma.StringNullableFilter<"Report"> | string | null
+  roomCode?: Prisma.StringNullableFilter<"Report"> | string | null
+  status?: Prisma.EnumReportStatusFilter<"Report"> | $Enums.ReportStatus
   handledBy?: Prisma.StringNullableFilter<"Report"> | string | null
   handledAt?: Prisma.DateTimeNullableFilter<"Report"> | Date | string | null
+  note?: Prisma.StringNullableFilter<"Report"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Report"> | Date | string
+  reporter?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  target?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }, "id">
 
 export type ReportOrderByWithAggregationInput = {
@@ -258,11 +274,12 @@ export type ReportOrderByWithAggregationInput = {
   reporterId?: Prisma.SortOrder
   targetId?: Prisma.SortOrder
   kind?: Prisma.SortOrder
-  detail?: Prisma.SortOrder
+  detail?: Prisma.SortOrderInput | Prisma.SortOrder
+  roomCode?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
-  note?: Prisma.SortOrderInput | Prisma.SortOrder
   handledBy?: Prisma.SortOrderInput | Prisma.SortOrder
   handledAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  note?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.ReportCountOrderByAggregateInput
   _max?: Prisma.ReportMaxOrderByAggregateInput
@@ -276,64 +293,69 @@ export type ReportScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"Report"> | string
   reporterId?: Prisma.StringWithAggregatesFilter<"Report"> | string
   targetId?: Prisma.StringWithAggregatesFilter<"Report"> | string
-  kind?: Prisma.StringWithAggregatesFilter<"Report"> | string
-  detail?: Prisma.StringWithAggregatesFilter<"Report"> | string
-  status?: Prisma.StringWithAggregatesFilter<"Report"> | string
-  note?: Prisma.StringNullableWithAggregatesFilter<"Report"> | string | null
+  kind?: Prisma.EnumReportKindWithAggregatesFilter<"Report"> | $Enums.ReportKind
+  detail?: Prisma.StringNullableWithAggregatesFilter<"Report"> | string | null
+  roomCode?: Prisma.StringNullableWithAggregatesFilter<"Report"> | string | null
+  status?: Prisma.EnumReportStatusWithAggregatesFilter<"Report"> | $Enums.ReportStatus
   handledBy?: Prisma.StringNullableWithAggregatesFilter<"Report"> | string | null
   handledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Report"> | Date | string | null
+  note?: Prisma.StringNullableWithAggregatesFilter<"Report"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Report"> | Date | string
 }
 
 export type ReportCreateInput = {
   id?: string
-  reporterId: string
-  targetId: string
-  kind: string
-  detail: string
-  status?: string
-  note?: string | null
+  kind?: $Enums.ReportKind
+  detail?: string | null
+  roomCode?: string | null
+  status?: $Enums.ReportStatus
   handledBy?: string | null
   handledAt?: Date | string | null
+  note?: string | null
   createdAt?: Date | string
+  reporter: Prisma.UserCreateNestedOneWithoutReportsMadeInput
+  target: Prisma.UserCreateNestedOneWithoutReportsReceivedInput
 }
 
 export type ReportUncheckedCreateInput = {
   id?: string
   reporterId: string
   targetId: string
-  kind: string
-  detail: string
-  status?: string
-  note?: string | null
+  kind?: $Enums.ReportKind
+  detail?: string | null
+  roomCode?: string | null
+  status?: $Enums.ReportStatus
   handledBy?: string | null
   handledAt?: Date | string | null
+  note?: string | null
   createdAt?: Date | string
 }
 
 export type ReportUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  reporterId?: Prisma.StringFieldUpdateOperationsInput | string
-  targetId?: Prisma.StringFieldUpdateOperationsInput | string
-  kind?: Prisma.StringFieldUpdateOperationsInput | string
-  detail?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.EnumReportKindFieldUpdateOperationsInput | $Enums.ReportKind
+  detail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roomCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   handledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reporter?: Prisma.UserUpdateOneRequiredWithoutReportsMadeNestedInput
+  target?: Prisma.UserUpdateOneRequiredWithoutReportsReceivedNestedInput
 }
 
 export type ReportUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reporterId?: Prisma.StringFieldUpdateOperationsInput | string
   targetId?: Prisma.StringFieldUpdateOperationsInput | string
-  kind?: Prisma.StringFieldUpdateOperationsInput | string
-  detail?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.EnumReportKindFieldUpdateOperationsInput | $Enums.ReportKind
+  detail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roomCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   handledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -341,25 +363,25 @@ export type ReportCreateManyInput = {
   id?: string
   reporterId: string
   targetId: string
-  kind: string
-  detail: string
-  status?: string
-  note?: string | null
+  kind?: $Enums.ReportKind
+  detail?: string | null
+  roomCode?: string | null
+  status?: $Enums.ReportStatus
   handledBy?: string | null
   handledAt?: Date | string | null
+  note?: string | null
   createdAt?: Date | string
 }
 
 export type ReportUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  reporterId?: Prisma.StringFieldUpdateOperationsInput | string
-  targetId?: Prisma.StringFieldUpdateOperationsInput | string
-  kind?: Prisma.StringFieldUpdateOperationsInput | string
-  detail?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.EnumReportKindFieldUpdateOperationsInput | $Enums.ReportKind
+  detail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roomCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   handledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -367,13 +389,24 @@ export type ReportUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reporterId?: Prisma.StringFieldUpdateOperationsInput | string
   targetId?: Prisma.StringFieldUpdateOperationsInput | string
-  kind?: Prisma.StringFieldUpdateOperationsInput | string
-  detail?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.EnumReportKindFieldUpdateOperationsInput | $Enums.ReportKind
+  detail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roomCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   handledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ReportListRelationFilter = {
+  every?: Prisma.ReportWhereInput
+  some?: Prisma.ReportWhereInput
+  none?: Prisma.ReportWhereInput
+}
+
+export type ReportOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
 }
 
 export type ReportCountOrderByAggregateInput = {
@@ -382,10 +415,11 @@ export type ReportCountOrderByAggregateInput = {
   targetId?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   detail?: Prisma.SortOrder
+  roomCode?: Prisma.SortOrder
   status?: Prisma.SortOrder
-  note?: Prisma.SortOrder
   handledBy?: Prisma.SortOrder
   handledAt?: Prisma.SortOrder
+  note?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -395,10 +429,11 @@ export type ReportMaxOrderByAggregateInput = {
   targetId?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   detail?: Prisma.SortOrder
+  roomCode?: Prisma.SortOrder
   status?: Prisma.SortOrder
-  note?: Prisma.SortOrder
   handledBy?: Prisma.SortOrder
   handledAt?: Prisma.SortOrder
+  note?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -408,15 +443,333 @@ export type ReportMinOrderByAggregateInput = {
   targetId?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   detail?: Prisma.SortOrder
+  roomCode?: Prisma.SortOrder
   status?: Prisma.SortOrder
-  note?: Prisma.SortOrder
   handledBy?: Prisma.SortOrder
   handledAt?: Prisma.SortOrder
+  note?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+}
+
+export type ReportCreateNestedManyWithoutReporterInput = {
+  create?: Prisma.XOR<Prisma.ReportCreateWithoutReporterInput, Prisma.ReportUncheckedCreateWithoutReporterInput> | Prisma.ReportCreateWithoutReporterInput[] | Prisma.ReportUncheckedCreateWithoutReporterInput[]
+  connectOrCreate?: Prisma.ReportCreateOrConnectWithoutReporterInput | Prisma.ReportCreateOrConnectWithoutReporterInput[]
+  createMany?: Prisma.ReportCreateManyReporterInputEnvelope
+  connect?: Prisma.ReportWhereUniqueInput | Prisma.ReportWhereUniqueInput[]
+}
+
+export type ReportCreateNestedManyWithoutTargetInput = {
+  create?: Prisma.XOR<Prisma.ReportCreateWithoutTargetInput, Prisma.ReportUncheckedCreateWithoutTargetInput> | Prisma.ReportCreateWithoutTargetInput[] | Prisma.ReportUncheckedCreateWithoutTargetInput[]
+  connectOrCreate?: Prisma.ReportCreateOrConnectWithoutTargetInput | Prisma.ReportCreateOrConnectWithoutTargetInput[]
+  createMany?: Prisma.ReportCreateManyTargetInputEnvelope
+  connect?: Prisma.ReportWhereUniqueInput | Prisma.ReportWhereUniqueInput[]
+}
+
+export type ReportUncheckedCreateNestedManyWithoutReporterInput = {
+  create?: Prisma.XOR<Prisma.ReportCreateWithoutReporterInput, Prisma.ReportUncheckedCreateWithoutReporterInput> | Prisma.ReportCreateWithoutReporterInput[] | Prisma.ReportUncheckedCreateWithoutReporterInput[]
+  connectOrCreate?: Prisma.ReportCreateOrConnectWithoutReporterInput | Prisma.ReportCreateOrConnectWithoutReporterInput[]
+  createMany?: Prisma.ReportCreateManyReporterInputEnvelope
+  connect?: Prisma.ReportWhereUniqueInput | Prisma.ReportWhereUniqueInput[]
+}
+
+export type ReportUncheckedCreateNestedManyWithoutTargetInput = {
+  create?: Prisma.XOR<Prisma.ReportCreateWithoutTargetInput, Prisma.ReportUncheckedCreateWithoutTargetInput> | Prisma.ReportCreateWithoutTargetInput[] | Prisma.ReportUncheckedCreateWithoutTargetInput[]
+  connectOrCreate?: Prisma.ReportCreateOrConnectWithoutTargetInput | Prisma.ReportCreateOrConnectWithoutTargetInput[]
+  createMany?: Prisma.ReportCreateManyTargetInputEnvelope
+  connect?: Prisma.ReportWhereUniqueInput | Prisma.ReportWhereUniqueInput[]
+}
+
+export type ReportUpdateManyWithoutReporterNestedInput = {
+  create?: Prisma.XOR<Prisma.ReportCreateWithoutReporterInput, Prisma.ReportUncheckedCreateWithoutReporterInput> | Prisma.ReportCreateWithoutReporterInput[] | Prisma.ReportUncheckedCreateWithoutReporterInput[]
+  connectOrCreate?: Prisma.ReportCreateOrConnectWithoutReporterInput | Prisma.ReportCreateOrConnectWithoutReporterInput[]
+  upsert?: Prisma.ReportUpsertWithWhereUniqueWithoutReporterInput | Prisma.ReportUpsertWithWhereUniqueWithoutReporterInput[]
+  createMany?: Prisma.ReportCreateManyReporterInputEnvelope
+  set?: Prisma.ReportWhereUniqueInput | Prisma.ReportWhereUniqueInput[]
+  disconnect?: Prisma.ReportWhereUniqueInput | Prisma.ReportWhereUniqueInput[]
+  delete?: Prisma.ReportWhereUniqueInput | Prisma.ReportWhereUniqueInput[]
+  connect?: Prisma.ReportWhereUniqueInput | Prisma.ReportWhereUniqueInput[]
+  update?: Prisma.ReportUpdateWithWhereUniqueWithoutReporterInput | Prisma.ReportUpdateWithWhereUniqueWithoutReporterInput[]
+  updateMany?: Prisma.ReportUpdateManyWithWhereWithoutReporterInput | Prisma.ReportUpdateManyWithWhereWithoutReporterInput[]
+  deleteMany?: Prisma.ReportScalarWhereInput | Prisma.ReportScalarWhereInput[]
+}
+
+export type ReportUpdateManyWithoutTargetNestedInput = {
+  create?: Prisma.XOR<Prisma.ReportCreateWithoutTargetInput, Prisma.ReportUncheckedCreateWithoutTargetInput> | Prisma.ReportCreateWithoutTargetInput[] | Prisma.ReportUncheckedCreateWithoutTargetInput[]
+  connectOrCreate?: Prisma.ReportCreateOrConnectWithoutTargetInput | Prisma.ReportCreateOrConnectWithoutTargetInput[]
+  upsert?: Prisma.ReportUpsertWithWhereUniqueWithoutTargetInput | Prisma.ReportUpsertWithWhereUniqueWithoutTargetInput[]
+  createMany?: Prisma.ReportCreateManyTargetInputEnvelope
+  set?: Prisma.ReportWhereUniqueInput | Prisma.ReportWhereUniqueInput[]
+  disconnect?: Prisma.ReportWhereUniqueInput | Prisma.ReportWhereUniqueInput[]
+  delete?: Prisma.ReportWhereUniqueInput | Prisma.ReportWhereUniqueInput[]
+  connect?: Prisma.ReportWhereUniqueInput | Prisma.ReportWhereUniqueInput[]
+  update?: Prisma.ReportUpdateWithWhereUniqueWithoutTargetInput | Prisma.ReportUpdateWithWhereUniqueWithoutTargetInput[]
+  updateMany?: Prisma.ReportUpdateManyWithWhereWithoutTargetInput | Prisma.ReportUpdateManyWithWhereWithoutTargetInput[]
+  deleteMany?: Prisma.ReportScalarWhereInput | Prisma.ReportScalarWhereInput[]
+}
+
+export type ReportUncheckedUpdateManyWithoutReporterNestedInput = {
+  create?: Prisma.XOR<Prisma.ReportCreateWithoutReporterInput, Prisma.ReportUncheckedCreateWithoutReporterInput> | Prisma.ReportCreateWithoutReporterInput[] | Prisma.ReportUncheckedCreateWithoutReporterInput[]
+  connectOrCreate?: Prisma.ReportCreateOrConnectWithoutReporterInput | Prisma.ReportCreateOrConnectWithoutReporterInput[]
+  upsert?: Prisma.ReportUpsertWithWhereUniqueWithoutReporterInput | Prisma.ReportUpsertWithWhereUniqueWithoutReporterInput[]
+  createMany?: Prisma.ReportCreateManyReporterInputEnvelope
+  set?: Prisma.ReportWhereUniqueInput | Prisma.ReportWhereUniqueInput[]
+  disconnect?: Prisma.ReportWhereUniqueInput | Prisma.ReportWhereUniqueInput[]
+  delete?: Prisma.ReportWhereUniqueInput | Prisma.ReportWhereUniqueInput[]
+  connect?: Prisma.ReportWhereUniqueInput | Prisma.ReportWhereUniqueInput[]
+  update?: Prisma.ReportUpdateWithWhereUniqueWithoutReporterInput | Prisma.ReportUpdateWithWhereUniqueWithoutReporterInput[]
+  updateMany?: Prisma.ReportUpdateManyWithWhereWithoutReporterInput | Prisma.ReportUpdateManyWithWhereWithoutReporterInput[]
+  deleteMany?: Prisma.ReportScalarWhereInput | Prisma.ReportScalarWhereInput[]
+}
+
+export type ReportUncheckedUpdateManyWithoutTargetNestedInput = {
+  create?: Prisma.XOR<Prisma.ReportCreateWithoutTargetInput, Prisma.ReportUncheckedCreateWithoutTargetInput> | Prisma.ReportCreateWithoutTargetInput[] | Prisma.ReportUncheckedCreateWithoutTargetInput[]
+  connectOrCreate?: Prisma.ReportCreateOrConnectWithoutTargetInput | Prisma.ReportCreateOrConnectWithoutTargetInput[]
+  upsert?: Prisma.ReportUpsertWithWhereUniqueWithoutTargetInput | Prisma.ReportUpsertWithWhereUniqueWithoutTargetInput[]
+  createMany?: Prisma.ReportCreateManyTargetInputEnvelope
+  set?: Prisma.ReportWhereUniqueInput | Prisma.ReportWhereUniqueInput[]
+  disconnect?: Prisma.ReportWhereUniqueInput | Prisma.ReportWhereUniqueInput[]
+  delete?: Prisma.ReportWhereUniqueInput | Prisma.ReportWhereUniqueInput[]
+  connect?: Prisma.ReportWhereUniqueInput | Prisma.ReportWhereUniqueInput[]
+  update?: Prisma.ReportUpdateWithWhereUniqueWithoutTargetInput | Prisma.ReportUpdateWithWhereUniqueWithoutTargetInput[]
+  updateMany?: Prisma.ReportUpdateManyWithWhereWithoutTargetInput | Prisma.ReportUpdateManyWithWhereWithoutTargetInput[]
+  deleteMany?: Prisma.ReportScalarWhereInput | Prisma.ReportScalarWhereInput[]
+}
+
+export type EnumReportKindFieldUpdateOperationsInput = {
+  set?: $Enums.ReportKind
+}
+
+export type EnumReportStatusFieldUpdateOperationsInput = {
+  set?: $Enums.ReportStatus
 }
 
 export type NullableDateTimeFieldUpdateOperationsInput = {
   set?: Date | string | null
+}
+
+export type ReportCreateWithoutReporterInput = {
+  id?: string
+  kind?: $Enums.ReportKind
+  detail?: string | null
+  roomCode?: string | null
+  status?: $Enums.ReportStatus
+  handledBy?: string | null
+  handledAt?: Date | string | null
+  note?: string | null
+  createdAt?: Date | string
+  target: Prisma.UserCreateNestedOneWithoutReportsReceivedInput
+}
+
+export type ReportUncheckedCreateWithoutReporterInput = {
+  id?: string
+  targetId: string
+  kind?: $Enums.ReportKind
+  detail?: string | null
+  roomCode?: string | null
+  status?: $Enums.ReportStatus
+  handledBy?: string | null
+  handledAt?: Date | string | null
+  note?: string | null
+  createdAt?: Date | string
+}
+
+export type ReportCreateOrConnectWithoutReporterInput = {
+  where: Prisma.ReportWhereUniqueInput
+  create: Prisma.XOR<Prisma.ReportCreateWithoutReporterInput, Prisma.ReportUncheckedCreateWithoutReporterInput>
+}
+
+export type ReportCreateManyReporterInputEnvelope = {
+  data: Prisma.ReportCreateManyReporterInput | Prisma.ReportCreateManyReporterInput[]
+  skipDuplicates?: boolean
+}
+
+export type ReportCreateWithoutTargetInput = {
+  id?: string
+  kind?: $Enums.ReportKind
+  detail?: string | null
+  roomCode?: string | null
+  status?: $Enums.ReportStatus
+  handledBy?: string | null
+  handledAt?: Date | string | null
+  note?: string | null
+  createdAt?: Date | string
+  reporter: Prisma.UserCreateNestedOneWithoutReportsMadeInput
+}
+
+export type ReportUncheckedCreateWithoutTargetInput = {
+  id?: string
+  reporterId: string
+  kind?: $Enums.ReportKind
+  detail?: string | null
+  roomCode?: string | null
+  status?: $Enums.ReportStatus
+  handledBy?: string | null
+  handledAt?: Date | string | null
+  note?: string | null
+  createdAt?: Date | string
+}
+
+export type ReportCreateOrConnectWithoutTargetInput = {
+  where: Prisma.ReportWhereUniqueInput
+  create: Prisma.XOR<Prisma.ReportCreateWithoutTargetInput, Prisma.ReportUncheckedCreateWithoutTargetInput>
+}
+
+export type ReportCreateManyTargetInputEnvelope = {
+  data: Prisma.ReportCreateManyTargetInput | Prisma.ReportCreateManyTargetInput[]
+  skipDuplicates?: boolean
+}
+
+export type ReportUpsertWithWhereUniqueWithoutReporterInput = {
+  where: Prisma.ReportWhereUniqueInput
+  update: Prisma.XOR<Prisma.ReportUpdateWithoutReporterInput, Prisma.ReportUncheckedUpdateWithoutReporterInput>
+  create: Prisma.XOR<Prisma.ReportCreateWithoutReporterInput, Prisma.ReportUncheckedCreateWithoutReporterInput>
+}
+
+export type ReportUpdateWithWhereUniqueWithoutReporterInput = {
+  where: Prisma.ReportWhereUniqueInput
+  data: Prisma.XOR<Prisma.ReportUpdateWithoutReporterInput, Prisma.ReportUncheckedUpdateWithoutReporterInput>
+}
+
+export type ReportUpdateManyWithWhereWithoutReporterInput = {
+  where: Prisma.ReportScalarWhereInput
+  data: Prisma.XOR<Prisma.ReportUpdateManyMutationInput, Prisma.ReportUncheckedUpdateManyWithoutReporterInput>
+}
+
+export type ReportScalarWhereInput = {
+  AND?: Prisma.ReportScalarWhereInput | Prisma.ReportScalarWhereInput[]
+  OR?: Prisma.ReportScalarWhereInput[]
+  NOT?: Prisma.ReportScalarWhereInput | Prisma.ReportScalarWhereInput[]
+  id?: Prisma.StringFilter<"Report"> | string
+  reporterId?: Prisma.StringFilter<"Report"> | string
+  targetId?: Prisma.StringFilter<"Report"> | string
+  kind?: Prisma.EnumReportKindFilter<"Report"> | $Enums.ReportKind
+  detail?: Prisma.StringNullableFilter<"Report"> | string | null
+  roomCode?: Prisma.StringNullableFilter<"Report"> | string | null
+  status?: Prisma.EnumReportStatusFilter<"Report"> | $Enums.ReportStatus
+  handledBy?: Prisma.StringNullableFilter<"Report"> | string | null
+  handledAt?: Prisma.DateTimeNullableFilter<"Report"> | Date | string | null
+  note?: Prisma.StringNullableFilter<"Report"> | string | null
+  createdAt?: Prisma.DateTimeFilter<"Report"> | Date | string
+}
+
+export type ReportUpsertWithWhereUniqueWithoutTargetInput = {
+  where: Prisma.ReportWhereUniqueInput
+  update: Prisma.XOR<Prisma.ReportUpdateWithoutTargetInput, Prisma.ReportUncheckedUpdateWithoutTargetInput>
+  create: Prisma.XOR<Prisma.ReportCreateWithoutTargetInput, Prisma.ReportUncheckedCreateWithoutTargetInput>
+}
+
+export type ReportUpdateWithWhereUniqueWithoutTargetInput = {
+  where: Prisma.ReportWhereUniqueInput
+  data: Prisma.XOR<Prisma.ReportUpdateWithoutTargetInput, Prisma.ReportUncheckedUpdateWithoutTargetInput>
+}
+
+export type ReportUpdateManyWithWhereWithoutTargetInput = {
+  where: Prisma.ReportScalarWhereInput
+  data: Prisma.XOR<Prisma.ReportUpdateManyMutationInput, Prisma.ReportUncheckedUpdateManyWithoutTargetInput>
+}
+
+export type ReportCreateManyReporterInput = {
+  id?: string
+  targetId: string
+  kind?: $Enums.ReportKind
+  detail?: string | null
+  roomCode?: string | null
+  status?: $Enums.ReportStatus
+  handledBy?: string | null
+  handledAt?: Date | string | null
+  note?: string | null
+  createdAt?: Date | string
+}
+
+export type ReportCreateManyTargetInput = {
+  id?: string
+  reporterId: string
+  kind?: $Enums.ReportKind
+  detail?: string | null
+  roomCode?: string | null
+  status?: $Enums.ReportStatus
+  handledBy?: string | null
+  handledAt?: Date | string | null
+  note?: string | null
+  createdAt?: Date | string
+}
+
+export type ReportUpdateWithoutReporterInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumReportKindFieldUpdateOperationsInput | $Enums.ReportKind
+  detail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roomCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
+  handledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  target?: Prisma.UserUpdateOneRequiredWithoutReportsReceivedNestedInput
+}
+
+export type ReportUncheckedUpdateWithoutReporterInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  targetId?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumReportKindFieldUpdateOperationsInput | $Enums.ReportKind
+  detail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roomCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
+  handledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ReportUncheckedUpdateManyWithoutReporterInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  targetId?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumReportKindFieldUpdateOperationsInput | $Enums.ReportKind
+  detail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roomCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
+  handledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ReportUpdateWithoutTargetInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumReportKindFieldUpdateOperationsInput | $Enums.ReportKind
+  detail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roomCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
+  handledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reporter?: Prisma.UserUpdateOneRequiredWithoutReportsMadeNestedInput
+}
+
+export type ReportUncheckedUpdateWithoutTargetInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  reporterId?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumReportKindFieldUpdateOperationsInput | $Enums.ReportKind
+  detail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roomCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
+  handledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ReportUncheckedUpdateManyWithoutTargetInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  reporterId?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumReportKindFieldUpdateOperationsInput | $Enums.ReportKind
+  detail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roomCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
+  handledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -427,11 +780,14 @@ export type ReportSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   targetId?: boolean
   kind?: boolean
   detail?: boolean
+  roomCode?: boolean
   status?: boolean
-  note?: boolean
   handledBy?: boolean
   handledAt?: boolean
+  note?: boolean
   createdAt?: boolean
+  reporter?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  target?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["report"]>
 
 export type ReportSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -440,11 +796,14 @@ export type ReportSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   targetId?: boolean
   kind?: boolean
   detail?: boolean
+  roomCode?: boolean
   status?: boolean
-  note?: boolean
   handledBy?: boolean
   handledAt?: boolean
+  note?: boolean
   createdAt?: boolean
+  reporter?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  target?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["report"]>
 
 export type ReportSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -453,11 +812,14 @@ export type ReportSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   targetId?: boolean
   kind?: boolean
   detail?: boolean
+  roomCode?: boolean
   status?: boolean
-  note?: boolean
   handledBy?: boolean
   handledAt?: boolean
+  note?: boolean
   createdAt?: boolean
+  reporter?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  target?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["report"]>
 
 export type ReportSelectScalar = {
@@ -466,28 +828,45 @@ export type ReportSelectScalar = {
   targetId?: boolean
   kind?: boolean
   detail?: boolean
+  roomCode?: boolean
   status?: boolean
-  note?: boolean
   handledBy?: boolean
   handledAt?: boolean
+  note?: boolean
   createdAt?: boolean
 }
 
-export type ReportOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "reporterId" | "targetId" | "kind" | "detail" | "status" | "note" | "handledBy" | "handledAt" | "createdAt", ExtArgs["result"]["report"]>
+export type ReportOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "reporterId" | "targetId" | "kind" | "detail" | "roomCode" | "status" | "handledBy" | "handledAt" | "note" | "createdAt", ExtArgs["result"]["report"]>
+export type ReportInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  reporter?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  target?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}
+export type ReportIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  reporter?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  target?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}
+export type ReportIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  reporter?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  target?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}
 
 export type $ReportPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Report"
-  objects: {}
+  objects: {
+    reporter: Prisma.$UserPayload<ExtArgs>
+    target: Prisma.$UserPayload<ExtArgs>
+  }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     reporterId: string
     targetId: string
-    kind: string
-    detail: string
-    status: string
-    note: string | null
+    kind: $Enums.ReportKind
+    detail: string | null
+    roomCode: string | null
+    status: $Enums.ReportStatus
     handledBy: string | null
     handledAt: Date | null
+    note: string | null
     createdAt: Date
   }, ExtArgs["result"]["report"]>
   composites: {}
@@ -883,6 +1262,8 @@ readonly fields: ReportFieldRefs;
  */
 export interface Prisma__ReportClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  reporter<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  target<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -915,12 +1296,13 @@ export interface ReportFieldRefs {
   readonly id: Prisma.FieldRef<"Report", 'String'>
   readonly reporterId: Prisma.FieldRef<"Report", 'String'>
   readonly targetId: Prisma.FieldRef<"Report", 'String'>
-  readonly kind: Prisma.FieldRef<"Report", 'String'>
+  readonly kind: Prisma.FieldRef<"Report", 'ReportKind'>
   readonly detail: Prisma.FieldRef<"Report", 'String'>
-  readonly status: Prisma.FieldRef<"Report", 'String'>
-  readonly note: Prisma.FieldRef<"Report", 'String'>
+  readonly roomCode: Prisma.FieldRef<"Report", 'String'>
+  readonly status: Prisma.FieldRef<"Report", 'ReportStatus'>
   readonly handledBy: Prisma.FieldRef<"Report", 'String'>
   readonly handledAt: Prisma.FieldRef<"Report", 'DateTime'>
+  readonly note: Prisma.FieldRef<"Report", 'String'>
   readonly createdAt: Prisma.FieldRef<"Report", 'DateTime'>
 }
     
@@ -938,6 +1320,10 @@ export type ReportFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * Omit specific fields from the Report
    */
   omit?: Prisma.ReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReportInclude<ExtArgs> | null
   /**
    * Filter, which Report to fetch.
    */
@@ -957,6 +1343,10 @@ export type ReportFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Extensions
    */
   omit?: Prisma.ReportOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReportInclude<ExtArgs> | null
+  /**
    * Filter, which Report to fetch.
    */
   where: Prisma.ReportWhereUniqueInput
@@ -974,6 +1364,10 @@ export type ReportFindFirstArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * Omit specific fields from the Report
    */
   omit?: Prisma.ReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReportInclude<ExtArgs> | null
   /**
    * Filter, which Report to fetch.
    */
@@ -1023,6 +1417,10 @@ export type ReportFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Extensions.
    */
   omit?: Prisma.ReportOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReportInclude<ExtArgs> | null
+  /**
    * Filter, which Report to fetch.
    */
   where?: Prisma.ReportWhereInput
@@ -1070,6 +1468,10 @@ export type ReportFindManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Omit specific fields from the Report
    */
   omit?: Prisma.ReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReportInclude<ExtArgs> | null
   /**
    * Filter, which Reports to fetch.
    */
@@ -1119,6 +1521,10 @@ export type ReportCreateArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    */
   omit?: Prisma.ReportOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReportInclude<ExtArgs> | null
+  /**
    * The data needed to create a Report.
    */
   data: Prisma.XOR<Prisma.ReportCreateInput, Prisma.ReportUncheckedCreateInput>
@@ -1152,6 +1558,10 @@ export type ReportCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensio
    */
   data: Prisma.ReportCreateManyInput | Prisma.ReportCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReportIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1166,6 +1576,10 @@ export type ReportUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    * Omit specific fields from the Report
    */
   omit?: Prisma.ReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReportInclude<ExtArgs> | null
   /**
    * The data needed to update a Report.
    */
@@ -1218,6 +1632,10 @@ export type ReportUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensio
    * Limit how many Reports to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReportIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1232,6 +1650,10 @@ export type ReportUpsertArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    * Omit specific fields from the Report
    */
   omit?: Prisma.ReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReportInclude<ExtArgs> | null
   /**
    * The filter to search for the Report to update in case it exists.
    */
@@ -1258,6 +1680,10 @@ export type ReportDeleteArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    * Omit specific fields from the Report
    */
   omit?: Prisma.ReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReportInclude<ExtArgs> | null
   /**
    * Filter which Report to delete.
    */
@@ -1290,4 +1716,8 @@ export type ReportDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalA
    * Omit specific fields from the Report
    */
   omit?: Prisma.ReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReportInclude<ExtArgs> | null
 }

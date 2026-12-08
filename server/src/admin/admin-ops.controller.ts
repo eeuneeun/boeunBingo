@@ -21,6 +21,7 @@ import {
 } from '../analytics/platform.js';
 import { AuthService } from '../auth/auth.service.js';
 import type { AuthUser } from '../auth/auth.types.js';
+import { ReportKind, ReportStatus } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AdminGuard } from './admin.guard.js';
 import { AuditService } from './audit.service.js';
@@ -55,25 +56,59 @@ export class AdminOpsController {
   }
 
   // ---- 신고 ----
+
+  /** 메뉴 뱃지용: 처리 대기 신고 수 */
+  @Get('reports/summary')
+  async reportsSummary() {
+    const open = await this.prisma.report.count({
+      where: { status: ReportStatus.OPEN },
+    });
+    return { open };
+  }
+
   @Get('reports')
   async reports(@Query('status') status = 'OPEN') {
+    // 'ALL' 이거나 알 수 없는 값이면 전체 조회
+    const where = (Object.values(ReportStatus) as string[]).includes(status)
+      ? { status: status as ReportStatus }
+      : {};
     const rows = await this.prisma.report.findMany({
-      where: status === 'ALL' ? {} : { status },
+      where,
       orderBy: { createdAt: 'desc' },
       take: 100,
     });
+
+    // 신고자·대상 사용자 정보
     const ids = [...new Set(rows.flatMap((r) => [r.reporterId, r.targetId]))];
     const users = await this.prisma.user.findMany({
       where: { id: { in: ids } },
       select: { id: true, nickname: true, status: true },
     });
     const u = new Map(users.map((x) => [x.id, x]));
+
+    // 대상별 누적 신고 수 (목록에 보이는 100건이 아니라 DB 전체 기준)
+    const targetIds = [...new Set(rows.map((r) => r.targetId))];
+    const grouped = await this.prisma.report.groupBy({
+      by: ['targetId', 'status'],
+      where: { targetId: { in: targetIds } },
+      _count: { _all: true },
+    });
+    const total = new Map<string, number>();
+    const openCount = new Map<string, number>();
+    for (const g of grouped) {
+      total.set(g.targetId, (total.get(g.targetId) ?? 0) + g._count._all);
+      if (g.status === ReportStatus.OPEN)
+        openCount.set(g.targetId, g._count._all);
+    }
+
     return {
       items: rows.map((r) => ({
         ...r,
         reporterName: u.get(r.reporterId)?.nickname ?? '(탈퇴)',
         targetName: u.get(r.targetId)?.nickname ?? '(탈퇴)',
         targetStatus: u.get(r.targetId)?.status ?? null,
+        targetTotal: total.get(r.targetId) ?? 0,
+        targetOpen: openCount.get(r.targetId) ?? 0,
       })),
     };
   }
@@ -86,7 +121,10 @@ export class AdminOpsController {
   ) {
     const report = await this.prisma.report.findUnique({ where: { id } });
     if (!report) throw new NotFoundException('신고를 찾을 수 없습니다.');
-    const status = body?.status === 'DISMISSED' ? 'DISMISSED' : 'RESOLVED';
+    const status =
+      body?.status === 'DISMISSED'
+        ? ReportStatus.DISMISSED
+        : ReportStatus.RESOLVED;
     if (body?.ban) {
       const t = await this.prisma.user.findUnique({
         where: { id: report.targetId },
@@ -198,6 +236,15 @@ export class PublicController {
     });
     if (!target)
       throw new BadRequestException('신고 대상이 올바르지 않습니다.');
+
+    // 같은 대상에게 처리 전 신고가 이미 있으면 중복 접수 막기
+    const dup = await this.prisma.report.findFirst({
+      where: { reporterId: me.id, targetId, status: ReportStatus.OPEN },
+      select: { id: true },
+    });
+    if (dup) throw new BadRequestException('이미 접수된 신고가 있습니다.');
+
+    // 1시간에 5건까지
     const recent = await this.prisma.report.count({
       where: {
         reporterId: me.id,
@@ -206,9 +253,13 @@ export class PublicController {
     });
     if (recent >= 5)
       throw new BadRequestException('잠시 후 다시 신고해 주세요.');
-    const kind = ['NICKNAME', 'CHAT', 'OTHER'].includes(String(body?.kind))
-      ? String(body.kind)
-      : 'OTHER';
+
+    const kind: ReportKind = (Object.values(ReportKind) as string[]).includes(
+      String(body?.kind),
+    )
+      ? (body.kind as ReportKind)
+      : ReportKind.OTHER;
+
     await this.prisma.report.create({
       data: {
         reporterId: me.id,

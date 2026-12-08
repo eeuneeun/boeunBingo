@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { BrandLockup } from "@/components/Logo";
 import { api } from "@/lib/api";
+import OpenReportsBadge from "./OpenReportsBadge";
 
 const MENU = [
   { href: "/admin", label: "대시보드" },
@@ -83,6 +84,9 @@ export default function AdminShell({ children }: { children: ReactNode }) {
                 }`}
               >
                 {m.label}
+                {m.href === "/admin/reports" && state === "ok" && (
+                  <OpenReportsBadge />
+                )}
               </Link>
             ))}
           </nav>
