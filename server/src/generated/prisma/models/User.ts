@@ -33,6 +33,8 @@ export type UserMinAggregateOutputType = {
   createdAt: Date | null
   role: $Enums.Role | null
   status: $Enums.UserStatus | null
+  suspendedUntil: Date | null
+  lastSuspendedAt: Date | null
 }
 
 export type UserMaxAggregateOutputType = {
@@ -44,6 +46,8 @@ export type UserMaxAggregateOutputType = {
   createdAt: Date | null
   role: $Enums.Role | null
   status: $Enums.UserStatus | null
+  suspendedUntil: Date | null
+  lastSuspendedAt: Date | null
 }
 
 export type UserCountAggregateOutputType = {
@@ -55,6 +59,8 @@ export type UserCountAggregateOutputType = {
   createdAt: number
   role: number
   status: number
+  suspendedUntil: number
+  lastSuspendedAt: number
   _all: number
 }
 
@@ -68,6 +74,8 @@ export type UserMinAggregateInputType = {
   createdAt?: true
   role?: true
   status?: true
+  suspendedUntil?: true
+  lastSuspendedAt?: true
 }
 
 export type UserMaxAggregateInputType = {
@@ -79,6 +87,8 @@ export type UserMaxAggregateInputType = {
   createdAt?: true
   role?: true
   status?: true
+  suspendedUntil?: true
+  lastSuspendedAt?: true
 }
 
 export type UserCountAggregateInputType = {
@@ -90,6 +100,8 @@ export type UserCountAggregateInputType = {
   createdAt?: true
   role?: true
   status?: true
+  suspendedUntil?: true
+  lastSuspendedAt?: true
   _all?: true
 }
 
@@ -174,6 +186,8 @@ export type UserGroupByOutputType = {
   createdAt: Date
   role: $Enums.Role
   status: $Enums.UserStatus
+  suspendedUntil: Date | null
+  lastSuspendedAt: Date | null
   _count: UserCountAggregateOutputType | null
   _min: UserMinAggregateOutputType | null
   _max: UserMaxAggregateOutputType | null
@@ -206,6 +220,8 @@ export type UserWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
   status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
+  suspendedUntil?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  lastSuspendedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   accounts?: Prisma.AccountListRelationFilter
   reportsMade?: Prisma.ReportListRelationFilter
   reportsReceived?: Prisma.ReportListRelationFilter
@@ -220,6 +236,8 @@ export type UserOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   role?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  suspendedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastSuspendedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   accounts?: Prisma.AccountOrderByRelationAggregateInput
   reportsMade?: Prisma.ReportOrderByRelationAggregateInput
   reportsReceived?: Prisma.ReportOrderByRelationAggregateInput
@@ -237,6 +255,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
   status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
+  suspendedUntil?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  lastSuspendedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   accounts?: Prisma.AccountListRelationFilter
   reportsMade?: Prisma.ReportListRelationFilter
   reportsReceived?: Prisma.ReportListRelationFilter
@@ -251,6 +271,8 @@ export type UserOrderByWithAggregationInput = {
   createdAt?: Prisma.SortOrder
   role?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  suspendedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastSuspendedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
   _max?: Prisma.UserMaxOrderByAggregateInput
   _min?: Prisma.UserMinOrderByAggregateInput
@@ -268,6 +290,8 @@ export type UserScalarWhereWithAggregatesInput = {
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   role?: Prisma.EnumRoleWithAggregatesFilter<"User"> | $Enums.Role
   status?: Prisma.EnumUserStatusWithAggregatesFilter<"User"> | $Enums.UserStatus
+  suspendedUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+  lastSuspendedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
 }
 
 export type UserCreateInput = {
@@ -279,6 +303,8 @@ export type UserCreateInput = {
   createdAt?: Date | string
   role?: $Enums.Role
   status?: $Enums.UserStatus
+  suspendedUntil?: Date | string | null
+  lastSuspendedAt?: Date | string | null
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
   reportsReceived?: Prisma.ReportCreateNestedManyWithoutTargetInput
@@ -293,6 +319,8 @@ export type UserUncheckedCreateInput = {
   createdAt?: Date | string
   role?: $Enums.Role
   status?: $Enums.UserStatus
+  suspendedUntil?: Date | string | null
+  lastSuspendedAt?: Date | string | null
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
   reportsReceived?: Prisma.ReportUncheckedCreateNestedManyWithoutTargetInput
@@ -307,6 +335,8 @@ export type UserUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  suspendedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSuspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
   reportsReceived?: Prisma.ReportUpdateManyWithoutTargetNestedInput
@@ -321,6 +351,8 @@ export type UserUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  suspendedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSuspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
   reportsReceived?: Prisma.ReportUncheckedUpdateManyWithoutTargetNestedInput
@@ -335,6 +367,8 @@ export type UserCreateManyInput = {
   createdAt?: Date | string
   role?: $Enums.Role
   status?: $Enums.UserStatus
+  suspendedUntil?: Date | string | null
+  lastSuspendedAt?: Date | string | null
 }
 
 export type UserUpdateManyMutationInput = {
@@ -346,6 +380,8 @@ export type UserUpdateManyMutationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  suspendedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSuspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type UserUncheckedUpdateManyInput = {
@@ -357,6 +393,8 @@ export type UserUncheckedUpdateManyInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  suspendedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSuspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type UserCountOrderByAggregateInput = {
@@ -368,6 +406,8 @@ export type UserCountOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   role?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  suspendedUntil?: Prisma.SortOrder
+  lastSuspendedAt?: Prisma.SortOrder
 }
 
 export type UserMaxOrderByAggregateInput = {
@@ -379,6 +419,8 @@ export type UserMaxOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   role?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  suspendedUntil?: Prisma.SortOrder
+  lastSuspendedAt?: Prisma.SortOrder
 }
 
 export type UserMinOrderByAggregateInput = {
@@ -390,6 +432,8 @@ export type UserMinOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   role?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  suspendedUntil?: Prisma.SortOrder
+  lastSuspendedAt?: Prisma.SortOrder
 }
 
 export type UserScalarRelationFilter = {
@@ -419,6 +463,10 @@ export type EnumRoleFieldUpdateOperationsInput = {
 
 export type EnumUserStatusFieldUpdateOperationsInput = {
   set?: $Enums.UserStatus
+}
+
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
 }
 
 export type UserCreateNestedOneWithoutAccountsInput = {
@@ -472,6 +520,8 @@ export type UserCreateWithoutAccountsInput = {
   createdAt?: Date | string
   role?: $Enums.Role
   status?: $Enums.UserStatus
+  suspendedUntil?: Date | string | null
+  lastSuspendedAt?: Date | string | null
   reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
   reportsReceived?: Prisma.ReportCreateNestedManyWithoutTargetInput
 }
@@ -485,6 +535,8 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   createdAt?: Date | string
   role?: $Enums.Role
   status?: $Enums.UserStatus
+  suspendedUntil?: Date | string | null
+  lastSuspendedAt?: Date | string | null
   reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
   reportsReceived?: Prisma.ReportUncheckedCreateNestedManyWithoutTargetInput
 }
@@ -514,6 +566,8 @@ export type UserUpdateWithoutAccountsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  suspendedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSuspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
   reportsReceived?: Prisma.ReportUpdateManyWithoutTargetNestedInput
 }
@@ -527,6 +581,8 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  suspendedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSuspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
   reportsReceived?: Prisma.ReportUncheckedUpdateManyWithoutTargetNestedInput
 }
@@ -540,6 +596,8 @@ export type UserCreateWithoutReportsMadeInput = {
   createdAt?: Date | string
   role?: $Enums.Role
   status?: $Enums.UserStatus
+  suspendedUntil?: Date | string | null
+  lastSuspendedAt?: Date | string | null
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   reportsReceived?: Prisma.ReportCreateNestedManyWithoutTargetInput
 }
@@ -553,6 +611,8 @@ export type UserUncheckedCreateWithoutReportsMadeInput = {
   createdAt?: Date | string
   role?: $Enums.Role
   status?: $Enums.UserStatus
+  suspendedUntil?: Date | string | null
+  lastSuspendedAt?: Date | string | null
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   reportsReceived?: Prisma.ReportUncheckedCreateNestedManyWithoutTargetInput
 }
@@ -571,6 +631,8 @@ export type UserCreateWithoutReportsReceivedInput = {
   createdAt?: Date | string
   role?: $Enums.Role
   status?: $Enums.UserStatus
+  suspendedUntil?: Date | string | null
+  lastSuspendedAt?: Date | string | null
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
 }
@@ -584,6 +646,8 @@ export type UserUncheckedCreateWithoutReportsReceivedInput = {
   createdAt?: Date | string
   role?: $Enums.Role
   status?: $Enums.UserStatus
+  suspendedUntil?: Date | string | null
+  lastSuspendedAt?: Date | string | null
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
 }
@@ -613,6 +677,8 @@ export type UserUpdateWithoutReportsMadeInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  suspendedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSuspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   reportsReceived?: Prisma.ReportUpdateManyWithoutTargetNestedInput
 }
@@ -626,6 +692,8 @@ export type UserUncheckedUpdateWithoutReportsMadeInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  suspendedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSuspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   reportsReceived?: Prisma.ReportUncheckedUpdateManyWithoutTargetNestedInput
 }
@@ -650,6 +718,8 @@ export type UserUpdateWithoutReportsReceivedInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  suspendedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSuspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
 }
@@ -663,6 +733,8 @@ export type UserUncheckedUpdateWithoutReportsReceivedInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  suspendedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSuspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
 }
@@ -725,6 +797,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   createdAt?: boolean
   role?: boolean
   status?: boolean
+  suspendedUntil?: boolean
+  lastSuspendedAt?: boolean
   accounts?: boolean | Prisma.User$accountsArgs<ExtArgs>
   reportsMade?: boolean | Prisma.User$reportsMadeArgs<ExtArgs>
   reportsReceived?: boolean | Prisma.User$reportsReceivedArgs<ExtArgs>
@@ -740,6 +814,8 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   createdAt?: boolean
   role?: boolean
   status?: boolean
+  suspendedUntil?: boolean
+  lastSuspendedAt?: boolean
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -751,6 +827,8 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   createdAt?: boolean
   role?: boolean
   status?: boolean
+  suspendedUntil?: boolean
+  lastSuspendedAt?: boolean
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectScalar = {
@@ -762,9 +840,11 @@ export type UserSelectScalar = {
   createdAt?: boolean
   role?: boolean
   status?: boolean
+  suspendedUntil?: boolean
+  lastSuspendedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "passwordHash" | "emailVerified" | "nickname" | "createdAt" | "role" | "status", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "passwordHash" | "emailVerified" | "nickname" | "createdAt" | "role" | "status" | "suspendedUntil" | "lastSuspendedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   accounts?: boolean | Prisma.User$accountsArgs<ExtArgs>
   reportsMade?: boolean | Prisma.User$reportsMadeArgs<ExtArgs>
@@ -790,6 +870,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     createdAt: Date
     role: $Enums.Role
     status: $Enums.UserStatus
+    suspendedUntil: Date | null
+    lastSuspendedAt: Date | null
   }, ExtArgs["result"]["user"]>
   composites: {}
 }
@@ -1224,6 +1306,8 @@ export interface UserFieldRefs {
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly role: Prisma.FieldRef<"User", 'Role'>
   readonly status: Prisma.FieldRef<"User", 'UserStatus'>
+  readonly suspendedUntil: Prisma.FieldRef<"User", 'DateTime'>
+  readonly lastSuspendedAt: Prisma.FieldRef<"User", 'DateTime'>
 }
     
 

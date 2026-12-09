@@ -1,4 +1,4 @@
-import { countLines, WIN_LINES } from './bingo.logic.js';
+import { countLines, lineIndexes, sizeOf, winLines } from './bingo.logic.js';
 import type { ItemId, Player, Room } from './game.types.js';
 
 export const ITEM_IDS: ItemId[] = [
@@ -26,15 +26,6 @@ const NAMES: Record<ItemId, string> = {
   wild: '와일드',
 };
 
-const N = 5;
-const range = Array.from({ length: N }, (_, i) => i);
-const LINES: number[][] = [
-  ...range.map((r) => range.map((c) => r * N + c)),
-  ...range.map((c) => range.map((r) => r * N + c)),
-  range.map((i) => i * N + i),
-  range.map((i) => i * N + (N - 1 - i)),
-];
-
 /** 이 플레이어 기준으로 칠해진 항목 (공용 선택 + 와일드) */
 export const marksOf = (room: Room, p: Player) =>
   new Set([...room.marked, ...(p.wild ?? [])]);
@@ -58,11 +49,14 @@ export function resetItemState(room: Room) {
 /** 승리 조건을 채운 사람이 있으면 게임을 끝낸다 */
 export function finishIfWon(room: Room): boolean {
   const winners = room.players.filter(
-    (p) => p.board && countLines(p.board, marksOf(room, p)) >= WIN_LINES,
+    (p) =>
+      p.board &&
+      countLines(p.board, marksOf(room, p)) >= winLines(sizeOf(p.board.length)),
   );
   if (winners.length === 0) return false;
   room.phase = 'finished';
-  room.winnerId = winners.length === 1 ? winners[0].id : 'draw';
+  room.winnerIds = winners.map((p) => p.id);
+  room.winnerId = winners.length === 1 ? winners[0].id : 'draw'; // 기존 화면과의 호환용
   return true;
 }
 
@@ -106,8 +100,9 @@ export interface ItemOutcome {
   result?: Record<string, unknown>;
 }
 
-const isCell = (n: unknown): n is number =>
-  typeof n === 'number' && Number.isInteger(n) && n >= 0 && n < N * N;
+/** 보드 칸 번호가 올바른지 (cells는 보드의 전체 칸 수) */
+const isCell = (n: unknown, cells: number): n is number =>
+  typeof n === 'number' && Number.isInteger(n) && n >= 0 && n < cells;
 
 export function applyItem(
   room: Room,
@@ -121,6 +116,8 @@ export function applyItem(
   const myBoard = me.board;
   const item = me.item;
   const name = NAMES[item];
+  const cellCount = myBoard.length;
+  const lines = lineIndexes(sizeOf(cellCount));
   if (item !== 'shield' && room.players[room.turnIndex]?.id !== userId) {
     throw new Error('내 차례에만 사용할 수 있습니다.');
   }
@@ -144,7 +141,8 @@ export function applyItem(
   switch (item) {
     case 'reveal': {
       const t = targetOf(params.target);
-      if (!isCell(params.cell)) throw new Error('확인할 칸을 선택해주세요.');
+      if (!isCell(params.cell, cellCount))
+        throw new Error('확인할 칸을 선택해주세요.');
       const blocked = blockedBy(t);
       if (blocked) return blocked;
       const value = t.board![params.cell];
@@ -165,9 +163,11 @@ export function applyItem(
       const blocked = blockedBy(t);
       if (blocked) return blocked;
       const marks = marksOf(room, t);
-      const open = LINES.map((line) =>
-        line.map((i) => t.board![i]).filter((v) => !marks.has(v)),
-      ).filter((l) => l.length > 0);
+      const open = lines
+        .map((line) =>
+          line.map((i) => t.board![i]).filter((v) => !marks.has(v)),
+        )
+        .filter((l) => l.length > 0);
       const closest = open.length ? Math.min(...open.map((l) => l.length)) : 0;
       const threat =
         closest === 1
@@ -223,7 +223,7 @@ export function applyItem(
       return { announce: `${me.nickname}님이 방어막을 펼쳤습니다.` };
     case 'swap': {
       const [a, b] = params.cells ?? [];
-      if (!isCell(a) || !isCell(b) || a === b)
+      if (!isCell(a, cellCount) || !isCell(b, cellCount) || a === b)
         throw new Error('바꿀 칸 두 개를 선택해주세요.');
       const marks = marksOf(room, me);
       if (marks.has(myBoard[a]) || marks.has(myBoard[b])) {
@@ -235,11 +235,11 @@ export function applyItem(
     }
     case 'wild': {
       const cell = params.cell;
-      if (!isCell(cell)) throw new Error('칠할 칸을 선택해주세요.');
+      if (!isCell(cell, cellCount)) throw new Error('칠할 칸을 선택해주세요.');
       const marks = marksOf(room, me);
       const value = myBoard[cell];
       if (marks.has(value)) throw new Error('이미 칠해진 칸입니다.');
-      const ok = LINES.some(
+      const ok = lines.some(
         (line) =>
           line.includes(cell) &&
           line.filter((i) => marks.has(myBoard[i])).length >= 2,

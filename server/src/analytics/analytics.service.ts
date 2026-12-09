@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { countLines, WIN_LINES } from '../game/bingo.logic.js';
+import { countLines, sizeOf, winLines } from '../game/bingo.logic.js';
 import type { Room } from '../game/game.types.js';
 import { marksOf } from '../game/items.js';
-import { PrismaService } from '../prisma/prisma.service.js';
+import { PrismaService } from '../prisma/prisma.service.js'; // 기존 경로 유지
 
 const VISIT_GAP_MS = 30 * 60 * 1000; // 30분 안의 재접속은 같은 방문으로 본다
 
@@ -60,10 +60,12 @@ export class AnalyticsService {
     try {
       const linesOf = (p: Room['players'][number]) =>
         p.board ? countLines(p.board, marksOf(room, p)) : 0;
-      const reached = room.players.some((p) => linesOf(p) >= WIN_LINES);
+      const reached = room.players.some(
+        (p) => p.board && linesOf(p) >= winLines(sizeOf(p.board.length)),
+      );
       const endReason = !reached
         ? 'LEAVE'
-        : room.winnerId === 'draw'
+        : room.winnerIds.length > 1
           ? 'DRAW'
           : 'WIN';
       await this.prisma.gameMatch.create({
@@ -79,7 +81,7 @@ export class AnalyticsService {
           players: {
             create: room.players.map((p) => ({
               userId: p.id,
-              won: room.winnerId === p.id || endReason === 'DRAW',
+              won: room.winnerIds.includes(p.id),
               lines: linesOf(p),
               usedItem: p.gotItem && p.item === null,
             })),

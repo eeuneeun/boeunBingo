@@ -28,6 +28,13 @@ import { AuditService } from './audit.service.js';
 
 type AdminReq = { admin: AuthUser };
 
+/** 관리자가 '처리 완료'한 신고(서로 다른 신고자 기준)가 이 횟수에 이르면 자동 정지 */
+const SUSPEND_THRESHOLD = 5;
+/** 자동 정지 기간(일) */
+const SUSPEND_DAYS = 3;
+/** 관리자가 직접 정지할 때 허용하는 최대 기간(일) */
+const MAX_MANUAL_DAYS = 30;
+
 @Controller('admin')
 @UseGuards(AdminGuard)
 export class AdminOpsController {
@@ -82,7 +89,13 @@ export class AdminOpsController {
     const ids = [...new Set(rows.flatMap((r) => [r.reporterId, r.targetId]))];
     const users = await this.prisma.user.findMany({
       where: { id: { in: ids } },
-      select: { id: true, nickname: true, status: true },
+      select: {
+        id: true,
+        nickname: true,
+        status: true,
+        suspendedUntil: true,
+        lastSuspendedAt: true,
+      },
     });
     const u = new Map(users.map((x) => [x.id, x]));
 
@@ -101,23 +114,59 @@ export class AdminOpsController {
         openCount.set(g.targetId, g._count._all);
     }
 
+    // 마지막 정지 이후 '처리 완료'된 신고자 수 (자동 정지 기준)
+    const resolved = await this.prisma.report.findMany({
+      where: { targetId: { in: targetIds }, status: ReportStatus.RESOLVED },
+      select: { targetId: true, reporterId: true, handledAt: true },
+    });
+    const confirmed = new Map<string, Set<string>>();
+    for (const r of resolved) {
+      const since = u.get(r.targetId)?.lastSuspendedAt;
+      if (since && (!r.handledAt || r.handledAt <= since)) continue;
+      const set = confirmed.get(r.targetId) ?? new Set<string>();
+      set.add(r.reporterId);
+      confirmed.set(r.targetId, set);
+    }
+
     return {
+      threshold: SUSPEND_THRESHOLD,
+      days: SUSPEND_DAYS,
       items: rows.map((r) => ({
         ...r,
         reporterName: u.get(r.reporterId)?.nickname ?? '(탈퇴)',
         targetName: u.get(r.targetId)?.nickname ?? '(탈퇴)',
         targetStatus: u.get(r.targetId)?.status ?? null,
+        targetSuspendedUntil: u.get(r.targetId)?.suspendedUntil ?? null,
         targetTotal: total.get(r.targetId) ?? 0,
         targetOpen: openCount.get(r.targetId) ?? 0,
+        targetConfirmed: confirmed.get(r.targetId)?.size ?? 0,
       })),
     };
+  }
+
+  /** 기간제 정지: 계정을 BANNED로 두고 풀리는 시각을 기록한다. (해제는 SuspensionService) */
+  private async suspend(targetId: string, days: number) {
+    const now = new Date();
+    const until = new Date(now.getTime() + days * 86_400_000);
+    await this.prisma.user.update({
+      where: { id: targetId },
+      data: { status: 'BANNED', suspendedUntil: until, lastSuspendedAt: now },
+    });
+    this.ban.set(targetId, true);
+    return until;
   }
 
   @Patch('reports/:id')
   async handleReport(
     @Req() req: AdminReq,
     @Param('id') id: string,
-    @Body() body: { status?: string; note?: string; ban?: boolean },
+    @Body()
+    body: {
+      status?: string;
+      note?: string;
+      ban?: boolean; // 영구 차단
+      suspendDays?: number; // 관리자가 직접 지정하는 정지 기간
+    },
   ) {
     const report = await this.prisma.report.findUnique({ where: { id } });
     if (!report) throw new NotFoundException('신고를 찾을 수 없습니다.');
@@ -125,22 +174,8 @@ export class AdminOpsController {
       body?.status === 'DISMISSED'
         ? ReportStatus.DISMISSED
         : ReportStatus.RESOLVED;
-    if (body?.ban) {
-      const t = await this.prisma.user.findUnique({
-        where: { id: report.targetId },
-        select: { role: true },
-      });
-      if (t && t.role !== 'ADMIN') {
-        await this.prisma.user.update({
-          where: { id: report.targetId },
-          data: { status: 'BANNED' },
-        });
-        this.ban.set(report.targetId, true);
-        await this.audit.log(req.admin, 'user.ban', report.targetId, {
-          reportId: id,
-        });
-      }
-    }
+
+    // 먼저 신고 상태를 저장해야 아래 누적 집계에 이번 건이 포함된다.
     await this.prisma.report.update({
       where: { id },
       data: {
@@ -150,10 +185,76 @@ export class AdminOpsController {
         handledAt: new Date(),
       },
     });
+
+    let action: 'ban' | 'suspend' | null = null;
+    let until: Date | null = null;
+    let auto = false;
+
+    // 제재는 '처리 완료'일 때만, 관리자가 아닌 정상 계정에게만 적용한다.
+    if (status === ReportStatus.RESOLVED) {
+      const t = await this.prisma.user.findUnique({
+        where: { id: report.targetId },
+        select: { role: true, status: true, lastSuspendedAt: true },
+      });
+      if (t && t.role !== 'ADMIN' && t.status === 'ACTIVE') {
+        const manualDays = Math.floor(Number(body?.suspendDays ?? 0));
+        if (body?.ban) {
+          await this.prisma.user.update({
+            where: { id: report.targetId },
+            data: { status: 'BANNED', suspendedUntil: null },
+          });
+          this.ban.set(report.targetId, true);
+          action = 'ban';
+          await this.audit.log(req.admin, 'user.ban', report.targetId, {
+            reportId: id,
+          });
+        } else if (manualDays > 0) {
+          const days = Math.min(manualDays, MAX_MANUAL_DAYS);
+          until = await this.suspend(report.targetId, days);
+          action = 'suspend';
+          await this.audit.log(req.admin, 'user.suspend', report.targetId, {
+            reportId: id,
+            days,
+            auto: false,
+            until: until.toISOString(),
+          });
+        } else {
+          // 자동 정지: 마지막 정지 이후 처리 완료된 신고(서로 다른 신고자)가 기준 이상이면
+          const confirmed = await this.prisma.report.findMany({
+            where: {
+              targetId: report.targetId,
+              status: ReportStatus.RESOLVED,
+              ...(t.lastSuspendedAt
+                ? { handledAt: { gt: t.lastSuspendedAt } }
+                : {}),
+            },
+            select: { reporterId: true },
+            distinct: ['reporterId'],
+          });
+          if (confirmed.length >= SUSPEND_THRESHOLD) {
+            until = await this.suspend(report.targetId, SUSPEND_DAYS);
+            action = 'suspend';
+            auto = true;
+            await this.audit.log(req.admin, 'user.suspend', report.targetId, {
+              reportId: id,
+              days: SUSPEND_DAYS,
+              auto: true,
+              until: until.toISOString(),
+            });
+          }
+        }
+      }
+    }
+
     await this.audit.log(req.admin, `report.${status.toLowerCase()}`, id, {
-      ban: !!body?.ban,
+      action,
     });
-    return { ok: true };
+    return {
+      ok: true,
+      action,
+      auto,
+      suspendedUntil: until ? until.toISOString() : null,
+    };
   }
 
   // ---- 설정 ----

@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect, useMemo } from "react"; // 변경: useEffect 추가
+import { useEffect, useMemo, useState } from "react";
+import BoardGrid, { gridCols } from "@/components/BoardGrid";
 import ItemCell from "@/components/ItemCell";
+import ItemOrb from "@/components/ItemOrb";
 import ItemPanel from "@/components/ItemPanel";
+import ReportModal from "@/components/ReportModal";
 import RiotNotice from "@/components/RiotNotice";
 import { request } from "@/lib/socket";
 import { useGame } from "@/store/gameStore";
-import ItemOrb from "@/components/ItemOrb";
-import { useState } from "react";
-import ReportModal from "@/components/ReportModal";
+
+const RECENT = 30; // "지금까지 고른 항목"에 보여 줄 최대 개수
 
 export default function Play() {
   const [reportTarget, setReportTarget] = useState<{
@@ -21,6 +23,9 @@ export default function Play() {
   const error = useGame((s) => s.error);
   const setError = useGame((s) => s.setError);
 
+  const size = room.size ?? 5;
+  const compact = size >= 9;
+
   const byId = useMemo(
     () => new Map(room.pool.map((p) => [p.id, p])),
     [room.pool],
@@ -28,11 +33,12 @@ export default function Play() {
   const marked = new Set([...room.marked, ...(room.myWild ?? [])]);
   const lastPicked = room.marked[room.marked.length - 1];
   const myTurn = room.phase === "playing" && room.turnPlayerId === myId;
-  const opponents = room.players.filter((p) => p.id !== myId); // 변경: 상대 전원
+  const opponents = room.players.filter((p) => p.id !== myId);
   const turnPlayer = room.players.find((p) => p.id === room.turnPlayerId);
   const isChampions = room.mode === "champions";
+  const recent = room.marked.slice(-RECENT);
 
-  // 추가: 같은 항목이 중복으로 들어오는지 확인 (원인을 찾은 뒤에는 지워도 돼요)
+  // 같은 항목이 중복으로 들어오는지 확인 (원인을 찾은 뒤에는 지워도 돼요)
   useEffect(() => {
     const dup = (list: string[]) =>
       list.filter((id, i) => list.indexOf(id) !== i);
@@ -48,27 +54,41 @@ export default function Play() {
     if (!res.ok) setError(res.error ?? "요청에 실패했습니다.");
   };
 
+  // 승리한 사람 전체 (서버가 winnerIds를 안 보내는 구버전도 처리)
+  const winnerIds =
+    room.winnerIds ??
+    (room.winnerId && room.winnerId !== "draw" ? [room.winnerId] : []);
+
   let status = myTurn
     ? "내 차례입니다. 칸을 고르세요."
-    : `${turnPlayer?.nickname ?? "상대"}님의 차례입니다.`; // 변경
+    : `${turnPlayer?.nickname ?? "상대"}님의 차례입니다.`;
   if (room.phase === "finished") {
-    if (room.winnerId === "draw") status = "무승부입니다.";
-    else status = room.winnerId === myId ? "승리했습니다!" : "패배했습니다.";
+    const everyone =
+      winnerIds.length > 1 && winnerIds.length === room.players.length;
+    if (winnerIds.length === 0) status = "게임이 종료되었습니다.";
+    else if (everyone) status = "무승부입니다.";
+    else if (myId && winnerIds.includes(myId))
+      status = winnerIds.length > 1 ? "공동 승리했습니다!" : "승리했습니다!";
+    else status = "패배했습니다.";
   }
 
   return (
     <div className="space-y-4">
-      {/* 변경: 플레이어 전원 카드 (아이템 보유 표시는 카드 안으로) */}
+      {/* 플레이어 전원 카드 */}
       <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">
         {room.players.map((p) => {
           const isTurn = room.phase === "playing" && room.turnPlayerId === p.id;
+          const isWinner =
+            room.phase === "finished" && winnerIds.includes(p.id);
           return (
             <div
               key={p.id}
               className={`relative rounded-lg border p-3 ${
-                isTurn
-                  ? "border-blue-500 bg-blue-50 text-blue-900"
-                  : "border-gray-200 text-gray-700"
+                isWinner
+                  ? "border-brand-pink bg-brand-pink/10 text-ink"
+                  : isTurn
+                    ? "border-brand-purple bg-tint text-ink"
+                    : "border-line bg-white text-ink"
               }`}
             >
               {p.id !== myId && (
@@ -78,7 +98,7 @@ export default function Play() {
                   onClick={() =>
                     setReportTarget({ id: p.id, name: p.nickname })
                   }
-                  className="absolute right-1 top-1 px-1.5 text-gray-400 hover:text-gray-600"
+                  className="absolute right-1 top-1 px-1.5 text-muted hover:text-ink"
                 >
                   ⋯
                 </button>
@@ -89,7 +109,11 @@ export default function Play() {
               </p>
               <p>
                 {p.lines}줄 완성
-                {/* 기존 ItemOrb 부분 그대로 */}
+                {p.hasItem && (
+                  <span className="ml-1.5 inline-block align-middle">
+                    <ItemOrb item={null} unknown size={16} />
+                  </span>
+                )}
               </p>
             </div>
           );
@@ -98,23 +122,25 @@ export default function Play() {
 
       <ItemPanel />
       {room.phase === "playing" && (
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-muted">
           턴 방향 {room.direction === 1 ? "→" : "←"}
           {myTurn && room.extraPicks > 0 && " · 한 번 더 고를 수 있어요"}
         </p>
       )}
       <p className="text-lg font-semibold">{status}</p>
 
-      <div className="grid grid-cols-5 gap-1.5">
+      {/* 내 보드 (11×11부터 가로 스크롤과 칸 크기 조절) */}
+      <BoardGrid size={size}>
         {(room.myBoard ?? []).map((id, i) => {
           const item = byId.get(id);
           if (!item) return null;
           const isMarked = marked.has(id);
           return (
             <ItemCell
-              key={`${id}-${i}`} // 변경: 중복 id가 있어도 경고가 나지 않게
+              key={`${id}-${i}`}
               item={item}
               mode={room.mode}
+              compact={compact}
               state={
                 isMarked ? (id === lastPicked ? "last" : "marked") : "idle"
               }
@@ -123,22 +149,25 @@ export default function Play() {
             />
           );
         })}
-      </div>
+      </BoardGrid>
 
-      {/* 추가: 상대 빙고 패널 (숫자 없이 칠해진 칸만) */}
+      {/* 상대 보드 (숫자 없이 칠해진 칸만) */}
       {room.phase !== "waiting" && opponents.some((o) => o.marks) && (
         <section className="space-y-1">
-          <h3 className="text-xs font-medium text-gray-500">상대 보드</h3>
+          <h3 className="text-xs font-medium text-muted">상대 보드</h3>
           <div className="grid grid-cols-2 gap-3">
             {opponents.map(
               (opp) =>
                 opp.marks && (
                   <div key={opp.id}>
-                    <p className="mb-1 truncate text-xs text-gray-500">
+                    <p className="mb-1 truncate text-xs text-muted">
                       {opp.nickname} · {opp.lines}줄
                     </p>
                     <div
-                      className="grid max-w-[120px] grid-cols-5 gap-0.5"
+                      className={`grid max-w-[160px] ${
+                        size >= 11 ? "gap-px" : "gap-0.5"
+                      }`}
+                      style={gridCols(size)}
                       role="img"
                       aria-label={`${opp.nickname}의 판, ${opp.lines}줄 완성`}
                     >
@@ -146,10 +175,13 @@ export default function Play() {
                         <div
                           key={i}
                           className={[
-                            "aspect-square rounded-md border transition-colors duration-300",
+                            "aspect-square transition-colors duration-300",
+                            size >= 11 ? "rounded-[1px]" : "rounded-md border",
                             on
-                              ? "border-blue-600 bg-blue-600"
-                              : "border-gray-300 bg-white",
+                              ? "border-brand-purple bg-brand-purple"
+                              : size >= 11
+                                ? "bg-[#e4defa]"
+                                : "border-[#ddd5f8] bg-white",
                           ].join(" ")}
                         />
                       ))}
@@ -163,27 +195,28 @@ export default function Play() {
 
       {room.marked.length > 0 && (
         <section className="space-y-1">
-          <h3 className="text-xs font-medium text-gray-500">
+          <h3 className="text-xs font-medium text-muted">
             지금까지 고른 항목 ({room.marked.length}/{room.pool.length})
+            {room.marked.length > RECENT && ` · 최근 ${RECENT}개만 표시`}
           </h3>
           <div className="flex flex-wrap gap-1">
-            {room.marked.map((id, i) => {
+            {recent.map((id, i) => {
               const item = byId.get(id);
               if (!item) return null;
               return isChampions && item.image ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  key={`${id}-${i}`} // 변경
+                  key={`${id}-${i}`}
                   src={item.image}
                   alt={item.label}
                   title={item.label}
                   draggable={false}
-                  className="h-7 w-7 rounded border border-gray-300 object-cover"
+                  className="h-7 w-7 rounded border border-line object-cover"
                 />
               ) : (
                 <span
-                  key={`${id}-${i}`} // 변경
-                  className="rounded border border-gray-300 px-1.5 text-xs leading-6 text-gray-700"
+                  key={`${id}-${i}`}
+                  className="rounded border border-line px-1.5 text-xs leading-6 text-ink"
                 >
                   {item.label}
                 </span>

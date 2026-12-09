@@ -9,6 +9,7 @@ interface Props {
   mode: GameMode;
   state?: CellState;
   disabled?: boolean;
+  compact?: boolean;
   onClick?: () => void;
 }
 
@@ -25,6 +26,7 @@ export default function ItemCell({
   mode,
   state = "idle",
   disabled,
+  compact,
   onClick,
 }: Props) {
   const marked = state === "marked" || state === "last";
@@ -35,7 +37,7 @@ export default function ItemCell({
       disabled={disabled}
       onClick={onClick}
       title={item.label}
-      className={`relative flex aspect-square w-full min-w-0 items-center justify-center overflow-hidden rounded-lg border text-lg font-medium transition-colors disabled:cursor-not-allowed ${STATE_CLASS[state]}`}
+      className={`${compact ? "text-[11px] leading-none" : "text-lg"} ${STATE_CLASS[state]}`}
     >
       {mode === "champions" && item.image ? (
         <>
@@ -47,7 +49,9 @@ export default function ItemCell({
             draggable={false}
             className={`h-full w-full object-cover ${marked ? "opacity-40" : ""}`}
           />
-          <span className="absolute inset-x-0 bottom-0 truncate bg-black/60 px-0.5 text-center text-[10px] leading-4 text-white">
+          <span
+            className={`${compact ? "text-[10px]" : "text-[12px]"} absolute inset-x-0 bottom-0 truncate bg-black/60 px-0.5 text-center leading-4 text-white`}
+          >
             {item.label}
           </span>
           {marked && (

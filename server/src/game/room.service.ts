@@ -1,5 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { countLines, isValidBoard, WIN_LINES } from './bingo.logic.js';
+import {
+  countLines,
+  DEFAULT_SIZE,
+  isValidBoard,
+  MAX_PLAYERS,
+  MIN_PLAYERS,
+} from './bingo.logic.js';
 import type {
   GameMode,
   PoolItem,
@@ -20,6 +26,17 @@ import {
 } from './items.js';
 import { newChat } from './chat.js';
 
+export const MIN_SIZE = 5;
+export const MAX_SIZE = 25;
+
+/** 받은 크기를 허용 범위로 바로잡는다. 후보 수로 만들 수 있는 크기를 넘지 못한다. */
+export function clampSize(raw: unknown, poolLen: number) {
+  const n = Math.floor(Number(raw));
+  if (!Number.isFinite(n)) return MIN_SIZE;
+  const maxByPool = Math.floor(Math.sqrt(poolLen));
+  return Math.max(MIN_SIZE, Math.min(n, MAX_SIZE, maxByPool));
+}
+
 @Injectable()
 export class RoomService {
   private readonly rooms = new Map<string, Room>();
@@ -31,6 +48,7 @@ export class RoomService {
     mode: GameMode,
     pool: PoolItem[],
     visibility: RoomVisibility = 'private',
+    size = DEFAULT_SIZE,
   ): Room {
     this.assertNotInRoom(playerId);
     const room: Room = {
@@ -50,12 +68,14 @@ export class RoomService {
       marked: [],
       turnIndex: 0,
       winnerId: null,
+      winnerIds: [],
       direction: 1,
       extraPicks: 0,
       skipIds: [],
       bans: [],
       visibility,
       chat: newChat(),
+      size: clampSize(size, pool.length), // 받은 크기를 사용한다
     };
     this.rooms.set(room.id, room);
     this.playerRoom.set(playerId, room.id);
@@ -66,8 +86,9 @@ export class RoomService {
     this.assertNotInRoom(playerId);
     const room = this.rooms.get(String(roomId ?? '').toUpperCase());
     if (!room) throw new Error('존재하지 않는 방입니다.');
-    if (room.phase !== 'waiting' || room.players.length >= 2) {
-      throw new Error('입장할 수 없는 방입니다.');
+    if (room.phase !== 'waiting') throw new Error('이미 시작된 방입니다.');
+    if (room.players.length >= MAX_PLAYERS) {
+      throw new Error(`방이 가득 찼습니다. (최대 ${MAX_PLAYERS}명)`);
     }
     room.players.push({
       id: playerId,
@@ -109,20 +130,36 @@ export class RoomService {
     return room;
   }
 
+  /** 준비만 처리한다. 게임 시작은 방장이 start()로 한다. */
   ready(playerId: string, board: unknown): Room {
     const room = this.roomOf(playerId);
     if (room.phase !== 'waiting') throw new Error('이미 시작된 게임입니다.');
-    if (!isValidBoard(board, new Set(room.pool.map((p) => p.id)))) {
+    if (!isValidBoard(board, new Set(room.pool.map((p) => p.id)), room.size)) {
       throw new Error('올바르지 않은 보드입니다.');
     }
     const me = room.players.find((p) => p.id === playerId)!;
     me.board = board;
     me.ready = true;
-    if (room.players.length === 2 && room.players.every((p) => p.ready)) {
-      room.phase = 'playing';
-      resetItemState(room);
-      room.turnIndex = Math.floor(Math.random() * 2);
-    }
+    return room;
+  }
+
+  start(playerId: string): Room {
+    const room = this.roomOf(playerId);
+    if (room.players[0]?.id !== playerId)
+      throw new Error('방장만 게임을 시작할 수 있습니다.');
+    if (room.phase !== 'waiting') throw new Error('이미 시작된 게임입니다.');
+    if (room.players.length < MIN_PLAYERS)
+      throw new Error(`최소 ${MIN_PLAYERS}명이 필요합니다.`);
+    if (!room.players.every((p) => p.ready))
+      throw new Error('모든 플레이어가 준비해야 시작할 수 있습니다.');
+
+    room.phase = 'playing';
+    room.marked = [];
+    room.winnerId = null;
+    room.winnerIds = [];
+    resetItemState(room);
+    room.turnIndex = Math.floor(Math.random() * room.players.length);
+    room.startedAt = Date.now();
     return room;
   }
 
@@ -139,17 +176,16 @@ export class RoomService {
       throw new Error('내 보드에 없는 항목입니다.');
     if (room.marked.includes(item)) throw new Error('이미 선택된 항목입니다.');
 
-    room.marked.push(item);
-
+    // 봉인은 칠하기 전에 확인한다 (칠한 뒤에 에러를 던지면 거절된 선택이 그대로 남는다)
     const ban = room.bans.find((b) => b.targetId === playerId);
     if (ban && ban.value === item)
       throw new Error('봉인된 항목입니다. 다른 항목을 고르세요.');
 
-    // room.marked.push(item);
+    room.marked.push(item);
     room.bans = room.bans.filter((b) => b.targetId !== playerId); // 봉인은 다음 선택 1회에만 적용
     if (!finishIfWon(room)) {
       grantFirstBingoItems(room);
-      advanceTurn(room); // 기존의 turnIndex = 1 - turnIndex 를 대체
+      advanceTurn(room);
     }
     return room;
   }
@@ -161,7 +197,9 @@ export class RoomService {
     const room = this.rooms.get(roomId);
     if (!room) return null;
 
-    room.players = room.players.filter((p) => p.id !== playerId);
+    const leaverIndex = room.players.findIndex((p) => p.id === playerId);
+    if (leaverIndex < 0) return room;
+    room.players.splice(leaverIndex, 1);
     room.skipIds = room.skipIds.filter((id) => id !== playerId);
     room.bans = room.bans.filter((b) => b.targetId !== playerId);
 
@@ -169,15 +207,22 @@ export class RoomService {
       this.rooms.delete(roomId);
       return null;
     }
+
     if (room.phase === 'playing') {
-      room.phase = 'finished';
-      room.winnerId = room.players[0].id; // 상대가 나가면 기권승
-    } else if (room.phase === 'waiting') {
-      room.players.forEach((p) => {
-        p.ready = false;
-        p.board = null;
-      });
+      if (room.players.length < MIN_PLAYERS) {
+        // 한 명만 남으면 기권승
+        room.phase = 'finished';
+        room.winnerId = room.players[0].id;
+        room.winnerIds = [room.players[0].id];
+      } else {
+        // 빠진 자리만큼 턴 위치를 보정한다. 나간 사람의 차례였다면 다음 사람에게 넘어간다.
+        if (leaverIndex < room.turnIndex) room.turnIndex -= 1;
+        if (leaverIndex === room.turnIndex) room.extraPicks = 0;
+        room.turnIndex %= room.players.length;
+      }
     }
+    // 대기 중에는 남은 사람들의 보드와 준비 상태를 그대로 둔다.
+    // (후보는 상대가 입장한 순간 고정되므로 보드가 무효가 되지 않는다.)
     return room;
   }
 
@@ -189,12 +234,13 @@ export class RoomService {
         hostNickname: room.players[0]?.nickname ?? '방장',
         mode: room.mode,
         playerCount: room.players.length,
-        maxPlayers: 5, // 로비 문구 기준 최대 5명
-        inProgress: room.phase !== 'waiting', // 실제 대기 상태 필드명에 맞게 조정
+        maxPlayers: MAX_PLAYERS,
+        inProgress: room.phase !== 'waiting',
+        size: room.size,
       }));
   }
+
   viewFor(room: Room, viewerId: string): RoomView {
-    const marked = new Set(room.marked);
     const me = room.players.find((p) => p.id === viewerId);
     const host = room.players[0];
     return {
@@ -214,6 +260,7 @@ export class RoomService {
           ? (room.players[room.turnIndex]?.id ?? null)
           : null,
       winnerId: room.winnerId,
+      winnerIds: room.winnerIds ?? [],
       myBoard: me?.board ?? null,
       myItem: me?.item ?? null,
       myGotItem: me?.gotItem ?? false,
@@ -223,6 +270,8 @@ export class RoomService {
         room.bans.find((b) => b.targetId === viewerId)?.value ?? null,
       direction: room.direction,
       extraPicks: room.extraPicks,
+      size: room.size,
+      maxPlayers: MAX_PLAYERS,
       players: room.players.map((p) => {
         const marks = marksOf(room, p);
         return {

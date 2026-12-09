@@ -18,6 +18,7 @@ import { AuditService } from './audit.service.js';
 import { Ga4Service } from './ga4.service.js';
 import { SettingsModule } from '../settings/settings.module.js';
 import { AnalyticsModule } from '../analytics/analytics.module.js';
+import { SuspensionService } from './suspension.service.js';
 
 /** 서버가 시작될 때 ADMIN_EMAILS 에 있는 가입자를 관리자로 지정한다. */
 @Injectable()
@@ -54,6 +55,7 @@ class AdminBootstrap implements OnModuleInit {
     AuditService,
     Ga4Service,
     AdsenseService,
+    SuspensionService,
   ],
 })
 export class AdminModule {}

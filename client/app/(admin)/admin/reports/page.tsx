@@ -20,8 +20,23 @@ interface Item {
   reporterName: string;
   targetName: string;
   targetStatus: "ACTIVE" | "BANNED" | null;
-  targetTotal: number; // 이 대상이 받은 전체 신고 수 (서버 계산)
+  targetSuspendedUntil: string | null; // 기간제 정지가 풀리는 시각
+  targetTotal: number; // 이 대상이 받은 전체 신고 수
   targetOpen: number; // 그중 처리 대기 수
+  targetConfirmed: number; // 마지막 정지 이후 처리 완료된 신고자 수
+}
+
+interface ReportsData {
+  items: Item[];
+  threshold: number; // 자동 정지 기준 횟수
+  days: number; // 자동 정지 기간(일)
+}
+
+interface ActResult {
+  ok: boolean;
+  action: "ban" | "suspend" | null;
+  auto: boolean;
+  suspendedUntil: string | null;
 }
 
 const TABS = [
@@ -43,8 +58,18 @@ const STATUS_LABEL: Record<Item["status"], string> = {
   DISMISSED: "기각",
 };
 
+type Mode = "none" | "ban" | "suspend";
+
 // 서버가 내려준 문자열을 그대로 변환한다. (인자 없는 new Date()는 쓰지 않는다.)
 const when = (iso: string) =>
+  new Date(iso).toLocaleString("ko-KR", {
+    month: "numeric",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+const untilText = (iso: string) =>
   new Date(iso).toLocaleString("ko-KR", {
     month: "numeric",
     day: "numeric",
@@ -60,43 +85,46 @@ export default function ReportsPage() {
     null,
   );
 
-  const reports = useAdminData<{ items: Item[] }>(
-    `/admin/reports?status=${tab}`,
-  );
+  const reports = useAdminData<ReportsData>(`/admin/reports?status=${tab}`);
   const items = reports.data?.items ?? [];
+  const threshold = reports.data?.threshold ?? 5;
+  const days = reports.data?.days ?? 3;
 
-  const act = async (
-    r: Item,
-    status: "RESOLVED" | "DISMISSED",
-    ban: boolean,
-  ) => {
+  const act = async (r: Item, status: "RESOLVED" | "DISMISSED", mode: Mode) => {
     if (
-      ban &&
-      !window.confirm(`${r.targetName} 님을 차단하고 신고를 처리할까요?`)
+      mode === "ban" &&
+      !window.confirm(`${r.targetName} 님을 영구 차단할까요?`)
     )
       return;
+    if (
+      mode === "suspend" &&
+      !window.confirm(`${r.targetName} 님을 ${days}일 정지할까요?`)
+    )
+      return;
+
     setBusy(r.id);
     setFlash(null);
-    const res = await adminApi(`/admin/reports/${r.id}`, "PATCH", {
+    const res = await adminApi<ActResult>(`/admin/reports/${r.id}`, "PATCH", {
       status,
       note: notes[r.id] ?? "",
-      ban,
+      ban: mode === "ban",
+      suspendDays: mode === "suspend" ? days : undefined,
     });
     setBusy(null);
-    if (res.ok) {
-      setFlash({
-        ok: true,
-        text: ban
-          ? "차단하고 처리했어요."
-          : status === "DISMISSED"
-            ? "기각했어요."
-            : "처리 완료로 표시했어요.",
-      });
-      reports.reload();
-      window.dispatchEvent(new Event("reports:changed")); // 메뉴 뱃지 갱신
-    } else {
+
+    if (!res.ok) {
       setFlash({ ok: false, text: res.error });
+      return;
     }
+    const d = res.data;
+    let text = "처리 완료로 표시했어요.";
+    if (status === "DISMISSED") text = "기각했어요.";
+    else if (d.action === "ban") text = "영구 차단하고 처리했어요.";
+    else if (d.action === "suspend" && d.suspendedUntil)
+      text = `${d.auto ? `신고 ${threshold}회 누적으로 자동 정지됐어요` : "정지했어요"} (${untilText(d.suspendedUntil)}까지).`;
+    setFlash({ ok: true, text });
+    reports.reload();
+    window.dispatchEvent(new Event("reports:changed")); // 메뉴 뱃지 갱신
   };
 
   return (
@@ -121,6 +149,11 @@ export default function ReportsPage() {
           ))}
         </div>
       </div>
+
+      <p className="text-xs text-muted">
+        &lsquo;처리 완료&rsquo;한 신고가 서로 다른 신고자 기준 {threshold}회에
+        이르면 {days}일간 자동 정지돼요. 기각한 신고는 세지 않아요.
+      </p>
 
       {flash && (
         <p
@@ -154,12 +187,24 @@ export default function ReportsPage() {
                   <dt className="text-muted">대상 상태</dt>
                   <dd>
                     {banned ? (
-                      <span className="text-red-600">차단됨</span>
+                      r.targetSuspendedUntil ? (
+                        <span className="text-red-600">
+                          정지 중 ({untilText(r.targetSuspendedUntil)}까지)
+                        </span>
+                      ) : (
+                        <span className="text-red-600">영구 차단</span>
+                      )
                     ) : (
                       "정상"
                     )}
-                    {` · 누적 신고 ${r.targetTotal}건`}
-                    {r.targetOpen > 1 && ` (대기 ${r.targetOpen}건)`}
+                  </dd>
+                  <dt className="text-muted">누적 신고</dt>
+                  <dd>
+                    전체 {r.targetTotal}건
+                    {r.targetOpen > 1 && ` (대기 ${r.targetOpen}건)`} · 확정{" "}
+                    <b>
+                      {r.targetConfirmed}/{threshold}
+                    </b>
                   </dd>
                   {r.roomCode && (
                     <>
@@ -186,28 +231,38 @@ export default function ReportsPage() {
                       }
                     />
                     <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        disabled={busy === r.id}
+                        onClick={() => act(r, "RESOLVED", "none")}
+                        className="rounded-lg bg-brand-purple px-4 py-2 text-white disabled:opacity-50"
+                      >
+                        처리 완료
+                      </button>
                       {!banned && (
-                        <button
-                          type="button"
-                          disabled={busy === r.id}
-                          onClick={() => act(r, "RESOLVED", true)}
-                          className="rounded-lg bg-red-600 px-4 py-2 text-white disabled:opacity-50"
-                        >
-                          차단하고 처리
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            disabled={busy === r.id}
+                            onClick={() => act(r, "RESOLVED", "suspend")}
+                            className="rounded-lg border border-red-300 px-4 py-2 text-red-600 disabled:opacity-50"
+                          >
+                            {days}일 정지
+                          </button>
+                          <button
+                            type="button"
+                            disabled={busy === r.id}
+                            onClick={() => act(r, "RESOLVED", "ban")}
+                            className="rounded-lg bg-red-600 px-4 py-2 text-white disabled:opacity-50"
+                          >
+                            영구 차단
+                          </button>
+                        </>
                       )}
                       <button
                         type="button"
                         disabled={busy === r.id}
-                        onClick={() => act(r, "RESOLVED", false)}
-                        className="rounded-lg border border-line px-4 py-2 disabled:opacity-50"
-                      >
-                        처리 완료
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busy === r.id}
-                        onClick={() => act(r, "DISMISSED", false)}
+                        onClick={() => act(r, "DISMISSED", "none")}
                         className="rounded-lg border border-line px-4 py-2 text-muted disabled:opacity-50"
                       >
                         기각

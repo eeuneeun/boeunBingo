@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { request, socket } from "@/lib/socket"; // 프로젝트의 socket 인스턴스 경로에 맞게 조정
 import { GameMode, useGame } from "@/store/gameStore";
+import SizePicker, { MAX_SIZE } from "@/components/SizePicker";
 
 type RoomVisibility = "private" | "public";
 
@@ -37,6 +38,8 @@ export default function Lobby() {
   const [visibility, setVisibility] = useState<RoomVisibility>("private");
   const [publicRooms, setPublicRooms] = useState<PublicRoomItem[]>([]);
   const [loadingRooms, setLoadingRooms] = useState(false);
+  const [size, setSize] = useState(5);
+  // 모드를 바꿨을 때 상한을 넘지 않게
 
   const error = useGame((s) => s.error);
   const setError = useGame((s) => s.setError);
@@ -58,6 +61,8 @@ export default function Lobby() {
       setLoadingRooms(false);
     }
   }, []);
+
+  useEffect(() => setSize((s) => Math.min(s, MAX_SIZE[mode])), [mode]);
 
   useEffect(() => {
     fetchPublicRooms();
@@ -131,10 +136,12 @@ export default function Lobby() {
           </div>
         </div>
 
+        <SizePicker mode={mode} value={size} onChange={setSize} />
+
         <button
           type="button"
           className="btn-primary w-full"
-          onClick={() => run("room:create", { mode, visibility })}
+          onClick={() => run("room:create", { mode, visibility, size })}
         >
           {visibility === "public" ? "무작위 대전 방 만들기" : "방 만들기"}
         </button>

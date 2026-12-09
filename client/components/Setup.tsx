@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-  DndContext, // 추가
+  DndContext,
   DragOverlay,
   MouseSensor,
   TouchSensor,
@@ -11,14 +11,18 @@ import {
   type DragEndEvent,
 } from "@dnd-kit/core";
 import ChampionSearch from "@/components/ChampionSearch";
-import DragSlot, { type Slot } from "@/components/DragSlot"; // 추가
+import DragSlot, { type Slot } from "@/components/DragSlot";
 import ItemCell from "@/components/ItemCell";
+import ReportModal from "@/components/ReportModal";
 import RiotNotice from "@/components/RiotNotice";
 import { request } from "@/lib/socket";
 import { PoolItem, RoomView, useGame } from "@/store/gameStore";
-import ReportModal from "@/components/ReportModal";
 
-const CELLS = 25;
+/** 서버가 size를 보내지 않으면(구버전) 기본 5×5 */
+const DEFAULT_SIZE = 5;
+/** 이 크기를 넘으면 칸을 고정 크기로 두고 가로 스크롤한다 */
+const SCROLL_FROM = 11;
+const BIG_CELL_PX = 40;
 
 function shuffle<T>(list: T[]): T[] {
   const a = [...list];
@@ -29,7 +33,7 @@ function shuffle<T>(list: T[]): T[] {
   return a;
 }
 
-/** 후보 35개를 한 줄로 늘어놓는다. 앞 25개가 보드 칸, 뒤 10개가 여분이다. */
+/** 후보를 한 줄로 늘어놓는다. 앞 size² 개가 보드 칸, 나머지가 여분이다. */
 function initialOrder(room: RoomView): string[] {
   const ids = room.pool.map((p) => p.id);
   if (room.myBoard) {
@@ -54,10 +58,21 @@ export default function Setup() {
   const error = useGame((s) => s.error);
   const setError = useGame((s) => s.setError);
 
+  // 보드 크기: 한 변의 칸 수와 전체 칸 수
+  const size = room.size ?? DEFAULT_SIZE;
+  const cells = size * size;
+  const big = size >= SCROLL_FROM;
+  const gridStyle = {
+    gridTemplateColumns: `repeat(${size}, ${
+      big ? `${BIG_CELL_PX}px` : "minmax(0, 1fr)"
+    })`,
+  };
+  const gridClass = `grid ${big ? "w-max gap-1" : "gap-1.5"}`;
+
   const [order, setOrder] = useState<string[]>(() => initialOrder(room));
   const [selected, setSelected] = useState<number | null>(null);
   const [replacing, setReplacing] = useState(false);
-  // 추가: 끌고 있는 항목(미리보기용)과 그 칸의 너비
+  // 끌고 있는 항목(미리보기용)과 그 칸의 너비
   const [dragging, setDragging] = useState<{
     item: PoolItem;
     width: number;
@@ -67,7 +82,7 @@ export default function Setup() {
     name: string;
   } | null>(null);
 
-  // 추가: 마우스는 6px 움직이면 시작, 터치는 길게 눌러야 시작(그 전에는 일반 스크롤)
+  // 마우스는 6px 움직이면 시작, 터치는 길게 눌러야 시작(그 전에는 일반 스크롤)
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, {
@@ -75,7 +90,8 @@ export default function Setup() {
     }),
   );
 
-  const poolKey = room.pool.map((p) => p.id).join(",");
+  // 후보가 바뀌거나 보드 크기가 바뀌면 배치를 다시 맞춘다.
+  const poolKey = `${size}:${room.pool.map((p) => p.id).join(",")}`;
   useEffect(() => {
     setOrder((prev) =>
       reconcile(
@@ -83,6 +99,8 @@ export default function Setup() {
         room.pool.map((p) => p.id),
       ),
     );
+    setSelected(null);
+    setReplacing(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [poolKey]);
 
@@ -93,6 +111,13 @@ export default function Setup() {
   const me = room.players.find((p) => p.id === myId);
   const ready = me?.ready ?? false;
   const isChampions = room.mode === "champions";
+  const spare = Math.max(0, order.length - cells);
+
+  // 방 정원과 시작 조건 (방장만 시작할 수 있다)
+  const maxPlayers = room.maxPlayers ?? 5;
+  const isHost = room.hostId === myId;
+  const canStart =
+    room.players.length >= 2 && room.players.every((p) => p.ready);
 
   const handleCell = (index: number) => {
     if (ready) return;
@@ -123,11 +148,17 @@ export default function Setup() {
 
   const sendReady = async () => {
     setError(null);
-    const res = await request("game:ready", { board: order.slice(0, CELLS) });
+    const res = await request("game:ready", { board: order.slice(0, cells) });
     if (!res.ok) setError(res.error ?? "요청에 실패했습니다.");
   };
 
-  // 변경: 어느 칸이든 지정해서 교체할 수 있게 index를 받는다 (클릭/드래그 공용)
+  const startGame = async () => {
+    setError(null);
+    const res = await request("game:start");
+    if (!res.ok) setError(res.error ?? "요청에 실패했습니다.");
+  };
+
+  // 어느 칸이든 지정해서 교체할 수 있게 index를 받는다 (클릭/드래그 공용)
   const replaceAt = async (index: number, inId: string) => {
     setError(null);
     const res = await request("room:replaceItem", {
@@ -147,7 +178,7 @@ export default function Setup() {
     await replaceAt(selected, champion.id);
   };
 
-  // 추가: 놓았을 때의 처리
+  // 놓았을 때의 처리
   const onDragEnd = (e: DragEndEvent) => {
     setDragging(null);
     if (ready) return;
@@ -180,7 +211,6 @@ export default function Setup() {
     const item = byId.get(order[index]);
     if (!item) return null;
     return (
-      // 변경: 칸을 DragSlot으로 감싼다
       <DragSlot
         key={item.id}
         id={`cell:${index}`}
@@ -191,6 +221,7 @@ export default function Setup() {
         <ItemCell
           item={item}
           mode={room.mode}
+          compact={size >= 9}
           state={selected === index ? "selected" : "idle"}
           disabled={ready}
           onClick={() => handleCell(index)}
@@ -203,7 +234,6 @@ export default function Setup() {
     selected !== null ? byId.get(order[selected]) : undefined;
 
   return (
-    // 변경: 전체를 DndContext로 감싼다
     <DndContext
       sensors={sensors}
       onDragStart={(e) => {
@@ -220,79 +250,94 @@ export default function Setup() {
       <div className="space-y-5">
         <div>
           <p className="text-sm text-gray-500">
-            방 코드 · {isChampions ? "챔피언 모드" : "숫자 모드"}
+            방 코드 · {isChampions ? "챔피언 모드" : "숫자 모드"} · {size}×
+            {size}
           </p>
           <h2 className="text-3xl font-bold tracking-[0.3em]">{room.id}</h2>
         </div>
 
-        <ul className="space-y-1 text-sm">
-          {room.players.map((p) => (
-            <li key={p.id} className="flex items-center justify-between">
-              <span>
-                {p.nickname}
-                {p.id === myId && " (나)"}
-                {p.id === room.hostId && " · 방장"}
-              </span>
-              <span className="flex items-center gap-1">
-                <span className={p.ready ? "text-green-600" : "text-gray-400"}>
-                  {p.ready ? "준비 완료" : "준비 중"}
+        <div className="space-y-1">
+          <p className="text-xs text-gray-500">
+            참가자 {room.players.length}/{maxPlayers}명
+          </p>
+          <ul className="space-y-1 text-sm">
+            {room.players.map((p) => (
+              <li key={p.id} className="flex items-center justify-between">
+                <span>
+                  {p.nickname}
+                  {p.id === myId && " (나)"}
+                  {p.id === room.hostId && " · 방장"}
                 </span>
-                {p.id !== myId && (
-                  <button
-                    type="button"
-                    aria-label={`${p.nickname} 신고`}
-                    onClick={() =>
-                      setReportTarget({ id: p.id, name: p.nickname })
-                    }
-                    className="px-1.5 text-gray-400 hover:text-gray-600"
+                <span className="flex items-center gap-1">
+                  <span
+                    className={p.ready ? "text-green-600" : "text-gray-400"}
                   >
-                    ⋯
-                  </button>
-                )}
-              </span>
-            </li>
-          ))}
-          {room.players.length < 2 && (
-            <li className="text-gray-400">상대가 들어오기를 기다리는 중...</li>
-          )}
-        </ul>
-
-        <section className="space-y-2">
-          <h3 className="text-sm font-medium">내 보드 (25칸)</h3>
-          <div className="grid grid-cols-5 gap-1.5">
-            {Array.from({ length: CELLS }, (_, i) => renderCell(i))}
-          </div>
-        </section>
+                    {p.ready ? "준비 완료" : "준비 중"}
+                  </span>
+                  {p.id !== myId && (
+                    <button
+                      type="button"
+                      aria-label={`${p.nickname} 신고`}
+                      onClick={() =>
+                        setReportTarget({ id: p.id, name: p.nickname })
+                      }
+                      className="px-1.5 text-gray-400 hover:text-gray-600"
+                    >
+                      ⋯
+                    </button>
+                  )}
+                </span>
+              </li>
+            ))}
+            {room.players.length < 2 && (
+              <li className="text-gray-400">
+                다른 플레이어가 들어오기를 기다리는 중...
+              </li>
+            )}
+          </ul>
+        </div>
 
         <section className="space-y-2">
           <h3 className="text-sm font-medium">
-            여분 ({order.length - CELLS}개){" "}
-            <span className="font-normal text-gray-400">
-              · 보드와 바꿔 쓸 수 있어요
-            </span>
+            내 보드 ({size}×{size}, {cells}칸)
           </h3>
-          <div className="grid grid-cols-5 gap-1.5">
-            {Array.from({ length: order.length - CELLS }, (_, i) =>
-              renderCell(CELLS + i),
-            )}
+          <div className={big ? "overflow-x-auto pb-2" : ""}>
+            <div className={gridClass} style={gridStyle}>
+              {Array.from({ length: cells }, (_, i) => renderCell(i))}
+            </div>
           </div>
         </section>
 
+        {spare > 0 && (
+          <section className="space-y-2">
+            <h3 className="text-sm font-medium">
+              여분 ({spare}개){" "}
+              <span className="font-normal text-gray-400">
+                · 보드와 바꿔 쓸 수 있어요
+              </span>
+            </h3>
+            <div className={big ? "overflow-x-auto pb-2" : ""}>
+              <div className={gridClass} style={gridStyle}>
+                {Array.from({ length: spare }, (_, i) => renderCell(cells + i))}
+              </div>
+            </div>
+          </section>
+        )}
+
         <p className="text-xs text-gray-500">
-          {/* 변경: 드래그 안내 추가 */}
           칸을 끌어다 다른 칸이나 여분에 놓으면 서로 자리가 바뀝니다(모바일은
           길게 누른 뒤 끌기). 칸을 차례로 눌러도 바꿀 수 있어요.
           {isChampions &&
             (room.canEditPool
               ? ' 방장은 칸을 누른 뒤 "챔피언 교체하기"로 후보를 바꿀 수 있고, 검색 결과를 칸으로 끌어다 놓아도 교체돼요. 상대가 입장하면 후보가 고정됩니다.'
-              : " 후보 챔피언 35명은 고정되어 있어요. 이 안에서 25명을 골라 배치하세요.")}
+              : ` 후보 챔피언 ${room.pool.length}명은 고정되어 있어요. 이 안에서 ${cells}명을 골라 배치하세요.`)}
         </p>
 
         {room.canEditPool && selectedItem && (
           <div className="space-y-2">
             <button
               type="button"
-              className="w-full rounded-lg border border-blue-600 p-2 text-sm font-medium text-blue-700 hover:bg-blue-50"
+              className="w-full rounded-lg border border-brand-purple p-2 text-sm font-medium text-brand-purple hover:bg-tint"
               onClick={() => setReplacing((v) => !v)}
             >
               {replacing
@@ -317,13 +362,38 @@ export default function Setup() {
             다시 섞기
           </button>
           <button
-            className="flex-1 rounded-lg btn-primary w-full p-3 font-medium text-white disabled:opacity-40"
+            className="btn-primary flex-1 p-3 disabled:opacity-40"
             disabled={ready}
             onClick={sendReady}
           >
             준비 완료
           </button>
         </div>
+
+        {/* 방장은 시작 버튼, 나머지는 대기 안내 */}
+        {isHost ? (
+          <div className="space-y-1">
+            <button
+              type="button"
+              className="btn-primary w-full disabled:opacity-40"
+              disabled={!canStart}
+              onClick={startGame}
+            >
+              게임 시작
+            </button>
+            {!canStart && (
+              <p className="text-center text-xs text-gray-500">
+                2명 이상이 모두 준비하면 시작할 수 있어요.
+              </p>
+            )}
+          </div>
+        ) : (
+          ready && (
+            <p className="text-center text-sm text-gray-500">
+              방장이 게임을 시작하기를 기다리는 중...
+            </p>
+          )
+        )}
 
         {error && <p className="text-sm text-red-600">{error}</p>}
         {isChampions && <RiotNotice />}
@@ -336,7 +406,7 @@ export default function Setup() {
         )}
       </div>
 
-      {/* 추가: 손가락/마우스를 따라다니는 미리보기 */}
+      {/* 손가락/마우스를 따라다니는 미리보기 */}
       <DragOverlay>
         {dragging ? (
           <div style={{ width: dragging.width }}>

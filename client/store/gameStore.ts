@@ -19,24 +19,25 @@ export interface RoomView {
   marked: string[];
   turnPlayerId: string | null;
   winnerId: string | null;
+  winnerIds?: string[];
   myBoard: string[] | null;
-  players: {
-    id: string;
-    nickname: string;
-    ready: boolean;
-    lines: number;
-    hasItem: boolean;
-    marks: boolean[] | null;
-  }[];
-
-  // RoomView 에 추가
   myItem: ItemId | null;
+  myGotItem: boolean;
   myShield: boolean;
   myWild: string[];
   sealedValue: string | null;
   direction: 1 | -1;
   extraPicks: number;
-  myGotItem: boolean; // 첫 빙고 보상을 이미 받았는지
+  size?: number;
+  maxPlayers?: number;
+  players: {
+    id: string;
+    nickname: string;
+    ready: boolean;
+    lines: number;
+    marks: boolean[] | null;
+    hasItem: boolean;
+  }[];
 }
 
 interface GameStore {
