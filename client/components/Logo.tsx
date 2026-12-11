@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useId } from "react";
 
 /** 로고 심볼 (그라데이션 타일 + 3×3 빙고판) */
@@ -46,9 +47,11 @@ export function LogoMark({ size = 36 }: { size?: number }) {
 /** 로고 + 사이트 이름 */
 export function BrandLockup() {
   return (
-    <span className="flex items-center gap-2.5">
-      <LogoMark size={32} />
-      <span className="text-[15px] font-bold text-ink">관악구의 보은</span>
-    </span>
+    <Link href="/">
+      <span className="flex items-center gap-2.5">
+        <LogoMark size={32} />
+        <span className="text-[15px] font-bold text-ink">관악구의 보은</span>
+      </span>
+    </Link>
   );
 }

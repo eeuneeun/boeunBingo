@@ -8,6 +8,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
 import { AdminModule } from './admin/admin.module.js';
 import { AnalyticsModule } from './analytics/analytics.module.js';
 import { ReportModule } from './report/report.module.js';
+import { StoryRelayModule } from './game/story-relay/story-relay.module.js';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { ReportModule } from './report/report.module.js';
     AnalyticsModule,
     AdminModule,
     ReportModule,
+    StoryRelayModule,
   ],
   controllers: [AppController],
   providers: [AppService],
