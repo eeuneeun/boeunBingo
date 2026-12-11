@@ -1,0 +1,375 @@
+.cm-root {
+  --bg: #f8f6ff;
+  --card: #fff;
+  --ink: #1a1240;
+  --muted: #5b5680;
+  --line: #e4defa;
+  --tint: #efe9ff;
+  --brand: #5b3df5;
+  --btn: #5b3df5;
+  --veil: rgba(248, 246, 255, 0.86);
+  --board: #d9d0f5;
+  --cell: #c4b8ec;
+
+  box-sizing: border-box;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 16px 16px 32px;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+@media (prefers-color-scheme: dark) {
+  .cm-root:not([data-theme="light"]) {
+    --bg: #0f0b24;
+    --card: #1b1540;
+    --ink: #f3f0ff;
+    --muted: #b7b0db;
+    --line: #342c66;
+    --tint: #2a2160;
+    --brand: #b7a2ff;
+    --btn: #7b4dff;
+    --veil: rgba(15, 11, 36, 0.86);
+    --board: #2a2160;
+    --cell: #1b1540;
+  }
+}
+
+.cm-root[data-theme="dark"] {
+  --bg: #0f0b24;
+  --card: #1b1540;
+  --ink: #f3f0ff;
+  --muted: #b7b0db;
+  --line: #342c66;
+  --tint: #2a2160;
+  --brand: #b7a2ff;
+  --btn: #7b4dff;
+  --veil: rgba(15, 11, 36, 0.86);
+  --board: #2a2160;
+  --cell: #1b1540;
+}
+
+.cm-root *,
+.cm-root *::before,
+.cm-root *::after {
+  box-sizing: inherit;
+}
+
+/* 머리글 */
+.cm-root .cm-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.cm-root .cm-title {
+  margin: 0 0 4px;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.cm-root .cm-sub {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.cm-root .cm-scores {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.cm-root .cm-score {
+  min-width: 68px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  text-align: center;
+}
+
+.cm-root .cm-score small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.cm-root .cm-score b {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 버튼 줄 */
+.cm-root .cm-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.cm-root .cm-bar button {
+  flex: 1;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.cm-root .cm-bar button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.cm-root .cm-bar button:focus-visible,
+.cm-root .cm-btn:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* 보드 */
+.cm-root .cm-stage {
+  position: relative;
+}
+
+.cm-root .cm-board {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 18px;
+  background: var(--board);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  container-type: inline-size;
+}
+
+.cm-root .cm-cell {
+  position: absolute;
+  width: 22.5%;
+  height: 22.5%;
+  border-radius: 12%;
+  background: var(--cell);
+}
+
+.cm-root .cm-tile {
+  position: absolute;
+  width: 22.5%;
+  height: 22.5%;
+  transition:
+    left 0.12s ease,
+    top 0.12s ease;
+}
+
+.cm-root .cm-face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 12%;
+  box-shadow: 0 2px 0 rgba(26, 18, 64, 0.2);
+}
+
+.cm-root .cm-face svg {
+  position: absolute;
+  top: 5%;
+  left: 10%;
+  width: 80%;
+  height: 80%;
+  image-rendering: pixelated;
+}
+
+.cm-root .cm-num {
+  position: absolute;
+  bottom: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 1.6cqw;
+  border-radius: 999px;
+  background: rgba(26, 18, 64, 0.9);
+  color: #fff;
+  font-size: 3.8cqw;
+  font-weight: 800;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 합쳐진 칸은 이동이 끝난 뒤 커지며 나타남 */
+.cm-root .cm-pop {
+  animation: cm-pop 0.2s 0.1s backwards;
+}
+
+.cm-root .cm-new {
+  animation: cm-appear 0.18s 0.1s backwards;
+}
+
+/* 합쳐지기 전 두 칸은 이동 후 사라짐 */
+.cm-root .cm-dying .cm-face {
+  animation: cm-gone 0.01s 0.12s forwards;
+}
+
+@keyframes cm-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes cm-appear {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes cm-gone {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cm-root .cm-tile {
+    transition: none;
+  }
+  .cm-root .cm-pop,
+  .cm-root .cm-new {
+    animation: none;
+  }
+  .cm-root .cm-dying {
+    display: none;
+  }
+}
+
+/* 결과 창 */
+.cm-root .cm-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  border-radius: 18px;
+  background: var(--veil);
+}
+
+.cm-root .cm-panel {
+  width: 100%;
+  max-width: 320px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  text-align: center;
+}
+
+.cm-root .cm-panelTitle {
+  margin: 0 0 4px;
+  font-size: 20px;
+  color: var(--ink);
+}
+
+.cm-root .cm-panelText {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.cm-root .cm-panelRow {
+  display: flex;
+  gap: 8px;
+}
+
+.cm-root .cm-btn {
+  width: 100%;
+  min-height: 48px;
+  border: none;
+  border-radius: 14px;
+  background: var(--btn);
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cm-root .cm-btn2 {
+  border: 1px solid var(--line);
+  background: var(--tint);
+  color: var(--ink);
+}
+
+.cm-root .cm-help {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* 진화 순서 */
+.cm-root .cm-evo {
+  margin-top: 24px;
+}
+
+.cm-root .cm-evoTitle {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.cm-root .cm-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cm-root .cm-legend li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 4px;
+  border-radius: 12px;
+  color: #1a1240;
+}
+
+.cm-root .cm-legend svg {
+  width: 36px;
+  height: 36px;
+  image-rendering: pixelated;
+}
+
+.cm-root .cm-legendName {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cm-root .cm-legendVal {
+  font-size: 11px;
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}

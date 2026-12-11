@@ -4,7 +4,66 @@ import type { GameMarkId } from "@/lib/games";
 const FROM: Record<GameMarkId, [string, string]> = {
   bingo: ["#2F7BFF", "#6D3DF5"],
   relay: ["#6D3DF5", "#FF3D9A"],
+  runner: ["#DCE6FF", "#FFD9EE"], // 고양이 털(라벤더)이 묻히지 않도록 밝은 하늘색
+  merge: ["#FFE9C7", "#FFB95C"], // 치즈냥 느낌의 따뜻한 색
 };
+
+// 16×16 도트 고양이 (K 윤곽, L 털, W 눈빛, P 몸, R 목도리)
+const CAT = [
+  "................",
+  "..KK........KK..",
+  ".KLLK......KLLK.",
+  ".KLLLKKKKKKLLLK.",
+  "KLLLLLLLLLLLLLLK",
+  "KLLLLLLLLLLLLLLK",
+  "KLLWKLLLLLLWKLLK",
+  "KLLKKLLLLLLKKLLK",
+  "KLLLLLLRRLLLLLLK",
+  "KLLLLLKLLKLLLLLK",
+  "KLLLLLLKKLLLLLLK",
+  ".KLLLLLLLLLLLLK.",
+  "..KKKKKKKKKKKK..",
+  "..KRRRRRRRRRRK..",
+  "...KPPPPPPPPK...",
+  "....KKKKKKKK....",
+];
+const CAT_COLOR: Record<string, string> = {
+  K: "#1A1240",
+  L: "#C9B8FF",
+  W: "#FFFFFF",
+  P: "#6D3DF5",
+  R: "#FF3D9A",
+};
+
+/** 도트 고양이를 (x, y) 위치에 unit 크기 픽셀로 그림 */
+function CatPixels({ x, y, unit }: { x: number; y: number; unit: number }) {
+  return (
+    <g shapeRendering="crispEdges">
+      {CAT.flatMap((row, r) =>
+        [...row].map((ch, c) =>
+          ch === "." ? null : (
+            <rect
+              key={`${c}-${r}`}
+              x={x + c * unit}
+              y={y + r * unit}
+              width={unit}
+              height={unit}
+              fill={CAT_COLOR[ch]}
+            />
+          ),
+        ),
+      )}
+    </g>
+  );
+}
+
+// 합치기 아이콘: 2·4·8 칸이 고양이로 진화하는 모습
+const MERGE_TILES: { x: number; y: number; label: string; opacity: number }[] =
+  [
+    { x: 8, y: 8, label: "2", opacity: 0.55 },
+    { x: 34, y: 8, label: "4", opacity: 0.75 },
+    { x: 8, y: 34, label: "8", opacity: 0.9 },
+  ];
 
 export default function GameMark({
   id,
@@ -52,6 +111,36 @@ export default function GameMark({
             fill="#fff"
             fillOpacity=".6"
           />
+        </>
+      )}
+      {id === "runner" && <CatPixels x={8} y={9} unit={3} />}
+      {id === "merge" && (
+        <>
+          {MERGE_TILES.map((t) => (
+            <g key={t.label}>
+              <rect
+                x={t.x}
+                y={t.y}
+                width="22"
+                height="22"
+                rx="5"
+                fill="#fff"
+                fillOpacity={t.opacity}
+              />
+              <text
+                x={t.x + 11}
+                y={t.y + 16}
+                textAnchor="middle"
+                fontSize="12"
+                fontWeight="800"
+                fill="#6D3DF5"
+              >
+                {t.label}
+              </text>
+            </g>
+          ))}
+          <rect x="34" y="34" width="22" height="22" rx="5" fill="#fff" />
+          <CatPixels x={35} y={35} unit={1.25} />
         </>
       )}
     </svg>

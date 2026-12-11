@@ -1,4 +1,4 @@
-export type GameMarkId = "bingo" | "relay";
+export type GameMarkId = "bingo" | "relay" | "runner" | "merge";
 
 export interface GameInfo {
   id: string;
@@ -39,6 +39,6 @@ export const GAMES: GameInfo[] = [
     tagline: "한 방향으로 달리며 점프하여 골인까지 도달하는 게임",
     tags: ["함께 쓰기"],
     status: "live",
-    mark: "relay",
+    mark: "runner",
   },
 ];
