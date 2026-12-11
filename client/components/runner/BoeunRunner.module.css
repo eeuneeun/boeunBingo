@@ -1,0 +1,248 @@
+/* 색 변수는 이 컴포넌트 안에만 적용됩니다. (라이트/다크는 OS 설정을 따르고, theme prop으로 강제할 수 있어요) */
+.runner {
+  --bg: #f8f6ff;
+  --card: #fff;
+  --ink: #1a1240;
+  --muted: #5b5680;
+  --line: #e4defa;
+  --tint: #efe9ff;
+  --brand: #5b3df5;
+  --btn: #5b3df5;
+  --veil: rgba(248, 246, 255, 0.82);
+  --sky1: #dce6ff;
+  --sky2: #ffd9ee;
+  --ground: #1a1240;
+  --cloud: #fff;
+  --obst: #2b1b6b;
+  --obst2: #9c8fd6;
+  --outline: #1a1240;
+
+  box-sizing: border-box;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 16px 32px;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+@media (prefers-color-scheme: dark) {
+  .runner:not([data-theme="light"]) {
+    --bg: #0f0b24;
+    --card: #1b1540;
+    --ink: #f3f0ff;
+    --muted: #b7b0db;
+    --line: #342c66;
+    --tint: #2a2160;
+    --brand: #b7a2ff;
+    --btn: #7b4dff;
+    --veil: rgba(15, 11, 36, 0.82);
+    --sky1: #1b1540;
+    --sky2: #43206a;
+    --ground: #c9bef5;
+    --cloud: #2f2766;
+    --obst: #e8e2ff;
+    --obst2: #6f63b0;
+    --outline: #f3f0ff;
+  }
+}
+
+.runner[data-theme="dark"] {
+  --bg: #0f0b24;
+  --card: #1b1540;
+  --ink: #f3f0ff;
+  --muted: #b7b0db;
+  --line: #342c66;
+  --tint: #2a2160;
+  --brand: #b7a2ff;
+  --btn: #7b4dff;
+  --veil: rgba(15, 11, 36, 0.82);
+  --sky1: #1b1540;
+  --sky2: #43206a;
+  --ground: #c9bef5;
+  --cloud: #2f2766;
+  --obst: #e8e2ff;
+  --obst2: #6f63b0;
+  --outline: #f3f0ff;
+}
+
+.runner *,
+.runner *::before,
+.runner *::after {
+  box-sizing: inherit;
+}
+
+.title {
+  margin: 0 0 4px;
+  font-size: 28px;
+  letter-spacing: -0.02em;
+}
+
+.sub {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.stage {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--card);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  image-rendering: pixelated;
+}
+
+.hud {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 12px;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.hud span {
+  background: var(--veil);
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+.toast {
+  position: absolute;
+  left: 50%;
+  top: 44px;
+  transform: translateX(-50%);
+  background: var(--btn);
+  color: #fff;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--veil);
+  padding: 12px;
+}
+
+.panel {
+  width: 100%;
+  max-width: 360px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  text-align: center;
+}
+
+.panelTitle {
+  margin: 0 0 4px;
+  font-size: 22px;
+}
+
+.panelText {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.note {
+  composes: panelText;
+  font-size: 12px;
+}
+
+.seg {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.seg button {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.seg button[aria-pressed="true"] {
+  border: 2px solid var(--brand);
+  background: var(--tint);
+  font-weight: 700;
+}
+
+.btn {
+  width: 100%;
+  min-height: 48px;
+  border: none;
+  border-radius: 14px;
+  background: var(--btn);
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn:focus-visible,
+.seg button:focus-visible,
+.jump:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.jump {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  min-height: 64px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--tint);
+  color: var(--ink);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.jump:active {
+  background: var(--btn);
+  color: #fff;
+}
+
+.help {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}

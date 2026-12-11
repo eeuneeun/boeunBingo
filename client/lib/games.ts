@@ -31,4 +31,14 @@ export const GAMES: GameInfo[] = [
     status: "live",
     mark: "relay",
   },
+  {
+    id: "runner",
+    name: "달려라 고양이",
+    href: "/runner",
+    // 아래 설명과 태그는 실제 게임에 맞게 고치세요
+    tagline: "한 방향으로 달리며 점프하여 골인까지 도달하는 게임",
+    tags: ["함께 쓰기"],
+    status: "live",
+    mark: "relay",
+  },
 ];
