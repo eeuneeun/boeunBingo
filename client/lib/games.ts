@@ -35,10 +35,18 @@ export const GAMES: GameInfo[] = [
     id: "runner",
     name: "달려라 고양이",
     href: "/runner",
-    // 아래 설명과 태그는 실제 게임에 맞게 고치세요
-    tagline: "한 방향으로 달리며 점프하여 골인까지 도달하는 게임",
-    tags: ["함께 쓰기"],
+    tagline: "탭 한 번으로 점프! 장애물을 넘어 최고 기록에 도전해요",
+    tags: ["혼자서", "도트", "최고 기록"],
     status: "live",
     mark: "runner",
+  },
+  {
+    id: "merge",
+    name: "고양이 합치기",
+    href: "/merge",
+    tagline: "같은 고양이 둘을 합쳐 아기냥에서 전설냥까지 진화시켜요",
+    tags: ["혼자서", "퍼즐", "2048 방식"],
+    status: "live",
+    mark: "merge",
   },
 ];
