@@ -1,12 +1,11 @@
-/* 색 변수는 이 컴포넌트 안에만 적용됩니다. (라이트/다크는 OS 설정을 따르고, theme prop으로 강제할 수 있어요) */
-.runner {
+.br-runner {
   --bg: #f8f6ff;
   --card: #fff;
   --ink: #1a1240;
   --muted: #5b5680;
   --line: #e4defa;
   --tint: #efe9ff;
-  --brand: #5b3df5;
+  --brand: #362b6d;
   --btn: #5b3df5;
   --veil: rgba(248, 246, 255, 0.82);
   --sky1: #dce6ff;
@@ -26,7 +25,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  .runner:not([data-theme="light"]) {
+  .br-runner:not([data-theme="light"]) {
     --bg: #0f0b24;
     --card: #1b1540;
     --ink: #f3f0ff;
@@ -46,7 +45,7 @@
   }
 }
 
-.runner[data-theme="dark"] {
+.br-runner[data-theme="dark"] {
   --bg: #0f0b24;
   --card: #1b1540;
   --ink: #f3f0ff;
@@ -65,26 +64,27 @@
   --outline: #f3f0ff;
 }
 
-.runner *,
-.runner *::before,
-.runner *::after {
+.br-runner *,
+.br-runner *::before,
+.br-runner *::after {
   box-sizing: inherit;
 }
 
-.title {
+.br-runner .br-title {
   margin: 0 0 4px;
   font-size: 28px;
   letter-spacing: -0.02em;
+  color: var(--ink);
 }
 
-.sub {
+.br-runner .br-sub {
   margin: 0 0 14px;
   color: var(--muted);
   font-size: 15px;
   line-height: 1.5;
 }
 
-.stage {
+.br-runner .br-stage {
   position: relative;
   border: 1px solid var(--line);
   border-radius: 16px;
@@ -95,7 +95,7 @@
   -webkit-user-select: none;
 }
 
-.canvas {
+.br-runner .br-canvas {
   display: block;
   width: 100%;
   height: auto;
@@ -103,7 +103,7 @@
   image-rendering: pixelated;
 }
 
-.hud {
+.br-runner .br-hud {
   position: absolute;
   left: 0;
   right: 0;
@@ -117,13 +117,13 @@
   pointer-events: none;
 }
 
-.hud span {
+.br-runner .br-hud span {
   background: var(--veil);
   padding: 2px 10px;
   border-radius: 999px;
 }
 
-.toast {
+.br-runner .br-toast {
   position: absolute;
   left: 50%;
   top: 44px;
@@ -136,7 +136,7 @@
   font-size: 14px;
 }
 
-.overlay {
+.br-runner .br-overlay {
   position: absolute;
   inset: 0;
   display: flex;
@@ -146,7 +146,7 @@
   padding: 12px;
 }
 
-.panel {
+.br-runner .br-panel {
   width: 100%;
   max-width: 360px;
   background: var(--card);
@@ -156,30 +156,33 @@
   text-align: center;
 }
 
-.panelTitle {
+.br-runner .br-panelTitle {
   margin: 0 0 4px;
   font-size: 22px;
+  color: var(--ink);
 }
 
-.panelText {
+.br-runner .br-panelText {
   margin: 0 0 12px;
   color: var(--muted);
   font-size: 14px;
   line-height: 1.5;
 }
 
-.note {
-  composes: panelText;
+.br-runner .br-note {
+  margin: 0 0 12px;
+  color: var(--muted);
   font-size: 12px;
+  line-height: 1.5;
 }
 
-.seg {
+.br-runner .br-seg {
   display: flex;
   gap: 6px;
   margin-bottom: 8px;
 }
 
-.seg button {
+.br-runner .br-seg button {
   flex: 1;
   min-height: 44px;
   border-radius: 12px;
@@ -191,13 +194,13 @@
   cursor: pointer;
 }
 
-.seg button[aria-pressed="true"] {
+.br-runner .br-seg button[aria-pressed="true"] {
   border: 2px solid var(--brand);
   background: var(--tint);
   font-weight: 700;
 }
 
-.btn {
+.br-runner .br-btn {
   width: 100%;
   min-height: 48px;
   border: none;
@@ -210,14 +213,14 @@
   cursor: pointer;
 }
 
-.btn:focus-visible,
-.seg button:focus-visible,
-.jump:focus-visible {
+.br-runner .br-btn:focus-visible,
+.br-runner .br-seg button:focus-visible,
+.br-runner .br-jump:focus-visible {
   outline: 3px solid var(--brand);
   outline-offset: 2px;
 }
 
-.jump {
+.br-runner .br-jump {
   display: block;
   width: 100%;
   margin-top: 12px;
@@ -235,12 +238,12 @@
   -webkit-user-select: none;
 }
 
-.jump:active {
+.br-runner .br-jump:active {
   background: var(--btn);
   color: #fff;
 }
 
-.help {
+.br-runner .br-help {
   margin: 12px 0 0;
   color: var(--muted);
   font-size: 13px;

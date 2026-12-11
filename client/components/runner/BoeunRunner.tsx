@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import styles from "./BoeunRunner.module.css";
+import "./runner.css";
 
 type Phase = "menu" | "play" | "over";
 type Mode = "right" | "left" | "mix";
@@ -507,39 +507,39 @@ export default function BoeunRunner({ theme }: Props) {
   };
 
   return (
-    <div ref={rootRef} className={styles.runner} data-theme={theme}>
-      <h1 className={styles.title}>보은 러너</h1>
-      <p className={styles.sub}>
+    <div ref={rootRef} className="br-runner" data-theme={theme}>
+      <h1 className="br-title">보은 러너</h1>
+      <p className="br-sub">
         달리는 방향을 고르고, 점프로 장애물을 넘어 최대한 멀리 가 보세요.
       </p>
 
-      <div ref={stageRef} className={styles.stage}>
+      <div ref={stageRef} className="br-stage">
         <canvas
           ref={canvasRef}
-          className={styles.canvas}
+          className="br-canvas"
           width={W}
           height={H}
           role="img"
           aria-label="도트 캐릭터가 달리며 장애물을 넘는 게임 화면"
         />
 
-        <div className={styles.hud} aria-hidden="true">
+        <div className="br-hud" aria-hidden="true">
           <span>{hud.score}점</span>
           <span>{hud.dir === 1 ? "→" : "←"}</span>
           <span>최고 {best}</span>
         </div>
 
         {phase === "play" && hud.toast && (
-          <div className={styles.toast}>방향이 바뀌었어요!</div>
+          <div className="br-toast">방향이 바뀌었어요!</div>
         )}
 
         {phase !== "play" && (
-          <div className={styles.overlay}>
-            <div className={styles.panel} data-panel>
-              <h2 className={styles.panelTitle}>
+          <div className="br-overlay">
+            <div className="br-panel" data-panel>
+              <h2 className="br-panelTitle">
                 {phase === "menu" ? "보은 러너" : "게임 오버"}
               </h2>
-              <p className={styles.panelText} role="status">
+              <p className="br-panelText" role="status">
                 {phase === "menu"
                   ? "장애물을 점프로 넘으며 최대한 멀리 달려요."
                   : `${result.score}점${
@@ -547,7 +547,7 @@ export default function BoeunRunner({ theme }: Props) {
                     }`}
               </p>
 
-              <div className={styles.seg} role="group" aria-label="달리는 방향">
+              <div className="br-seg" role="group" aria-label="달리는 방향">
                 {MODES.map((m) => (
                   <button
                     key={m.value}
@@ -559,13 +559,13 @@ export default function BoeunRunner({ theme }: Props) {
                   </button>
                 ))}
               </div>
-              <p className={styles.note}>
+              <p className="br-note">
                 번갈아 모드는 10~15초마다 달리는 방향이 바뀌어요.
               </p>
 
               <button
                 type="button"
-                className={styles.btn}
+                className="br-btn"
                 onClick={() => engineRef.current?.start()}
               >
                 {phase === "menu" ? "시작하기" : "다시 하기"}
@@ -577,12 +577,12 @@ export default function BoeunRunner({ theme }: Props) {
 
       <button
         type="button"
-        className={styles.jump}
+        className="br-jump"
         onPointerDown={() => engineRef.current?.jumpOrStart()}
       >
         점프
       </button>
-      <p className={styles.help}>
+      <p className="br-help">
         스페이스 · 위쪽 화살표 · 화면 터치로 점프해요. 오래 누를수록 더 높이
         뛰어요.
       </p>
