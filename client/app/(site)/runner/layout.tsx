@@ -1,4 +1,5 @@
-import { BrandLockup } from "@/components/Logo";
+// app/(site)/bingo/layout.tsx
+import HomeHeader from "@/components/home/HomeHeader";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -14,17 +15,9 @@ export default function BingoLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="ko">
-      <body>
-        <main className="mx-auto max-w-md p-3">
-          <header className="flex flex-none items-center justify-between text-sm">
-            <div className="flex items-center gap-3">
-              <BrandLockup />
-            </div>
-          </header>
-          {children}
-        </main>
-      </body>
-    </html>
+    <>
+      <HomeHeader />
+      <main className="mx-auto max-w-md p-3">{children}</main>
+    </>
   );
 }

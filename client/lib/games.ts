@@ -1,4 +1,13 @@
-export type GameMarkId = "bingo" | "relay" | "runner" | "merge" | "whack";
+export type GameMarkId =
+  | "bingo"
+  | "relay"
+  | "runner"
+  | "merge"
+  | "whack"
+  | "snake"
+  | "match"
+  | "typing";
+
 export interface GameInfo {
   id: string;
   name: string;
@@ -56,5 +65,32 @@ export const GAMES: GameInfo[] = [
     tags: ["혼자서", "30초", "반응속도"],
     status: "live",
     mark: "whack",
+  },
+  {
+    id: "snake",
+    name: "냥 스네이크",
+    href: "/cat-snake",
+    tagline: "츄르를 먹고 꼬리를 길게! 벽과 내 꼬리는 조심하세요",
+    tags: ["혼자서", "츄르", "최고 기록"],
+    status: "live",
+    mark: "snake",
+  },
+  {
+    id: "match",
+    name: "고양이 짝맞추기",
+    href: "/match",
+    tagline: "같은 고양이 카드를 찾아 뒤집어요. 적게 시도할수록 좋은 기록!",
+    tags: ["혼자서", "기억력", "최소 시도"],
+    status: "live",
+    mark: "match",
+  },
+  {
+    id: "typing",
+    name: "냥 타자 레이스",
+    href: "/typing",
+    tagline: "문장을 빨리 치면 고양이가 달려요. 치즈냥, 깜냥이를 이겨 보세요",
+    tags: ["혼자서", "한글 타자", "타수 기록"],
+    status: "live",
+    mark: "typing",
   },
 ];
