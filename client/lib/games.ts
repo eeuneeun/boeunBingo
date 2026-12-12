@@ -1,5 +1,4 @@
-export type GameMarkId = "bingo" | "relay" | "runner" | "merge";
-
+export type GameMarkId = "bingo" | "relay" | "runner" | "merge" | "whack";
 export interface GameInfo {
   id: string;
   name: string;
@@ -48,5 +47,14 @@ export const GAMES: GameInfo[] = [
     tags: ["혼자서", "퍼즐", "2048 방식"],
     status: "live",
     mark: "merge",
+  },
+  {
+    id: "whack",
+    name: "냥 두더지 잡기",
+    href: "/cat-whack",
+    tagline: "구멍에서 튀어나오는 고양이를 톡톡! 오이는 조심하세요",
+    tags: ["혼자서", "30초", "반응속도"],
+    status: "live",
+    mark: "whack",
   },
 ];

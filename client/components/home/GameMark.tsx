@@ -6,6 +6,7 @@ const FROM: Record<GameMarkId, [string, string]> = {
   relay: ["#6D3DF5", "#FF3D9A"],
   runner: ["#DCE6FF", "#FFD9EE"], // 고양이 털(라벤더)이 묻히지 않도록 밝은 하늘색
   merge: ["#FFE9C7", "#FFB95C"], // 치즈냥 느낌의 따뜻한 색
+  whack: ["#C8F5E1", "#7CCBF2"], // 민트에서 하늘색으로 이어지는 상쾌한 색
 };
 
 // 16×16 도트 고양이 (K 윤곽, L 털, W 눈빛, P 몸, R 목도리)
@@ -56,6 +57,21 @@ function CatPixels({ x, y, unit }: { x: number; y: number; unit: number }) {
     </g>
   );
 }
+
+// 두더지 잡기 아이콘: 구멍에서 고양이 귀만 빼꼼 (K 윤곽, L 털, P 귀 안쪽)
+const EARS = [
+  "..K......K..",
+  ".KLK....KLK.",
+  "KLPLK..KLPLK",
+  "KLLLLKKLLLLK",
+  ".KLLLLLLLLK.",
+  "..KKKKKKKK..",
+];
+const EAR_COLOR: Record<string, string> = {
+  K: "#1A1240",
+  L: "#C9B8FF",
+  P: "#FF8FC4",
+};
 
 // 합치기 아이콘: 2·4·8 칸이 고양이로 진화하는 모습
 const MERGE_TILES: { x: number; y: number; label: string; opacity: number }[] =
@@ -114,6 +130,95 @@ export default function GameMark({
         </>
       )}
       {id === "runner" && <CatPixels x={8} y={9} unit={3} />}
+      {id === "whack" && (
+        <>
+          {/* 잔디 땅과 구멍 */}
+          <path
+            d="M0 44H64V48A16 16 0 0 1 48 64H16A16 16 0 0 1 0 48Z"
+            fill="#5CC97E"
+          />
+          <ellipse cx="32" cy="51" rx="25" ry="9" fill="#3A2A4D" />
+          {/* 구멍에서 빼꼼 나온 고양이 귀 */}
+          <g shapeRendering="crispEdges">
+            {EARS.flatMap((row, r) =>
+              [...row].map((ch, c) =>
+                ch === "." ? null : (
+                  <rect
+                    key={`${c}-${r}`}
+                    x={14 + c * 3}
+                    y={33 + r * 3}
+                    width="3"
+                    height="3"
+                    fill={EAR_COLOR[ch]}
+                  />
+                ),
+              ),
+            )}
+          </g>
+          <path
+            d="M7 51A25 9 0 0 0 57 51"
+            fill="none"
+            stroke="#9A6B4A"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+          {/* 뿅망치 */}
+          <g
+            transform="translate(28 17) rotate(32)"
+            stroke="#1A1240"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          >
+            <rect
+              x="-2.4"
+              y="-21"
+              width="4.8"
+              height="19"
+              rx="2.4"
+              fill="#F5B34F"
+            />
+            <rect
+              x="-13"
+              y="-7.5"
+              width="26"
+              height="15"
+              rx="5"
+              fill="#FF5C8A"
+            />
+            <rect
+              x="-13"
+              y="-7.5"
+              width="7"
+              height="15"
+              rx="3.5"
+              fill="#FFD84D"
+            />
+            <rect
+              x="6"
+              y="-7.5"
+              width="7"
+              height="15"
+              rx="3.5"
+              fill="#FFD84D"
+            />
+          </g>
+          <rect
+            x="-4"
+            y="-5"
+            width="8"
+            height="2.2"
+            rx="1.1"
+            fill="#fff"
+            fillOpacity=".6"
+            transform="translate(28 17) rotate(32)"
+          />
+          {/* 반짝이 */}
+          <g fill="#fff">
+            <path d="M9 30l1.6 3.4L14 35l-3.4 1.6L9 40l-1.6-3.4L4 35l3.4-1.6z" />
+            <path d="M55 26l1.1 2.4 2.4 1.1-2.4 1.1L55 33l-1.1-2.4-2.4-1.1 2.4-1.1z" />
+          </g>
+        </>
+      )}
       {id === "merge" && (
         <>
           {MERGE_TILES.map((t) => (

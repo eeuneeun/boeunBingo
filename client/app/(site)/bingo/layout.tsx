@@ -1,3 +1,4 @@
+import HomeHeader from "@/components/home/HomeHeader";
 import { BrandLockup } from "@/components/Logo";
 import type { Metadata } from "next";
 
@@ -16,14 +17,8 @@ export default function BingoLayout({
   return (
     <html lang="ko">
       <body>
-        <main className="mx-auto max-w-md p-3">
-          <header className="flex flex-none items-center justify-between text-sm">
-            <div className="flex items-center gap-3">
-              <BrandLockup />
-            </div>
-          </header>
-          {children}
-        </main>
+        <HomeHeader />
+        <main className="mx-auto max-w-md p-3">{children}</main>
       </body>
     </html>
   );
