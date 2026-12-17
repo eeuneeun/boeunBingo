@@ -2,11 +2,17 @@ export type GameMarkId =
   | "bingo"
   | "relay"
   | "runner"
+  | "baseball"
   | "merge"
   | "whack"
   | "snake"
   | "match"
-  | "typing";
+  | "typing"
+  | "climb"
+  | "fish"
+  | "defense"
+  | "jump"
+  | "stack";
 
 export interface GameInfo {
   id: string;
@@ -92,5 +98,59 @@ export const GAMES: GameInfo[] = [
     tags: ["혼자서", "한글 타자", "타수 기록"],
     status: "live",
     mark: "typing",
+  },
+  {
+    id: "baseball",
+    name: "냥 숫자야구",
+    href: "/cat-baseball",
+    tagline: "고양이가 숨긴 숫자를 스트라이크와 볼 힌트로 맞혀요",
+    tags: ["혼자서", "추리", "최소 시도"],
+    status: "live",
+    mark: "baseball",
+  },
+  {
+    id: "climb",
+    name: "올라간다 냥",
+    href: "/cat-climb",
+    tagline: "방향만 맞춰 탁탁! 통통 튀는 아기 고양이와 무한 계단을 올라요",
+    tags: ["혼자서", "도트", "스킨 · 아이템"],
+    status: "live",
+    mark: "climb",
+  },
+  {
+    id: "fish",
+    name: "냥 낚시 대작전",
+    href: "/cat-fish",
+    tagline: "타이밍에 맞춰 찌를 당겨 전설의 황금 물고기를 낚아요",
+    tags: ["혼자서", "타이밍", "물고기 도감"],
+    status: "live",
+    mark: "fish",
+  },
+  {
+    id: "defense",
+    name: "냥 방어 대작전",
+    href: "/cat-defense",
+    tagline: "몰려오는 오이 군단을 막아 츄르 창고를 지켜내세요!",
+    tags: ["혼자서", "디펜스", "45초"],
+    status: "live",
+    mark: "defense",
+  },
+  {
+    id: "jump",
+    name: "냥 점프 대모험",
+    href: "/cat-jump",
+    tagline: "발판을 골라 밟으며 츄르 심연으로 쏙쏙 내려가요!",
+    tags: ["혼자서", "아케이드", "최고 기록"],
+    status: "live",
+    mark: "jump",
+  },
+  {
+    id: "stack",
+    name: "냥 탑 쌓기 대작전",
+    href: "/cat-stack",
+    tagline: "좌우로 움직이는 블록을 타이밍 맞춰 쌓아 하늘까지 올라가요!",
+    tags: ["혼자서", "타이밍", "최고 기록"],
+    status: "live",
+    mark: "stack",
   },
 ];

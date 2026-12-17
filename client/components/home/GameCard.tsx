@@ -1,5 +1,5 @@
 import Link from "next/link";
-import GameMark from "@/components/home/GameMark";
+import GameMark from "./GameMark";
 import type { GameInfo } from "@/lib/games";
 
 export default function GameCard({ game }: { game: GameInfo }) {

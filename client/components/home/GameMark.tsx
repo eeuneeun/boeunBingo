@@ -10,6 +10,13 @@ const FROM: Record<GameMarkId, [string, string]> = {
   snake: ["#E6D8FF", "#FFB8D9"], // 라벤더에서 핑크로 이어지는 부드러운 색
   match: ["#FFD3B8", "#FF9EC4"], // 복숭아에서 핑크로 이어지는 따뜻한 색
   typing: ["#CFE8FF", "#A9B8FF"], // 하늘색에서 연보라로 이어지는 시원한 색
+  baseball: ["#CFE8FF", "#A9B8FF"], // 하늘색에서 연보라로 이어지는 시원한 색
+  climb: ["#FFD6BA", "#FFF3E2"],
+  // FROM 객체에 추가
+  fish: ["#B8F2FF", "#6EB5FF"], // 시원한 바다 하늘색 그라디언트
+  defense: ["#FFE2C4", "#FF9EB5"], // 따뜻한 복숭아-핑크 그라디언트
+  jump: ["#E0F2FE", "#FBCFE8"], // 파스텔 하늘-핑크 그라디언트
+  stack: ["#FDE68A", "#FBCFE8"], // 따뜻한 버터-핑크 그라디언트
 };
 
 // 16×16 도트 고양이 (K 윤곽, L 털, W 눈빛, P 몸, R 목도리)
@@ -104,8 +111,20 @@ const CHURU_COLOR: Record<string, string> = {
 
 // 꼬리 칸 좌표 (8px 격자, 꼬리 끝 → 머리 쪽 순서)
 const TAIL: [number, number][] = [
-  [1, 6], [2, 6], [3, 6], [4, 6], [5, 6], [5, 5], [5, 4],
-  [4, 4], [3, 4], [2, 4], [2, 3], [2, 2], [3, 2], [4, 2],
+  [1, 6],
+  [2, 6],
+  [3, 6],
+  [4, 6],
+  [5, 6],
+  [5, 5],
+  [5, 4],
+  [4, 4],
+  [3, 4],
+  [2, 4],
+  [2, 3],
+  [2, 2],
+  [3, 2],
+  [4, 2],
 ];
 
 // 합치기 아이콘: 2·4·8 칸이 고양이로 진화하는 모습
@@ -116,6 +135,8 @@ const MERGE_TILES: { x: number; y: number; label: string; opacity: number }[] =
     { x: 8, y: 34, label: "8", opacity: 0.9 },
   ];
 
+const DEFAULT_FROM: [string, string] = ["#CFE8FF", "#A9B8FF"];
+
 export default function GameMark({
   id,
   size = 56,
@@ -124,7 +145,12 @@ export default function GameMark({
   size?: number;
 }) {
   const gid = `gm-${useId().replace(/:/g, "")}`;
-  const [a, b] = FROM[id];
+
+  const pair = FROM[id];
+  if (!pair && process.env.NODE_ENV !== "production") {
+    console.warn("[GameMark] 알 수 없는 id:", id);
+  }
+  const [a, b] = pair ?? DEFAULT_FROM;
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
       <defs>
@@ -204,10 +230,38 @@ export default function GameMark({
             strokeWidth="1.6"
             strokeLinejoin="round"
           >
-            <rect x="-2.4" y="-21" width="4.8" height="19" rx="2.4" fill="#F5B34F" />
-            <rect x="-13" y="-7.5" width="26" height="15" rx="5" fill="#FF5C8A" />
-            <rect x="-13" y="-7.5" width="7" height="15" rx="3.5" fill="#FFD84D" />
-            <rect x="6" y="-7.5" width="7" height="15" rx="3.5" fill="#FFD84D" />
+            <rect
+              x="-2.4"
+              y="-21"
+              width="4.8"
+              height="19"
+              rx="2.4"
+              fill="#F5B34F"
+            />
+            <rect
+              x="-13"
+              y="-7.5"
+              width="26"
+              height="15"
+              rx="5"
+              fill="#FF5C8A"
+            />
+            <rect
+              x="-13"
+              y="-7.5"
+              width="7"
+              height="15"
+              rx="3.5"
+              fill="#FFD84D"
+            />
+            <rect
+              x="6"
+              y="-7.5"
+              width="7"
+              height="15"
+              rx="3.5"
+              fill="#FFD84D"
+            />
           </g>
           <rect
             x="-4"
@@ -230,7 +284,13 @@ export default function GameMark({
         <>
           {TAIL.map(([c, r], i) => (
             <g key={`${c}-${r}`}>
-              <rect x={c * 8 + 0.5} y={r * 8 + 0.5} width="7" height="7" fill="#1A1240" />
+              <rect
+                x={c * 8 + 0.5}
+                y={r * 8 + 0.5}
+                width="7"
+                height="7"
+                fill="#1A1240"
+              />
               <rect
                 x={c * 8 + 1.5}
                 y={r * 8 + 1.5}
@@ -310,7 +370,12 @@ export default function GameMark({
             />
           ))}
           {/* 달리는 고양이와 속도선 */}
-          <g stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeOpacity=".85">
+          <g
+            stroke="#fff"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeOpacity=".85"
+          >
             <path d="M6 14h7" />
             <path d="M4 20h9" />
             <path d="M7 26h6" />
@@ -354,6 +419,288 @@ export default function GameMark({
           ))}
           <rect x="34" y="34" width="22" height="22" rx="5" fill="#fff" />
           <CatPixels x={35} y={35} unit={1.25} />
+        </>
+      )}
+      {id === "baseball" && (
+        <>
+          {/* 야구장 잔디/다이아몬드 느낌의 하단 그라운드 */}
+          <path
+            d="M0 46Q32 39 64 46V48A16 16 0 0 1 48 64H16A16 16 0 0 1 0 48Z"
+            fill="#7AD39E"
+            fillOpacity="0.65"
+          />
+
+          {/* 타격 궤적 */}
+          <path
+            d="M22 24A16 16 0 0 1 39 14"
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeDasharray="3 3"
+          />
+
+          {/* 도트 고양이 */}
+          <CatPixels x={36} y={7} unit={1.35} />
+
+          {/* 나무 배트 */}
+          <g
+            transform="translate(33 38) rotate(-38)"
+            stroke="#1A1240"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          >
+            {/* 손잡이 및 그립 */}
+            <rect
+              x="-2.2"
+              y="2"
+              width="4.4"
+              height="16"
+              rx="2"
+              fill="#D9824B"
+            />
+            <rect
+              x="-2.5"
+              y="14"
+              width="5"
+              height="5"
+              rx="1.8"
+              fill="#FF3D9A"
+            />
+            {/* 배트 몸통 */}
+            <path d="M -4.2 -15 H 4.2 L 2.4 2 H -2.4 Z" fill="#F5B34F" />
+          </g>
+
+          {/* 야구공 + 실밥 */}
+          <g transform="translate(17 45)">
+            <circle
+              cx="0"
+              cy="0"
+              r="9"
+              fill="#FFFFFF"
+              stroke="#1A1240"
+              strokeWidth="1.6"
+            />
+            <path
+              d="M -6.2 -5.8 A 8.5 8.5 0 0 1 -5.8 6.2"
+              fill="none"
+              stroke="#FF3D9A"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              strokeDasharray="2 2"
+            />
+            <path
+              d="M 6.2 -5.8 A 8.5 8.5 0 0 0 5.8 6.2"
+              fill="none"
+              stroke="#FF3D9A"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              strokeDasharray="2 2"
+            />
+          </g>
+        </>
+      )}
+      {id === "climb" && (
+        <>
+          {[0, 1, 2].map((i) => (
+            <g key={i}>
+              <rect
+                x={6 + i * 17}
+                y={46 - i * 11}
+                width="20"
+                height={58 - (46 - i * 11)}
+                rx="2"
+                fill="#1A1240"
+              />
+              <rect
+                x={8 + i * 17}
+                y={48 - i * 11}
+                width="16"
+                height="5"
+                fill={["#F4A261", "#FF9F6B", "#FFD166"][i]}
+              />
+            </g>
+          ))}
+          <CatPixels x={36} y={0} unit={1.5} />
+        </>
+      )}
+      {id === "fish" && (
+        <>
+          {/* 물결 */}
+          <path
+            d="M0 44Q16 39 32 44T64 44V48A16 16 0 0 1 48 64H16A16 16 0 0 1 0 48Z"
+            fill="#3B82F6"
+            fillOpacity="0.65"
+          />
+          {/* 낚싯대와 낚싯줄 */}
+          <path
+            d="M28 24L50 10"
+            stroke="#1A1240"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+          <path
+            d="M50 10V36"
+            stroke="#FFFFFF"
+            strokeWidth="1.5"
+            strokeDasharray="2 2"
+          />
+          {/* 도트 고양이 */}
+          <CatPixels x={8} y={14} unit={1.5} />
+          {/* 황금 물고기 */}
+          <g transform="translate(45 45)">
+            <ellipse
+              cx="0"
+              cy="0"
+              rx="8"
+              ry="5"
+              fill="#FFC83D"
+              stroke="#1A1240"
+              strokeWidth="1.5"
+            />
+            <path
+              d="M7 0L12 -4V4Z"
+              fill="#FF8A3D"
+              stroke="#1A1240"
+              strokeWidth="1.4"
+              strokeLinejoin="round"
+            />
+            <circle cx="-3.5" cy="-1" r="1.2" fill="#1A1240" />
+          </g>
+        </>
+      )}
+      {id === "defense" && (
+        <>
+          {/* 레인 가이드 라인 */}
+          <line
+            x1="10"
+            y1="22"
+            x2="54"
+            y2="22"
+            stroke="#FFFFFF"
+            strokeWidth="2"
+            strokeOpacity="0.6"
+          />
+          <line
+            x1="10"
+            y1="34"
+            x2="54"
+            y2="34"
+            stroke="#FFFFFF"
+            strokeWidth="2"
+            strokeOpacity="0.6"
+          />
+          <line
+            x1="10"
+            y1="46"
+            x2="54"
+            y2="46"
+            stroke="#FFFFFF"
+            strokeWidth="2"
+            strokeOpacity="0.6"
+          />
+
+          {/* 도트 고양이 */}
+          <CatPixels x={8} y={14} unit={1.3} />
+
+          {/* 생선 탄환 */}
+          <ellipse
+            cx="36"
+            cy="34"
+            rx="5"
+            ry="2.6"
+            fill="#38BDF8"
+            stroke="#1A1240"
+            strokeWidth="1.3"
+          />
+
+          {/* 오이 적 */}
+          <rect
+            x="45"
+            y="27"
+            width="10"
+            height="14"
+            rx="5"
+            fill="#4ADE80"
+            stroke="#1A1240"
+            strokeWidth="1.5"
+          />
+        </>
+      )}
+      {id === "jump" && (
+        <>
+          {/* 위에서 아래로 내려가는 발판들 */}
+          <rect
+            x="10"
+            y="16"
+            width="22"
+            height="6"
+            rx="3"
+            fill="#FFFFFF"
+            stroke="#1A1240"
+            strokeWidth="1.4"
+          />
+          <rect
+            x="32"
+            y="34"
+            width="22"
+            height="6"
+            rx="3"
+            fill="#FDE047"
+            stroke="#1A1240"
+            strokeWidth="1.4"
+          />
+          <rect
+            x="14"
+            y="50"
+            width="24"
+            height="6"
+            rx="3"
+            fill="#A78BFA"
+            stroke="#1A1240"
+            strokeWidth="1.4"
+          />
+
+          {/* 도트 고양이 */}
+          <CatPixels x={36} y={6} unit={1.3} />
+        </>
+      )}
+      {id === "stack" && (
+        <>
+          {/* 차곡차곡 쌓인 블록 탑 */}
+          <rect
+            x="16"
+            y="46"
+            width="32"
+            height="8"
+            rx="3"
+            fill="#FFFFFF"
+            stroke="#1A1240"
+            strokeWidth="1.5"
+          />
+          <rect
+            x="20"
+            y="36"
+            width="24"
+            height="8"
+            rx="3"
+            fill="#FDE047"
+            stroke="#1A1240"
+            strokeWidth="1.5"
+          />
+          <rect
+            x="24"
+            y="26"
+            width="16"
+            height="8"
+            rx="3"
+            fill="#FF8FC4"
+            stroke="#1A1240"
+            strokeWidth="1.5"
+          />
+
+          {/* 탑 꼭대기의 도트 고양이 */}
+          <CatPixels x={24} y={6} unit={1.0} />
         </>
       )}
     </svg>
