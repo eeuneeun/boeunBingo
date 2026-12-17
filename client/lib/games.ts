@@ -12,7 +12,11 @@ export type GameMarkId =
   | "fish"
   | "defense"
   | "jump"
-  | "stack";
+  | "stack"
+  | "rhythm"
+  | "simon"
+  | "mine"
+  | "slide";
 
 export interface GameInfo {
   id: string;
@@ -152,5 +156,41 @@ export const GAMES: GameInfo[] = [
     tags: ["혼자서", "타이밍", "최고 기록"],
     status: "live",
     mark: "stack",
+  },
+  {
+    id: "rhythm",
+    name: "냥 리듬 파티",
+    href: "/cat-rhythm",
+    tagline: "떨어지는 노트에 맞춰 박자를 톡톡! 신나는 고양이 리듬 파티",
+    tags: ["혼자서", "리듬", "30초"],
+    status: "live",
+    mark: "rhythm",
+  },
+  {
+    id: "simon",
+    name: "냥 춤 따라하기",
+    href: "/cat-simon",
+    tagline: "고양이가 보여주는 반짝임 순서를 기억해 그대로 따라 눌러요!",
+    tags: ["혼자서", "기억력", "최고 라운드"],
+    status: "live",
+    mark: "simon",
+  },
+  {
+    id: "mine",
+    name: "냥 오이 찾기",
+    href: "/cat-mine",
+    tagline: "숫자 힌트로 오이를 추리해 피하며 안전 칸을 모두 열어요!",
+    tags: ["혼자서", "추리", "6×6 퍼즐"],
+    status: "live",
+    mark: "mine",
+  },
+  {
+    id: "slide",
+    name: "냥 슬라이드 퍼즐",
+    href: "/cat-slide",
+    tagline: "빈 칸을 활용해 1부터 8까지 고양이 타일을 순서대로 맞춰요!",
+    tags: ["혼자서", "퍼즐", "최소 이동"],
+    status: "live",
+    mark: "slide",
   },
 ];

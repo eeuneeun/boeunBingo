@@ -17,6 +17,10 @@ const FROM: Record<GameMarkId, [string, string]> = {
   defense: ["#FFE2C4", "#FF9EB5"], // 따뜻한 복숭아-핑크 그라디언트
   jump: ["#E0F2FE", "#FBCFE8"], // 파스텔 하늘-핑크 그라디언트
   stack: ["#FDE68A", "#FBCFE8"], // 따뜻한 버터-핑크 그라디언트
+  rhythm: ["#E9D5FF", "#F9A8D4"], // 보라-핑크 네온 파스텔 그라디언트
+  simon: ["#DDD6FE", "#FDE68A"], // 연보라-버터 파스텔 그라디언트
+  mine: ["#D1FAE5", "#FDE68A"], // 민트-버터 파스텔 그라디언트
+  slide: ["#BAE6FD", "#DDD6FE"], // 하늘-연보라 파스텔 그라디언트
 };
 
 // 16×16 도트 고양이 (K 윤곽, L 털, W 눈빛, P 몸, R 목도리)
@@ -701,6 +705,222 @@ export default function GameMark({
 
           {/* 탑 꼭대기의 도트 고양이 */}
           <CatPixels x={24} y={6} unit={1.0} />
+        </>
+      )}
+      {id === "rhythm" && (
+        <>
+          {/* 3개 리듬 레인 라인 */}
+          <line
+            x1="20"
+            y1="12"
+            x2="20"
+            y2="54"
+            stroke="#FFFFFF"
+            strokeWidth="2"
+            strokeOpacity="0.7"
+          />
+          <line
+            x1="32"
+            y1="12"
+            x2="32"
+            y2="54"
+            stroke="#FFFFFF"
+            strokeWidth="2"
+            strokeOpacity="0.7"
+          />
+          <line
+            x1="44"
+            y1="12"
+            x2="44"
+            y2="54"
+            stroke="#FFFFFF"
+            strokeWidth="2"
+            strokeOpacity="0.7"
+          />
+
+          {/* 하단 판정 라인 */}
+          <line
+            x1="14"
+            y1="48"
+            x2="50"
+            y2="48"
+            stroke="#1A1240"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+
+          {/* 리듬 노트 */}
+          <circle
+            cx="20"
+            cy="24"
+            r="5"
+            fill="#FFC83D"
+            stroke="#1A1240"
+            strokeWidth="1.5"
+          />
+          <circle
+            cx="32"
+            cy="36"
+            r="5"
+            fill="#FF5C8A"
+            stroke="#1A1240"
+            strokeWidth="1.5"
+          />
+          <circle
+            cx="44"
+            cy="48"
+            r="5"
+            fill="#38BDF8"
+            stroke="#1A1240"
+            strokeWidth="1.5"
+          />
+
+          {/* 도트 고양이 */}
+          <CatPixels x={38} y={4} unit={1.1} />
+        </>
+      )}
+      {id === "simon" && (
+        <>
+          {/* 2x2 메모리 패드 */}
+          <rect
+            x="10"
+            y="10"
+            width="19"
+            height="19"
+            rx="5"
+            fill="#FF5C8A"
+            stroke="#1A1240"
+            strokeWidth="1.5"
+          />
+          <rect
+            x="35"
+            y="10"
+            width="19"
+            height="19"
+            rx="5"
+            fill="#FFC83D"
+            stroke="#1A1240"
+            strokeWidth="1.5"
+          />
+          <rect
+            x="10"
+            y="35"
+            width="19"
+            height="19"
+            rx="5"
+            fill="#38BDF8"
+            stroke="#1A1240"
+            strokeWidth="1.5"
+          />
+          <rect
+            x="35"
+            y="35"
+            width="19"
+            height="19"
+            rx="5"
+            fill="#A78BFA"
+            stroke="#1A1240"
+            strokeWidth="1.5"
+          />
+
+          {/* 중앙 포인트 */}
+          <circle
+            cx="32"
+            cy="32"
+            r="5"
+            fill="#FFFFFF"
+            stroke="#1A1240"
+            strokeWidth="1.5"
+          />
+        </>
+      )}
+      {id === "mine" && (
+        <>
+          {/* 2x2 미니 퍼즐 타일 */}
+          <rect
+            x="10"
+            y="10"
+            width="20"
+            height="20"
+            rx="4"
+            fill="#FFFFFF"
+            stroke="#1A1240"
+            strokeWidth="1.5"
+          />
+          <rect
+            x="34"
+            y="10"
+            width="20"
+            height="20"
+            rx="4"
+            fill="#E2E8F0"
+            stroke="#1A1240"
+            strokeWidth="1.5"
+          />
+          <rect
+            x="10"
+            y="34"
+            width="20"
+            height="20"
+            rx="4"
+            fill="#E2E8F0"
+            stroke="#1A1240"
+            strokeWidth="1.5"
+          />
+          <rect
+            x="34"
+            y="34"
+            width="20"
+            height="20"
+            rx="4"
+            fill="#FFFFFF"
+            stroke="#1A1240"
+            strokeWidth="1.5"
+          />
+
+          {/* 깃발과 오이 포인트 */}
+          <path
+            d="M20 15V26M20 15L26 18L20 21"
+            fill="#FF3D9A"
+            stroke="#1A1240"
+            strokeWidth="1.4"
+            strokeLinejoin="round"
+          />
+          <rect
+            x="40"
+            y="38"
+            width="8"
+            height="12"
+            rx="4"
+            fill="#4ADE80"
+            stroke="#1A1240"
+            strokeWidth="1.4"
+          />
+        </>
+      )}
+      {id === "slide" && (
+        <>
+          {/* 3x3 슬라이드 타일 그리드 */}
+          {[0, 1, 2].map((r) =>
+            [0, 1, 2].map((c) => {
+              const idx = r * 3 + c;
+              const isBlank = idx === 8;
+              return (
+                <rect
+                  key={`${r}-${c}`}
+                  x={10 + c * 15}
+                  y={10 + r * 15}
+                  width="12"
+                  height="12"
+                  rx="3"
+                  fill={isBlank ? "#FFFFFF" : "#6D3DF5"}
+                  fillOpacity={isBlank ? 0.35 : 0.9}
+                  stroke="#1A1240"
+                  strokeWidth="1.2"
+                />
+              );
+            }),
+          )}
         </>
       )}
     </svg>
