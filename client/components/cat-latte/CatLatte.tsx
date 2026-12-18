@@ -12,6 +12,7 @@ type CraftedCup = {
 };
 
 const TOPPINGS: Topping[] = ["🥛", "🐾", "💖", "⭐"];
+const DEFAULT_ORDER: [Topping, Topping, Topping] = ["🥛", "🐾", "💖"];
 const SYRUP_COLORS: Record<
   Topping,
   { stroke: string; accent: string; glow: string; label: string }
@@ -51,7 +52,7 @@ const DRIZZLE_PATHS = [
   "M 20 70 C 24 28, 66 14, 102 32 C 124 44, 124 88, 98 112 C 72 132, 34 118, 24 92",
 ];
 
-function makeOrder(): [Topping, Topping, Topping] {
+function randomOrder(): [Topping, Topping, Topping] {
   return [
     TOPPINGS[Math.floor(Math.random() * TOPPINGS.length)],
     TOPPINGS[Math.floor(Math.random() * TOPPINGS.length)],
@@ -94,9 +95,8 @@ export default function CatLatte() {
   const [gauge, setGauge] = useState(50);
   const [steamLocked, setSteamLocked] = useState(false);
   const [targetScore, setTargetScore] = useState(65);
-  const [order, setOrder] = useState<[Topping, Topping, Topping]>(() =>
-    makeOrder(),
-  );
+  const [order, setOrder] =
+    useState<[Topping, Topping, Topping]>(DEFAULT_ORDER);
   const [placed, setPlaced] = useState<Topping[]>([]);
   const [cupCompleteBurst, setCupCompleteBurst] = useState(false);
   const [gallery, setGallery] = useState<CraftedCup[]>([]);
@@ -119,6 +119,7 @@ export default function CatLatte() {
   useEffect(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) setBest(Number(saved) || 0);
+    setOrder(randomOrder());
   }, []);
 
   useEffect(() => {
@@ -183,7 +184,7 @@ export default function CatLatte() {
     setSteamLocked(false);
     setCupCompleteBurst(false);
     setPlaced([]);
-    setOrder(makeOrder());
+    setOrder(randomOrder());
     setTargetScore(52 + Math.floor(Math.random() * 28));
     dirRef.current = Math.random() > 0.5 ? 1 : -1;
     gaugeRef.current = 18;

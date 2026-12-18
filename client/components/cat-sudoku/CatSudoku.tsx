@@ -74,8 +74,9 @@ const SOLVED_6X6: number[][] = [
   ],
 ];
 
-function shuffleArray<T>(items: T[]): T[] {
+function shuffleArray<T>(items: T[], randomize: boolean): T[] {
   const arr = [...items];
+  if (!randomize) return arr;
   for (let i = arr.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [arr[i], arr[j]] = [arr[j], arr[i]];
@@ -83,22 +84,24 @@ function shuffleArray<T>(items: T[]): T[] {
   return arr;
 }
 
-function create4x4Puzzle(): SudokuCell[] {
+function create4x4Puzzle(randomize = false): SudokuCell[] {
   const size = 4;
-  const base = SOLVED_4X4[Math.floor(Math.random() * SOLVED_4X4.length)];
-  const digits = shuffleArray([1, 2, 3, 4]);
+  const base = randomize
+    ? SOLVED_4X4[Math.floor(Math.random() * SOLVED_4X4.length)]
+    : SOLVED_4X4[0];
+  const digits = shuffleArray([1, 2, 3, 4], randomize);
   const mapDigit = (n: number) => digits[n - 1];
 
   const rowOrder = [0, 1, 2, 3];
-  if (Math.random() > 0.5)
+  if (randomize && Math.random() > 0.5)
     [rowOrder[0], rowOrder[1]] = [rowOrder[1], rowOrder[0]];
-  if (Math.random() > 0.5)
+  if (randomize && Math.random() > 0.5)
     [rowOrder[2], rowOrder[3]] = [rowOrder[3], rowOrder[2]];
 
   const colOrder = [0, 1, 2, 3];
-  if (Math.random() > 0.5)
+  if (randomize && Math.random() > 0.5)
     [colOrder[0], colOrder[1]] = [colOrder[1], colOrder[0]];
-  if (Math.random() > 0.5)
+  if (randomize && Math.random() > 0.5)
     [colOrder[2], colOrder[3]] = [colOrder[3], colOrder[2]];
 
   const solutionGrid: number[] = [];
@@ -111,7 +114,10 @@ function create4x4Puzzle(): SudokuCell[] {
   const givenIndices = new Set<number>();
   const boxStarts = [0, 2, 8, 10];
   for (const start of boxStarts) {
-    const boxCells = shuffleArray([start, start + 1, start + 4, start + 5]);
+    const boxCells = shuffleArray(
+      [start, start + 1, start + 4, start + 5],
+      randomize,
+    );
     givenIndices.add(boxCells[0]);
     givenIndices.add(boxCells[1]);
   }
@@ -126,15 +132,17 @@ function create4x4Puzzle(): SudokuCell[] {
   });
 }
 
-function create6x6Puzzle(): SudokuCell[] {
+function create6x6Puzzle(randomize = false): SudokuCell[] {
   const size = 6;
-  const base = SOLVED_6X6[Math.floor(Math.random() * SOLVED_6X6.length)];
-  const digits = shuffleArray([1, 2, 3, 4, 5, 6]);
+  const base = randomize
+    ? SOLVED_6X6[Math.floor(Math.random() * SOLVED_6X6.length)]
+    : SOLVED_6X6[0];
+  const digits = shuffleArray([1, 2, 3, 4, 5, 6], randomize);
   const mapDigit = (n: number) => digits[n - 1];
 
   const rowOrder = [0, 1, 2, 3, 4, 5];
   for (let band = 0; band < 3; band++) {
-    if (Math.random() > 0.5) {
+    if (randomize && Math.random() > 0.5) {
       const a = band * 2;
       [rowOrder[a], rowOrder[a + 1]] = [rowOrder[a + 1], rowOrder[a]];
     }
@@ -142,7 +150,7 @@ function create6x6Puzzle(): SudokuCell[] {
 
   const colOrder = [0, 1, 2, 3, 4, 5];
   for (let stack = 0; stack < 2; stack++) {
-    const indices = shuffleArray([0, 1, 2]);
+    const indices = shuffleArray([0, 1, 2], randomize);
     const baseCol = stack * 3;
     colOrder[baseCol] = baseCol + indices[0];
     colOrder[baseCol + 1] = baseCol + indices[1];
@@ -165,7 +173,7 @@ function create6x6Puzzle(): SudokuCell[] {
         cellsInBox.push(topLeft + br * size + bc);
       }
     }
-    const picked = shuffleArray(cellsInBox).slice(0, 3);
+    const picked = shuffleArray(cellsInBox, randomize).slice(0, 3);
     picked.forEach((cellIdx) => givenIndices.add(cellIdx));
   }
 
@@ -179,14 +187,18 @@ function create6x6Puzzle(): SudokuCell[] {
   });
 }
 
-function createBoardForMode(mode: SudokuMode): SudokuCell[] {
-  return mode === "4x4" ? create4x4Puzzle() : create6x6Puzzle();
+function createBoardForMode(mode: SudokuMode, randomize = true): SudokuCell[] {
+  return mode === "4x4"
+    ? create4x4Puzzle(randomize)
+    : create6x6Puzzle(randomize);
 }
 
 export default function CatSudoku() {
   const [mode, setMode] = useState<SudokuMode>("4x4");
   const [phase, setPhase] = useState<"title" | "play" | "won">("title");
-  const [board, setBoard] = useState<SudokuCell[]>(() => create4x4Puzzle());
+  const [board, setBoard] = useState<SudokuCell[]>(() =>
+    create4x4Puzzle(false),
+  );
   const [selectedIdx, setSelectedIdx] = useState<number>(0);
   const [score, setScore] = useState(0);
   const [bestScore, setBestScore] = useState(0);
@@ -198,6 +210,7 @@ export default function CatSudoku() {
 
   const audioCtxRef = useRef<AudioContext | null>(null);
   const soundOnRef = useRef(true);
+  const initializedRef = useRef(false);
 
   const cfg = MODE_CONFIGS[mode];
   const size = cfg.size;
@@ -209,6 +222,13 @@ export default function CatSudoku() {
 
   useEffect(() => {
     loadBestForMode(mode);
+    if (!initializedRef.current) {
+      initializedRef.current = true;
+      const fresh = createBoardForMode(mode, true);
+      const firstEditable = fresh.findIndex((c) => c.status !== "given");
+      setBoard(fresh);
+      setSelectedIdx(firstEditable >= 0 ? firstEditable : 0);
+    }
   }, [mode, loadBestForMode]);
 
   useEffect(() => {
@@ -313,7 +333,7 @@ export default function CatSudoku() {
 
   const startNewGame = useCallback(
     (targetMode: SudokuMode = mode) => {
-      const fresh = createBoardForMode(targetMode);
+      const fresh = createBoardForMode(targetMode, true);
       const firstEditable = fresh.findIndex((c) => c.status !== "given");
       setBoard(fresh);
       setSelectedIdx(firstEditable >= 0 ? firstEditable : 0);
@@ -332,7 +352,7 @@ export default function CatSudoku() {
     (nextMode: SudokuMode) => {
       if (nextMode === mode) return;
       setMode(nextMode);
-      const fresh = createBoardForMode(nextMode);
+      const fresh = createBoardForMode(nextMode, true);
       const firstEditable = fresh.findIndex((c) => c.status !== "given");
       setBoard(fresh);
       setSelectedIdx(firstEditable >= 0 ? firstEditable : 0);
