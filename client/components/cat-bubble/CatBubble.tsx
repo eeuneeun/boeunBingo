@@ -62,8 +62,7 @@ function buildInitialBubbles(): PlacedBubble[] {
     const baseMargin = (100 - (countInRow - 1) * colSpan) / 2;
 
     for (let c = 0; c < countInRow; c++) {
-      const kind = ((r * 2 + c + Math.floor(Math.random() * 4)) %
-        4) as BubbleKind;
+      const kind = ((r * 2 + c) % 4) as BubbleKind;
       list.push({
         id: id++,
         x: Math.max(8, Math.min(92, baseMargin + c * colSpan + offset * 0.2)),
@@ -79,6 +78,17 @@ function randomKind(): BubbleKind {
   return Math.floor(Math.random() * 4) as BubbleKind;
 }
 
+function shuffleInitialBubbles(base: PlacedBubble[]): PlacedBubble[] {
+  const shift = Math.floor(Math.random() * 4);
+  return base.map((item, idx) => ({
+    ...item,
+    kind: ((item.kind +
+      shift +
+      ((idx * 3 + Math.floor(Math.random() * 4)) % 4)) %
+      4) as BubbleKind,
+  }));
+}
+
 export default function CatBubble() {
   const [phase, setPhase] = useState<"title" | "play" | "won" | "over">(
     "title",
@@ -90,9 +100,7 @@ export default function CatBubble() {
   const [soundOn, setSoundOn] = useState(true);
 
   const [aimAngle, setAimAngle] = useState(-Math.PI / 2); // -PI ~ 0 (위쪽)
-  const [bubbles, setBubbles] = useState<PlacedBubble[]>(() =>
-    buildInitialBubbles(),
-  );
+  const [bubbles, setBubbles] = useState<PlacedBubble[]>(buildInitialBubbles);
   const [currentKind, setCurrentKind] = useState<BubbleKind>(0);
   const [nextKind, setNextKind] = useState<BubbleKind>(1);
   const [flyingBall, setFlyingBall] = useState<{
@@ -105,6 +113,7 @@ export default function CatBubble() {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const soundOnRef = useRef(true);
+  const mountedRef = useRef(false);
 
   const aimAngleRef = useRef(-Math.PI / 2);
   const bubblesRef = useRef<PlacedBubble[]>(bubbles);
@@ -125,6 +134,19 @@ export default function CatBubble() {
   useEffect(() => {
     const saved = localStorage.getItem("cat_bubble_best");
     if (saved) setBest(Number(saved) || 0);
+
+    if (!mountedRef.current) {
+      mountedRef.current = true;
+      const shuffled = shuffleInitialBubbles(bubblesRef.current);
+      const k1 = randomKind();
+      const k2 = randomKind();
+      bubblesRef.current = shuffled;
+      currentKindRef.current = k1;
+      nextKindRef.current = k2;
+      setBubbles(shuffled);
+      setCurrentKind(k1);
+      setNextKind(k2);
+    }
   }, []);
 
   useEffect(() => {
@@ -209,7 +231,7 @@ export default function CatBubble() {
   }, []);
 
   const startGame = useCallback(() => {
-    const fresh = buildInitialBubbles();
+    const fresh = shuffleInitialBubbles(buildInitialBubbles());
     const k1 = randomKind();
     const k2 = randomKind();
 
