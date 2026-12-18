@@ -16,7 +16,15 @@ export type GameMarkId =
   | "rhythm"
   | "simon"
   | "mine"
-  | "slide";
+  | "slide"
+  | "brick"
+  | "timing"
+  | "pinball"
+  | "bubble"
+  | "sudoku"
+  | "shuffle"
+  | "latte"
+  | "wall";
 
 export interface GameInfo {
   id: string;
@@ -192,5 +200,80 @@ export const GAMES: GameInfo[] = [
     tags: ["혼자서", "퍼즐", "최소 이동"],
     status: "live",
     mark: "slide",
+  },
+  // GAMES 배열에 추가
+  {
+    id: "brick",
+    name: "냥 벽돌 깨기",
+    href: "/cat-brick",
+    tagline: "털실 공을 튕겨 알록달록 고양이 벽돌을 팡팡 깨부숴요!",
+    tags: ["혼자서", "아케이드", "사운드"],
+    status: "live",
+    mark: "brick",
+  },
+  {
+    id: "timing",
+    name: "냥 타이밍 캣치",
+    href: "/cat-timing",
+    tagline: "움직이는 황금 츄르 커서를 타겟 존에 맞춰 찰떡 낚아채요!",
+    tags: ["혼자서", "순발력", "사운드"],
+    status: "live",
+    mark: "timing",
+  },
+  {
+    id: "pinball",
+    name: "냥 핀볼 랜드",
+    href: "/cat-pinball",
+    tagline: "좌우 플리퍼로 츄르 볼을 튕겨 반짝이는 고양이 범퍼를 공략해요!",
+    tags: ["혼자서", "핀볼", "사운드"],
+    status: "live",
+    mark: "pinball",
+  },
+  {
+    id: "bubble",
+    name: "냥 버블 슈터",
+    href: "/cat-bubble",
+    tagline: "같은 고양이 버블 3개를 맞춰 팡팡 터뜨리는 버블슈터!",
+    tags: ["혼자서", "퍼즐슈터", "사운드"],
+    status: "live",
+    mark: "bubble",
+  },
+  {
+    id: "sudoku",
+    name: "냥 스도쿠",
+    href: "/cat-sudoku",
+    tagline: "가로·세로·2×2 칸에 1부터 4까지 중복 없이 채우는 냥 스도쿠!",
+    tags: ["혼자서", "논리퍼즐", "사운드"],
+    status: "live",
+    mark: "sudoku",
+  },
+  {
+    id: "shuffle",
+    name: "냥 컵 셔플",
+    href: "/cat-shuffle",
+    tagline: "빠르게 섞이는 컵 속 황금 츄르를 끝까지 추적하는 셔플 게임!",
+    tags: ["혼자서", "추적", "사운드"],
+    status: "live",
+    mark: "shuffle",
+  },
+  {
+    id: "latte",
+    name: "냥 라떼 아트",
+    href: "/cat-latte",
+    tagline:
+      "스팀 게이지를 멈추고 토핑 링을 조합해 고양이 라떼를 완성하는 게임!",
+    tags: ["혼자서", "타이밍조합", "사운드"],
+    status: "live",
+    mark: "latte",
+  },
+  {
+    id: "wall",
+    name: "담벼락 멍멍이",
+    href: "/dog-wall",
+    tagline:
+      "기울어지는 담벼락 위에서 균형을 잡고 장애물을 뛰어넘는 강아지 러너!",
+    tags: ["혼자서", "밸런스런", "사운드"],
+    status: "live",
+    mark: "wall",
   },
 ];

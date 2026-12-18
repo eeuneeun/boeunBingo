@@ -12,7 +12,6 @@ const FROM: Record<GameMarkId, [string, string]> = {
   typing: ["#CFE8FF", "#A9B8FF"], // 하늘색에서 연보라로 이어지는 시원한 색
   baseball: ["#CFE8FF", "#A9B8FF"], // 하늘색에서 연보라로 이어지는 시원한 색
   climb: ["#FFD6BA", "#FFF3E2"],
-  // FROM 객체에 추가
   fish: ["#B8F2FF", "#6EB5FF"], // 시원한 바다 하늘색 그라디언트
   defense: ["#FFE2C4", "#FF9EB5"], // 따뜻한 복숭아-핑크 그라디언트
   jump: ["#E0F2FE", "#FBCFE8"], // 파스텔 하늘-핑크 그라디언트
@@ -21,6 +20,14 @@ const FROM: Record<GameMarkId, [string, string]> = {
   simon: ["#DDD6FE", "#FDE68A"], // 연보라-버터 파스텔 그라디언트
   mine: ["#D1FAE5", "#FDE68A"], // 민트-버터 파스텔 그라디언트
   slide: ["#BAE6FD", "#DDD6FE"], // 하늘-연보라 파스텔 그라디언트
+  brick: ["#FFEDD5", "#FBCFE8"], // 따뜻한 살구-핑크 그라디언트
+  timing: ["#FEF08A", "#BAE6FD"], // 햇살 노랑-하늘 파스텔 그라디언트
+  pinball: ["#C7D2FE", "#FBCFE8"], // 인디고-핑크 파스텔 그라디언트
+  bubble: ["#E0F2FE", "#FCE7F3"], // 소라-핑크 파스텔 그라디언트
+  sudoku: ["#E9D5FF", "#FEF08A"], // 연보라-햇살 노랑 파스텔 그라디언트
+  shuffle: ["#FEF3C7", "#E0E7FF"],
+  latte: ["#FEF3C7", "#FDE68A"],
+  wall: ["#FEF3C7", "#BAE6FD"],
 };
 
 // 16×16 도트 고양이 (K 윤곽, L 털, W 눈빛, P 몸, R 목도리)
@@ -921,6 +928,371 @@ export default function GameMark({
               );
             }),
           )}
+        </>
+      )}
+      {id === "brick" && (
+        <>
+          {/* 상단 벽돌 2줄 */}
+          <rect
+            x="10"
+            y="12"
+            width="13"
+            height="7"
+            rx="2"
+            fill="#FF5C8A"
+            stroke="#1A1240"
+            strokeWidth="1.3"
+          />
+          <rect
+            x="25.5"
+            y="12"
+            width="13"
+            height="7"
+            rx="2"
+            fill="#FFC83D"
+            stroke="#1A1240"
+            strokeWidth="1.3"
+          />
+          <rect
+            x="41"
+            y="12"
+            width="13"
+            height="7"
+            rx="2"
+            fill="#38BDF8"
+            stroke="#1A1240"
+            strokeWidth="1.3"
+          />
+          <rect
+            x="18"
+            y="22"
+            width="13"
+            height="7"
+            rx="2"
+            fill="#A78BFA"
+            stroke="#1A1240"
+            strokeWidth="1.3"
+          />
+          <rect
+            x="33.5"
+            y="22"
+            width="13"
+            height="7"
+            rx="2"
+            fill="#4ADE80"
+            stroke="#1A1240"
+            strokeWidth="1.3"
+          />
+
+          {/* 털실 공 */}
+          <circle
+            cx="38"
+            cy="39"
+            r="4.5"
+            fill="#FFFFFF"
+            stroke="#1A1240"
+            strokeWidth="1.4"
+          />
+
+          {/* 하단 패들 */}
+          <rect
+            x="18"
+            y="49"
+            width="28"
+            height="6"
+            rx="3"
+            fill="#6D3DF5"
+            stroke="#1A1240"
+            strokeWidth="1.4"
+          />
+        </>
+      )}
+      {id === "timing" && (
+        <>
+          {/* 세로 타이밍 레일 */}
+          <rect
+            x="26"
+            y="10"
+            width="12"
+            height="44"
+            rx="6"
+            fill="#FFFFFF"
+            stroke="#1A1240"
+            strokeWidth="1.5"
+          />
+
+          {/* 중앙 타겟 존 */}
+          <rect
+            x="22"
+            y="26"
+            width="20"
+            height="12"
+            rx="4"
+            fill="#FFC83D"
+            stroke="#1A1240"
+            strokeWidth="1.4"
+          />
+
+          {/* 커서 포인트 */}
+          <circle
+            cx="32"
+            cy="32"
+            r="4.5"
+            fill="#FF3D9A"
+            stroke="#1A1240"
+            strokeWidth="1.4"
+          />
+        </>
+      )}
+      {id === "pinball" && (
+        <>
+          {/* 상단 범퍼 3개 */}
+          <circle
+            cx="20"
+            cy="20"
+            r="6"
+            fill="#FF5C8A"
+            stroke="#1A1240"
+            strokeWidth="1.4"
+          />
+          <circle
+            cx="44"
+            cy="20"
+            r="6"
+            fill="#FFC83D"
+            stroke="#1A1240"
+            strokeWidth="1.4"
+          />
+          <circle
+            cx="32"
+            cy="32"
+            r="6.5"
+            fill="#38BDF8"
+            stroke="#1A1240"
+            strokeWidth="1.4"
+          />
+
+          {/* 핀볼 볼 */}
+          <circle
+            cx="38"
+            cy="43"
+            r="4"
+            fill="#FFFFFF"
+            stroke="#1A1240"
+            strokeWidth="1.3"
+          />
+
+          {/* 하단 좌우 플리퍼 */}
+          <line
+            x1="12"
+            y1="52"
+            x2="27"
+            y2="48"
+            stroke="#1A1240"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+          />
+          <line
+            x1="52"
+            y1="52"
+            x2="37"
+            y2="48"
+            stroke="#1A1240"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+          />
+        </>
+      )}
+      {id === "bubble" && (
+        <>
+          {/* 상단 버블 군집 */}
+          <circle
+            cx="20"
+            cy="18"
+            r="6.5"
+            fill="#FF5C8A"
+            stroke="#1A1240"
+            strokeWidth="1.4"
+          />
+          <circle
+            cx="32"
+            cy="18"
+            r="6.5"
+            fill="#FFC83D"
+            stroke="#1A1240"
+            strokeWidth="1.4"
+          />
+          <circle
+            cx="44"
+            cy="18"
+            r="6.5"
+            fill="#38BDF8"
+            stroke="#1A1240"
+            strokeWidth="1.4"
+          />
+          <circle
+            cx="26"
+            cy="29"
+            r="6.5"
+            fill="#FFC83D"
+            stroke="#1A1240"
+            strokeWidth="1.4"
+          />
+          <circle
+            cx="38"
+            cy="29"
+            r="6.5"
+            fill="#A78BFA"
+            stroke="#1A1240"
+            strokeWidth="1.4"
+          />
+
+          {/* 발사 버블 */}
+          <circle
+            cx="32"
+            cy="48"
+            r="7"
+            fill="#FFC83D"
+            stroke="#1A1240"
+            strokeWidth="1.5"
+          />
+        </>
+      )}
+      {id === "sudoku" && (
+        <>
+          {/* 4x4 스도쿠 외곽 프레임 */}
+          <rect
+            x="11"
+            y="11"
+            width="42"
+            height="42"
+            rx="6"
+            fill="#FFFFFF"
+            stroke="#1A1240"
+            strokeWidth="1.6"
+          />
+
+          {/* 중앙 2x2 구획 구분선 */}
+          <line
+            x1="32"
+            y1="11"
+            x2="32"
+            y2="53"
+            stroke="#1A1240"
+            strokeWidth="2"
+          />
+          <line
+            x1="11"
+            y1="32"
+            x2="53"
+            y2="32"
+            stroke="#1A1240"
+            strokeWidth="2"
+          />
+
+          {/* 포인트 채움 셀 */}
+          <rect x="14" y="14" width="15" height="15" rx="3" fill="#DDD6FE" />
+          <rect x="35" y="35" width="15" height="15" rx="3" fill="#FDE68A" />
+
+          {/* 미니 숫자 도트 */}
+          <circle cx="21.5" cy="21.5" r="3.2" fill="#6D3DF5" />
+          <circle cx="42.5" cy="42.5" r="3.2" fill="#EC4899" />
+        </>
+      )}
+      {id === "shuffle" && (
+        <>
+          <path
+            d="M15 44 L21 22 H31 L37 44 Z"
+            fill="#FFC83D"
+            stroke="#1A1240"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M33 44 L39 22 H49 L55 44 Z"
+            fill="#A78BFA"
+            stroke="#1A1240"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M22 15 Q32 9 42 15"
+            fill="none"
+            stroke="#FF5C8A"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+        </>
+      )}
+      {id === "latte" && (
+        <>
+          <ellipse
+            cx="32"
+            cy="36"
+            rx="18"
+            ry="14"
+            fill="#FFFFFF"
+            stroke="#1A1240"
+            strokeWidth="1.6"
+          />
+          <ellipse
+            cx="32"
+            cy="36"
+            rx="12"
+            ry="9"
+            fill="#C48B5A"
+            stroke="#1A1240"
+            strokeWidth="1.2"
+          />
+          <path
+            d="M50 31 Q57 31 57 37 Q57 43 50 43"
+            fill="none"
+            stroke="#1A1240"
+            strokeWidth="2.2"
+          />
+          <circle cx="29" cy="35" r="1.5" fill="#1A1240" />
+          <circle cx="35" cy="35" r="1.5" fill="#1A1240" />
+        </>
+      )}
+      {id === "wall" && (
+        <>
+          {/* 담벼락 블록 */}
+          <rect
+            x="10"
+            y="38"
+            width="44"
+            height="16"
+            rx="4"
+            fill="#D97706"
+            stroke="#1A1240"
+            strokeWidth="1.6"
+          />
+          <line
+            x1="24"
+            y1="38"
+            x2="24"
+            y2="54"
+            stroke="#1A1240"
+            strokeWidth="1.3"
+          />
+          <line
+            x1="40"
+            y1="38"
+            x2="40"
+            y2="54"
+            stroke="#1A1240"
+            strokeWidth="1.3"
+          />
+          {/* 강아지 실루엣 포인트 */}
+          <circle
+            cx="28"
+            cy="27"
+            r="8"
+            fill="#FFC83D"
+            stroke="#1A1240"
+            strokeWidth="1.5"
+          />
+          <circle cx="25.5" cy="26" r="1.3" fill="#1A1240" />
+          <circle cx="30.5" cy="26" r="1.3" fill="#1A1240" />
+          <circle cx="47" cy="22" r="4" fill="#FF5C8A" />
         </>
       )}
     </svg>
