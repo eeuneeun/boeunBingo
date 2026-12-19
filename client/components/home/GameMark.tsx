@@ -28,6 +28,7 @@ const FROM: Record<GameMarkId, [string, string]> = {
   shuffle: ["#FEF3C7", "#E0E7FF"],
   latte: ["#FEF3C7", "#FDE68A"],
   wall: ["#FEF3C7", "#BAE6FD"],
+  breakout: ["#FEF3C7", "#BAE6FD"],
 };
 
 // 16×16 도트 고양이 (K 윤곽, L 털, W 눈빛, P 몸, R 목도리)
@@ -1293,6 +1294,11 @@ export default function GameMark({
           <circle cx="25.5" cy="26" r="1.3" fill="#1A1240" />
           <circle cx="30.5" cy="26" r="1.3" fill="#1A1240" />
           <circle cx="47" cy="22" r="4" fill="#FF5C8A" />
+        </>
+      )}
+      {id === "breakout" && (
+        <>
+          <span>냥냥</span>
         </>
       )}
     </svg>

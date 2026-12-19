@@ -1,0 +1,318 @@
+/* 냥 벽돌깨기 — 이 게임 화면에만 적용되는 스타일 (이름이 모두 bo- 로 시작해요) */
+.bo-root {
+  --bo-ink: var(--color-ink, #1a1240);
+  --bo-muted: var(--color-muted, #5b5680);
+  --bo-line: var(--color-line, #e4defa);
+  --bo-tint: var(--color-tint, #efe9ff);
+  --bo-purple: var(--color-brand-purple, #6d3df5);
+  --bo-pink: var(--color-brand-pink-deep, #d61f85);
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 16px 16px 32px;
+  color: var(--bo-ink);
+}
+.bo-root,
+.bo-root * {
+  box-sizing: border-box;
+}
+
+.bo-head {
+  margin-bottom: 12px;
+}
+.bo-title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  background: linear-gradient(90deg, #3b5bff, #6d3df5 50%, #d61f85);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.bo-sub {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--bo-muted);
+}
+
+/* 점수판 */
+.bo-hud {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr) auto auto;
+  gap: 6px;
+  align-items: stretch;
+  margin-bottom: 8px;
+}
+.bo-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 6px 4px;
+  background: #fff;
+  border: 1px solid var(--bo-line);
+  border-radius: 12px;
+}
+.bo-label {
+  font-size: 11px;
+  color: var(--bo-muted);
+}
+.bo-val {
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.bo-hearts {
+  font-size: 14px;
+  letter-spacing: -1px;
+  color: var(--bo-pink);
+}
+.bo-iconBtn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--bo-ink);
+  background: #fff;
+  border: 1px solid var(--bo-line);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.bo-iconBtn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.bo-buffs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 28px;
+  margin-bottom: 8px;
+}
+.bo-chip {
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--bo-ink);
+  border-radius: 999px;
+}
+.bo-combo {
+  color: #fff;
+  background: linear-gradient(135deg, #5b3df5, #d61f85);
+}
+
+/* 게임 화면 */
+.bo-stage {
+  position: relative;
+  width: min(100%, calc((100dvh - 250px) * 0.75));
+  min-width: 260px;
+  margin: 0 auto;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  background: #fff;
+  border: 1px solid var(--bo-line);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(109, 61, 245, 0.14);
+}
+.bo-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  image-rendering: pixelated;
+  cursor: none;
+}
+
+.bo-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(248, 246, 255, 0.82);
+  backdrop-filter: blur(2px);
+}
+.bo-modal {
+  width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 16px;
+  text-align: center;
+  background: #fff;
+  border: 1px solid var(--bo-line);
+  border-radius: 16px;
+  box-shadow: 0 16px 40px rgba(109, 61, 245, 0.16);
+}
+.bo-modalTitle {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+.bo-modalSub {
+  margin: 4px 0 12px;
+  font-size: 13px;
+  color: var(--bo-muted);
+}
+
+.bo-modes {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.bo-mode {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 64px;
+  padding: 8px;
+  font: inherit;
+  color: var(--bo-ink);
+  text-align: left;
+  background: #fff;
+  border: 1px solid #d9d2f5;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.bo-mode[aria-pressed="true"] {
+  background: var(--bo-tint);
+  border: 2px solid var(--bo-purple);
+}
+.bo-modeName {
+  font-size: 14px;
+  font-weight: 700;
+}
+.bo-modeDesc,
+.bo-modeBest {
+  font-size: 11px;
+  color: var(--bo-muted);
+}
+
+.bo-primary,
+.bo-secondary {
+  min-height: 48px;
+  padding: 0 20px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  border-radius: 14px;
+  cursor: pointer;
+}
+.bo-primary {
+  width: 100%;
+  color: #fff;
+  background: linear-gradient(135deg, #5b3df5, #d61f85);
+  border: none;
+  box-shadow: 0 8px 20px rgba(109, 61, 245, 0.28);
+}
+.bo-secondary {
+  color: var(--bo-ink);
+  background: #fff;
+  border: 1px solid #d9d2f5;
+}
+.bo-btnRow {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.bo-btnRow .bo-secondary {
+  flex: 1;
+}
+.bo-btnRow .bo-primary {
+  flex: 2;
+}
+.bo-primary:focus-visible,
+.bo-secondary:focus-visible,
+.bo-mode:focus-visible,
+.bo-iconBtn:focus-visible {
+  outline: 3px solid var(--bo-purple);
+  outline-offset: 2px;
+}
+
+.bo-legend {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 10px;
+  margin: 12px 0 0;
+  padding: 0;
+  font-size: 11px;
+  line-height: 1.3;
+  text-align: left;
+  list-style: none;
+  color: var(--bo-muted);
+}
+.bo-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.bo-legend b {
+  color: var(--bo-ink);
+}
+.bo-capsule {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #2d2a4a;
+  border: 2px solid #2d2a4a;
+  border-radius: 4px;
+}
+
+.bo-record {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 2px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #5b3df5, #d61f85);
+  border-radius: 999px;
+}
+.bo-result {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 12px 0 0;
+}
+.bo-result div {
+  padding: 8px;
+  background: var(--bo-tint);
+  border-radius: 12px;
+}
+.bo-result dt {
+  font-size: 12px;
+  color: var(--bo-muted);
+}
+.bo-result dd {
+  margin: 2px 0 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.bo-help {
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--bo-muted);
+}
+
+@media (max-width: 400px) {
+  .bo-hud {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .bo-iconBtn {
+    grid-column: span 2;
+  }
+}

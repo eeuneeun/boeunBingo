@@ -24,7 +24,8 @@ export type GameMarkId =
   | "sudoku"
   | "shuffle"
   | "latte"
-  | "wall";
+  | "wall"
+  | "breakout";
 
 export interface GameInfo {
   id: string;
@@ -270,6 +271,16 @@ export const GAMES: GameInfo[] = [
     id: "wall",
     name: "담벼락 멍멍이",
     href: "/dog-wall",
+    tagline:
+      "기울어지는 담벼락 위에서 균형을 잡고 장애물을 뛰어넘는 강아지 러너!",
+    tags: ["혼자서", "밸런스런", "사운드"],
+    status: "live",
+    mark: "wall",
+  },
+  {
+    id: "breakout",
+    name: "냥 벽돌 뿌셔뿌셔",
+    href: "/cat-breakout",
     tagline:
       "기울어지는 담벼락 위에서 균형을 잡고 장애물을 뛰어넘는 강아지 러너!",
     tags: ["혼자서", "밸런스런", "사운드"],
