@@ -28,7 +28,7 @@ const FROM: Record<GameMarkId, [string, string]> = {
   shuffle: ["#FEF3C7", "#E0E7FF"],
   latte: ["#FEF3C7", "#FDE68A"],
   wall: ["#FEF3C7", "#BAE6FD"],
-  breakout: ["#FEF3C7", "#BAE6FD"],
+  breakout: ["#9da0ff", "#9fddff"],
 };
 
 // 16×16 도트 고양이 (K 윤곽, L 털, W 눈빛, P 몸, R 목도리)
@@ -1298,7 +1298,103 @@ export default function GameMark({
       )}
       {id === "breakout" && (
         <>
-          <span>냥냥</span>
+          {/* 상단 벽돌 2줄 (1줄은 깨짐·반짝이 표현) */}
+          <rect
+            x="10"
+            y="12"
+            width="13"
+            height="7"
+            rx="2"
+            fill="#FF5C8A"
+            stroke="#1A1240"
+            strokeWidth="1.3"
+          />
+          <rect
+            x="25.5"
+            y="12"
+            width="13"
+            height="7"
+            rx="2"
+            fill="#FFC83D"
+            stroke="#1A1240"
+            strokeWidth="1.3"
+          />
+          <rect
+            x="41"
+            y="12"
+            width="13"
+            height="7"
+            rx="2"
+            fill="#38BDF8"
+            stroke="#1A1240"
+            strokeWidth="1.3"
+          />
+          <rect
+            x="16"
+            y="22"
+            width="14"
+            height="7"
+            rx="2"
+            fill="#A78BFA"
+            stroke="#1A1240"
+            strokeWidth="1.3"
+          />
+          {/* 깨진 벽돌 파편 + 반짝임 */}
+          <path
+            d="M36 23l4 2-2 4-4-1z"
+            fill="#FFC83D"
+            stroke="#1A1240"
+            strokeWidth="1.1"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M47 23l1.3 2.7 2.7 1.3-2.7 1.3L47 31l-1.3-2.7-2.7-1.3 2.7-1.3z"
+            fill="#FFFFFF"
+          />
+
+          {/* 털실 공 이동 궤적 + 공 */}
+          <path
+            d="M28 46L39 33"
+            stroke="#FFFFFF"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeDasharray="2.5 3"
+          />
+          <circle
+            cx="40"
+            cy="32"
+            r="5"
+            fill="#FFFFFF"
+            stroke="#1A1240"
+            strokeWidth="1.4"
+          />
+          <path
+            d="M37.5 30.5c1.5 2 3 2.5 5 1.5"
+            fill="none"
+            stroke="#FF3D9A"
+            strokeWidth="1.2"
+            strokeLinecap="round"
+          />
+
+          {/* 고양이 귀가 달린 쿠션 패들 */}
+          <path
+            d="M19 48l3-5 3 5zM39 48l3-5 3 5z"
+            fill="#FF8FC4"
+            stroke="#1A1240"
+            strokeWidth="1.3"
+            strokeLinejoin="round"
+          />
+          <rect
+            x="15"
+            y="47"
+            width="34"
+            height="8"
+            rx="4"
+            fill="#6D3DF5"
+            stroke="#1A1240"
+            strokeWidth="1.4"
+          />
+          <circle cx="32" cy="51" r="1.6" fill="#FFE4D6" />
         </>
       )}
     </svg>

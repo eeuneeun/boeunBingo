@@ -285,6 +285,6 @@ export const GAMES: GameInfo[] = [
       "기울어지는 담벼락 위에서 균형을 잡고 장애물을 뛰어넘는 강아지 러너!",
     tags: ["혼자서", "밸런스런", "사운드"],
     status: "live",
-    mark: "wall",
+    mark: "breakout",
   },
 ];
