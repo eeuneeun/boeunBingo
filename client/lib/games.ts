@@ -25,7 +25,9 @@ export type GameMarkId =
   | "shuffle"
   | "latte"
   | "wall"
-  | "breakout";
+  | "breakout"
+  | "chosung"
+  | "hideseek";
 
 export interface GameInfo {
   id: string;
@@ -285,5 +287,24 @@ export const GAMES: GameInfo[] = [
     tags: ["혼자서", "스트레스 해소", "벽돌깨기", "아케이드", "사운드"],
     status: "live",
     mark: "breakout",
+  },
+  {
+    id: "chosung",
+    name: "냥 초성 퀴즈 대전",
+    href: "/cat-chosung",
+    tagline: "초성을 보고 단어를 먼저 맞혀요. 치즈냥, 깜냥이와 대결!",
+    tags: ["고양이와 대결", "초성 퀴즈", "8문제"],
+    status: "live",
+    mark: "chosung",
+  },
+  {
+    id: "hideseek",
+    name: "냥 숨은그림찾기",
+    href: "/cat-hide-seek",
+    tagline:
+      "어지러운 고양이 밭에서 목표 간식과 숨은 고양이를 빠르게 찾아내요!",
+    tags: ["혼자서", "관찰력", "45초"],
+    status: "live",
+    mark: "hideseek",
   },
 ];

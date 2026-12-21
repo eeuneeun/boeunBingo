@@ -1,12 +1,11 @@
 import HomeHeader from "@/components/home/HomeHeader";
-import { BrandLockup } from "@/components/Logo";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "보은 빙고 - 관악구의 보은",
+  title: "냥 스도쿠 - 관악구의 보은",
   description:
-    "친구들과 최대 5명까지 즐길 수 있는 무료 빙고 게임. 숫자로도, 챔피언으로도 할 수 있어요.",
-  alternates: { canonical: "https://bingo.io.kr/bingo" },
+    "가로·세로·2×2 칸에 1부터 4까지 중복 없이 채우는 무료 고양이 논리 퍼즐 게임.",
+  alternates: { canonical: "https://bingo.io.kr/cat-sudoku" },
 };
 
 export default function BingoLayout({

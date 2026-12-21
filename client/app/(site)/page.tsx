@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import GameCard, { SoonCard } from "@/components/home/GameCard";
 import HomeHeader from "@/components/home/HomeHeader";
 import { GAMES } from "@/lib/games";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "관악구의 보은 - 친구와 함께하는 웹 게임",
@@ -52,7 +53,15 @@ export default function Home() {
       </main>
 
       <footer className="border-t border-line px-5 py-5 text-center text-sm text-muted">
-        관악구의 보은
+        <ul>
+          <li>&copy;관악구의 보은. All rights reserved.</li>
+          <li>
+            <Link href="/about">사이트 소개</Link>
+          </li>
+          <li>
+            <Link href="/privacy">개인정보 처리 방침</Link>
+          </li>
+        </ul>
       </footer>
     </div>
   );

@@ -1,12 +1,10 @@
 import HomeHeader from "@/components/home/HomeHeader";
-import { BrandLockup } from "@/components/Logo";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "보은 빙고 - 관악구의 보은",
-  description:
-    "친구들과 최대 5명까지 즐길 수 있는 무료 빙고 게임. 숫자로도, 챔피언으로도 할 수 있어요.",
-  alternates: { canonical: "https://bingo.io.kr/bingo" },
+  title: "냥 버블 슈터 - 관악구의 보은",
+  description: "같은 고양이 버블 3개를 맞춰 팡팡 터뜨리는 무료 퍼즐 슈터 게임.",
+  alternates: { canonical: "https://bingo.io.kr/cat-bubble" },
 };
 
 export default function BingoLayout({

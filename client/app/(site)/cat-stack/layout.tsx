@@ -3,10 +3,10 @@ import HomeHeader from "@/components/home/HomeHeader";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "보은 빙고 - 관악구의 보은",
+  title: "냥 탑 쌓기 대작전 - 관악구의 보은",
   description:
-    "친구들과 최대 5명까지 즐길 수 있는 무료 빙고 게임. 숫자로도, 챔피언으로도 할 수 있어요.",
-  alternates: { canonical: "https://bingo.io.kr/bingo" },
+    "좌우로 움직이는 블록을 타이밍 맞춰 쌓아 하늘까지 올라가는 무료 탑 쌓기 게임.",
+  alternates: { canonical: "https://bingo.io.kr/cat-stack" },
 };
 
 export default function BingoLayout({

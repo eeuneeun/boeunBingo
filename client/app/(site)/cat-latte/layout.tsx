@@ -3,10 +3,10 @@ import { BrandLockup } from "@/components/Logo";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "보은 빙고 - 관악구의 보은",
+  title: "냥 라떼 아트 - 관악구의 보은",
   description:
-    "친구들과 최대 5명까지 즐길 수 있는 무료 빙고 게임. 숫자로도, 챔피언으로도 할 수 있어요.",
-  alternates: { canonical: "https://bingo.io.kr/bingo" },
+    "고양이 바리스타가 되어 우유 스팀 온도를 맞추고 토핑을 올려 나만의 라떼를 만드는 무료 커피 쿠킹 게임.",
+  alternates: { canonical: "https://bingo.io.kr/cat-latte" },
 };
 
 export default function BingoLayout({

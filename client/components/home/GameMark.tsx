@@ -29,6 +29,8 @@ const FROM: Record<GameMarkId, [string, string]> = {
   latte: ["#FEF3C7", "#FDE68A"],
   wall: ["#FEF3C7", "#BAE6FD"],
   breakout: ["#9da0ff", "#9fddff"],
+  chosung: ["#B8F0E6", "#6DB8F5"], // 청록에서 하늘색으로 이어지는 시원한 색
+  hideseek: ["#FEF3C7", "#DDD6FE"],
 };
 
 // 16×16 도트 고양이 (K 윤곽, L 털, W 눈빛, P 몸, R 목도리)
@@ -1395,6 +1397,101 @@ export default function GameMark({
             strokeWidth="1.4"
           />
           <circle cx="32" cy="51" r="1.6" fill="#FFE4D6" />
+        </>
+      )}
+      {id === "chosung" && (
+        <>
+          <rect x="8" y="8" width="48" height="26" rx="8" fill="#fff" />
+          <text
+            x="32"
+            y="28"
+            textAnchor="middle"
+            fontSize="20"
+            fontWeight="800"
+            fill="#6D3DF5"
+          >
+            ㅊㄹ
+          </text>
+          <CatPixels x={8} y={37} unit={1.5} />
+          <path
+            d="M36 42a5 5 0 0 1 5-5h10a5 5 0 0 1 5 5v6a5 5 0 0 1-5 5H41a5 5 0 0 1-5-5z"
+            fill="#FFE27A"
+          />
+          <path d="M37 50l-5 5 1-7z" fill="#FFE27A" />
+          <text
+            x="46"
+            y="49"
+            textAnchor="middle"
+            fontSize="9"
+            fontWeight="800"
+            fill="#1A1240"
+          >
+            츄르!
+          </text>
+        </>
+      )}
+      {id === "hideseek" && (
+        <>
+          {/* 배경 점선 탐색 링 */}
+          <circle
+            cx="32"
+            cy="32"
+            r="21"
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth="1.8"
+            strokeDasharray="3 3"
+            strokeOpacity="0.85"
+          />
+
+          {/* 고양이 귀 포인트 */}
+          <path
+            d="M17 24l3-9 6 6zM47 24l-3-9-6 6z"
+            fill="#FFC83D"
+            stroke="#1A1240"
+            strokeWidth="1.4"
+            strokeLinejoin="round"
+          />
+
+          {/* 돋보기 렌즈 */}
+          <circle
+            cx="29"
+            cy="29"
+            r="11.5"
+            fill="#FFFFFF"
+            fillOpacity="0.92"
+            stroke="#1A1240"
+            strokeWidth="2.2"
+          />
+
+          {/* 렌즈 속 숨은 별/간식 포인트 */}
+          <path
+            d="M29 22.5l2 4.2 4.5.7-3.3 3.2.8 4.6-4-2.2-4 2.2.8-4.6-3.3-3.2 4.5-.7z"
+            fill="#FF5C8A"
+            stroke="#1A1240"
+            strokeWidth="1.1"
+            strokeLinejoin="round"
+          />
+
+          {/* 돋보기 손잡이 */}
+          <line
+            x1="37.5"
+            y1="37.5"
+            x2="49"
+            y2="49"
+            stroke="#1A1240"
+            strokeWidth="5.2"
+            strokeLinecap="round"
+          />
+          <line
+            x1="37.5"
+            y1="37.5"
+            x2="49"
+            y2="49"
+            stroke="#6D3DF5"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
         </>
       )}
     </svg>

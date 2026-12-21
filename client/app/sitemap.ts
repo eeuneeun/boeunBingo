@@ -1,13 +1,67 @@
 import type { MetadataRoute } from "next";
 
+const BASE_URL = "https://bingo.io.kr";
+
+const GAME_ROUTES = [
+  "/bingo",
+  "/story-game",
+  "/runner",
+  "/merge",
+  "/cat-whack",
+  "/cat-snake",
+  "/match",
+  "/typing",
+  "/cat-baseball",
+  "/cat-climb",
+  "/cat-fish",
+  "/cat-defense",
+  "/cat-jump",
+  "/cat-stack",
+  "/cat-rhythm",
+  "/cat-simon",
+  "/cat-mine",
+  "/cat-slide",
+  "/cat-brick",
+  "/cat-timing",
+  "/cat-pinball",
+  "/cat-bubble",
+  "/cat-sudoku",
+  "/cat-shuffle",
+  "/cat-latte",
+  "/dog-wall",
+  "/cat-breakout",
+];
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [
+  const now = new Date();
+
+  const staticPages: MetadataRoute.Sitemap = [
     {
-      url: "https://bingo.io.kr",
-      lastModified: new Date(),
+      url: BASE_URL,
+      lastModified: now,
       changeFrequency: "daily",
       priority: 1,
     },
-    // 추가 공개 페이지가 있다면 여기에 객체 추가
+    {
+      url: `${BASE_URL}/about`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
+    {
+      url: `${BASE_URL}/privacy`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.5,
+    },
   ];
+
+  const gamePages: MetadataRoute.Sitemap = GAME_ROUTES.map((route) => ({
+    url: `${BASE_URL}${route}`,
+    lastModified: now,
+    changeFrequency: "weekly",
+    priority: 0.8,
+  }));
+
+  return [...staticPages, ...gamePages];
 }
