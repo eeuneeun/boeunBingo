@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Noto_Sans_KR } from "next/font/google";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import "../globals.css";
+import Script from "next/script";
 
 const noto = Noto_Sans_KR({
   weight: ["400", "500", "700"],
@@ -42,11 +43,13 @@ export default function RootLayout({
   return (
     <html lang="ko">
       <head>
-        <script
+        <Script
+          id="adsense-init"
           async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5391013560230314"
+          strategy="afterInteractive"
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX"
           crossOrigin="anonymous"
-        ></script>
+        />
       </head>
       <body>
         {children}

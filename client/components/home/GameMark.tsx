@@ -34,6 +34,13 @@ const FROM: Record<GameMarkId, [string, string]> = {
   cashier: ["#FEF3C7", "#A7F3D0"],
   sort: ["#DBEAFE", "#FDE68A"],
   pipe: ["#D1FAE5", "#FEF3C7"],
+  bungeoppang: ["#FEF3C7", "#FED7AA"],
+  tug: ["#E0F2FE", "#FEF08A"],
+  suika: ["#FEF3C7", "#FECDD3"],
+  firework: ["#ff00bb", "#00d5ff"],
+  flip: ["#ff4b87", "#8de4ff"],
+  mirror: ["#4bffd2", "#601c9b"],
+  claw: ["#4bffd2", "#601c9b"],
 };
 
 // 16×16 도트 고양이 (K 윤곽, L 털, W 눈빛, P 몸, R 목도리)
@@ -1607,6 +1614,403 @@ export default function GameMark({
             fill="#FF5C8A"
             stroke="#1A1240"
             strokeWidth="1.5"
+          />
+        </>
+      )}
+      {id === "bungeoppang" && (
+        <>
+          <ellipse
+            cx="32"
+            cy="34"
+            rx="20"
+            ry="13"
+            fill="#F59E0B"
+            stroke="#1A1240"
+            strokeWidth="1.8"
+          />
+          <path
+            d="M50 34l9-7v14z"
+            fill="#FBBF24"
+            stroke="#1A1240"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+          <circle cx="22" cy="31" r="2.2" fill="#1A1240" />
+          <path
+            d="M27 38c3 2 7 2 10 0"
+            fill="none"
+            stroke="#1A1240"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+        </>
+      )}
+      {id === "tug" && (
+        <>
+          <line
+            x1="10"
+            y1="36"
+            x2="54"
+            y2="36"
+            stroke="#B45309"
+            strokeWidth="6"
+            strokeLinecap="round"
+          />
+          <circle
+            cx="32"
+            cy="36"
+            r="7"
+            fill="#FF5C8A"
+            stroke="#1A1240"
+            strokeWidth="1.8"
+          />
+          <circle
+            cx="16"
+            cy="24"
+            r="5"
+            fill="#FFC83D"
+            stroke="#1A1240"
+            strokeWidth="1.4"
+          />
+          <circle
+            cx="48"
+            cy="24"
+            r="5"
+            fill="#6D3DF5"
+            stroke="#1A1240"
+            strokeWidth="1.4"
+          />
+        </>
+      )}
+      {id === "suika" && (
+        <>
+          <g shapeRendering="crispEdges">
+            {CAT.flatMap((row, r) =>
+              [...row].map((ch, c) =>
+                ch === "." ? null : (
+                  <rect
+                    key={`sm-${c}-${r}`}
+                    x={6 + c * 1.5}
+                    y={24 + r * 1.5}
+                    width={1.5}
+                    height={1.5}
+                    fill={CAT_COLOR[ch]}
+                  />
+                ),
+              ),
+            )}
+            {CAT.flatMap((row, r) =>
+              [...row].map((ch, c) =>
+                ch === "." ? null : (
+                  <rect
+                    key={`lg-${c}-${r}`}
+                    x={30 + c * 2}
+                    y={14 + r * 2}
+                    width={2}
+                    height={2}
+                    fill={
+                      ch === "L"
+                        ? "#FF8FA3"
+                        : ch === "P"
+                          ? "#FB7185"
+                          : ch === "R"
+                            ? "#FFC83D"
+                            : CAT_COLOR[ch]
+                    }
+                  />
+                ),
+              ),
+            )}
+          </g>
+          <circle
+            cx="28"
+            cy="18"
+            r="5"
+            fill="#FFC83D"
+            stroke="#1A1240"
+            strokeWidth="1.4"
+          />
+          <path
+            d="M28 15.5v5M25.5 18h5"
+            stroke="#1A1240"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+        </>
+      )}
+      {id === "firework" && (
+        <g>
+          {/* 미니멀 레인 가이드 */}
+          <line
+            x1="22"
+            y1="11"
+            x2="22"
+            y2="43"
+            stroke="#fff"
+            strokeOpacity="0.28"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          />
+          <line
+            x1="42"
+            y1="11"
+            x2="42"
+            y2="43"
+            stroke="#fff"
+            strokeOpacity="0.28"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          />
+
+          {/* 블링블링 스파클 (4각 별 + 작은 점) */}
+          <g
+            fill="#FFFFFF"
+            stroke="#120826"
+            strokeWidth="1.2"
+            strokeLinejoin="round"
+          >
+            {/* 좌상단 메인 별 */}
+            <path d="M10 6.5 L11.4 9.6 L14.5 11 L11.4 12.4 L10 15.5 L8.6 12.4 L5.5 11 L8.6 9.6 Z" />
+            {/* 우상단 서브 별 */}
+            <path
+              d="M52 11 L52.9 13.1 L55 14 L52.9 14.9 L52 17 L51.1 14.9 L49 14 L51.1 13.1 Z"
+              fill="#FFF700"
+            />
+            {/* 판정선 우측 미니 스파클 */}
+            <path
+              d="M54 35 L54.6 36.4 L56 37 L54.6 37.6 L54 39 L53.4 37.6 L52 37 L53.4 36.4 Z"
+              fill="#FF4ECD"
+            />
+          </g>
+          <circle cx="29" cy="9" r="1.6" fill="#FFFFFF" opacity="0.95" />
+          <circle cx="8" cy="33" r="1.4" fill="#00F5FF" opacity="0.95" />
+
+          {/* 고양이 1 (좌측 상단) */}
+          <g transform="translate(12 12)">
+            <path
+              d="M2 10L1 2.5L7.5 6.5H14.5L21 2.5L20 10C21.2 12 21.5 14.5 21 16.8C20.2 20.5 16.2 22.5 11 22.5S1.8 20.5 1 16.8C0.5 14.5 0.8 12 2 10Z"
+              fill="#FFFFFF"
+              stroke="#120826"
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+            />
+            <circle cx="7.5" cy="14.5" r="1.7" fill="#120826" />
+            <circle cx="14.5" cy="14.5" r="1.7" fill="#120826" />
+          </g>
+
+          {/* 고양이 2 (우측 하단) */}
+          <g transform="translate(31 23)">
+            <path
+              d="M2 10L1 2.5L7.5 6.5H14.5L21 2.5L20 10C21.2 12 21.5 14.5 21 16.8C20.2 20.5 16.2 22.5 11 22.5S1.8 20.5 1 16.8C0.5 14.5 0.8 12 2 10Z"
+              fill="#00F5FF"
+              stroke="#120826"
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+            />
+            <circle cx="7.5" cy="14.5" r="1.7" fill="#120826" />
+            <circle cx="14.5" cy="14.5" r="1.7" fill="#120826" />
+          </g>
+
+          {/* 판정 라인 */}
+          <rect
+            x="8"
+            y="45"
+            width="48"
+            height="6"
+            rx="3"
+            fill="#120826"
+            opacity="0.85"
+          />
+          <rect
+            x="10"
+            y="46.4"
+            width="44"
+            height="3.2"
+            rx="1.6"
+            fill="#FFFFFF"
+          />
+        </g>
+      )}
+      {id === "flip" && (
+        <g>
+          {/* 보드 격자 가이드 */}
+          <g stroke="#fff" strokeOpacity="0.22" strokeWidth="1.5">
+            <line x1="23" y1="11" x2="23" y2="53" />
+            <line x1="41" y1="11" x2="41" y2="53" />
+            <line x1="11" y1="23" x2="53" y2="23" />
+            <line x1="11" y1="41" x2="53" y2="41" />
+          </g>
+
+          {/* 좌상단 디스크 */}
+          <circle
+            cx="21"
+            cy="21"
+            r="8.5"
+            fill="#FFFFFF"
+            stroke="#120826"
+            strokeWidth="2.4"
+          />
+
+          {/* 우하단 디스크 */}
+          <circle
+            cx="43"
+            cy="43"
+            r="8.5"
+            fill="#120826"
+            stroke="#FFFFFF"
+            strokeWidth="2.2"
+          />
+
+          {/* 중앙 반전 중인 디스크 */}
+          <ellipse
+            cx="32"
+            cy="32"
+            rx="5.5"
+            ry="11.5"
+            fill="#00F5FF"
+            stroke="#120826"
+            strokeWidth="2.4"
+          />
+          <line
+            x1="32"
+            y1="21.5"
+            x2="32"
+            y2="42.5"
+            stroke="#FFFFFF"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            opacity="0.9"
+          />
+
+          {/* 연쇄 반전 힌트 */}
+          <path
+            d="M41 16.5a8.5 8.5 0 0 1 6.5 6.5"
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+          <path
+            d="M23 47.5a8.5 8.5 0 0 1-6.5-6.5"
+            fill="none"
+            stroke="#FFF700"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+        </g>
+      )}{" "}
+      {id === "mirror" && (
+        <g>
+          {/* 보드 격자 가이드 */}
+          <g stroke="#fff" strokeOpacity="0.2" strokeWidth="1.4">
+            <line x1="22" y1="12" x2="22" y2="52" />
+            <line x1="42" y1="12" x2="42" y2="52" />
+            <line x1="12" y1="22" x2="52" y2="22" />
+            <line x1="12" y1="42" x2="52" y2="42" />
+          </g>
+
+          {/* 레이저 빔 궤적 (좌상단 발사 -> 중앙 반사 -> 우측 타겟) */}
+          <polyline
+            points="11,22 32,22 32,42 53,42"
+            fill="none"
+            stroke="#120826"
+            strokeWidth="6.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <polyline
+            points="11,22 32,22 32,42 53,42"
+            fill="none"
+            stroke="#00F5FF"
+            strokeWidth="3.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+
+          {/* 중앙 회전 거울 타일 */}
+          <line
+            x1="25"
+            y1="15"
+            x2="39"
+            y2="29"
+            stroke="#120826"
+            strokeWidth="6"
+            strokeLinecap="round"
+          />
+          <line
+            x1="25"
+            y1="15"
+            x2="39"
+            y2="29"
+            stroke="#FFFFFF"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+
+          {/* 하단 보조 반사 거울 */}
+          <line
+            x1="25"
+            y1="49"
+            x2="39"
+            y2="35"
+            stroke="#120826"
+            strokeWidth="5.5"
+            strokeLinecap="round"
+          />
+          <line
+            x1="25"
+            y1="49"
+            x2="39"
+            y2="35"
+            stroke="#FF4ECD"
+            strokeWidth="2.8"
+            strokeLinecap="round"
+          />
+
+          {/* 타겟 노드 */}
+          <circle
+            cx="52"
+            cy="42"
+            r="5"
+            fill="#FFF700"
+            stroke="#120826"
+            strokeWidth="2.2"
+          />
+        </g>
+      )}
+      {id === "claw" && (
+        <>
+          <line
+            x1="32"
+            y1="8"
+            x2="32"
+            y2="26"
+            stroke="#1A1240"
+            strokeWidth="3"
+          />
+          <rect
+            x="22"
+            y="22"
+            width="20"
+            height="10"
+            rx="3"
+            fill="#6D3DF5"
+            stroke="#1A1240"
+            strokeWidth="1.6"
+          />
+          <path
+            d="M24 32 L16 48 M40 32 L48 48"
+            stroke="#1A1240"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+          <circle
+            cx="32"
+            cy="50"
+            r="7"
+            fill="#FDE047"
+            stroke="#1A1240"
+            strokeWidth="1.6"
           />
         </>
       )}

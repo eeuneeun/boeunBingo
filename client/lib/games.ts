@@ -30,7 +30,14 @@ export type GameMarkId =
   | "hideseek"
   | "cashier"
   | "sort"
-  | "pipe";
+  | "pipe"
+  | "bungeoppang"
+  | "tug"
+  | "suika"
+  | "firework"
+  | "flip"
+  | "mirror"
+  | "claw";
 
 export interface GameInfo {
   id: string;
@@ -336,5 +343,69 @@ export const GAMES: GameInfo[] = [
     tags: ["혼자서", "퍼즐", "스테이지", "사운드"],
     status: "live",
     mark: "pipe",
+  },
+  {
+    id: "bungeoppang",
+    name: "냥 붕어빵 타이쿤",
+    href: "/cat-bungeoppang",
+    tagline: "4개 틀에 반죽을 붓고, 타기 전에 뒤집어 황금 붕어빵을 구워내요!",
+    tags: ["혼자서", "쿠킹", "멀티태스킹", "60초"],
+    status: "live",
+    mark: "bungeoppang",
+  },
+  {
+    id: "tug",
+    name: "냥 줄다리기",
+    href: "/cat-tug",
+    tagline: "치즈냥과 츄르를 두고 1:1 힘겨루기! 골든 타이밍에 역전하세요.",
+    tags: ["혼자서", "대전", "타이밍", "사운드"],
+    status: "live",
+    mark: "tug",
+  },
+  {
+    id: "suika",
+    name: "냥 합치기",
+    href: "/cat-suika",
+    tagline: "같은 고양이끼리 톡! 합쳐서 제일 큰 왕냥이를 만들어보세요.",
+    tags: ["혼자서", "퍼즐", "합치기", "사운드"],
+    status: "live",
+    mark: "suika",
+  },
+  {
+    id: "firework",
+    name: "냥 네온 리듬",
+    href: "/cat-firework",
+    tagline: "밤하늘 레인 위에서 터지는 네온 콤보! 타이밍 맞춰 불꽃을 쏘세요.",
+    tags: ["혼자서", "리듬", "이펙트", "사운드"],
+    status: "live",
+    mark: "firework",
+  },
+  {
+    id: "flip",
+    name: "플립 체인",
+    href: "/flip",
+    tagline: "한 수로 판이 뒤집히는 연쇄 반전! 색을 맞춰 콤보를 터뜨리세요.",
+    tags: ["혼자서", "보드", "전략", "콤보"],
+    status: "live",
+    mark: "flip",
+  },
+  {
+    id: "mirror",
+    name: "레이저 거울배틀",
+    href: "/mirror",
+    tagline:
+      "거울 타일을 돌려 빔을 반사하고 타겟을 격파! 각도 싸움으로 승부를 가리세요.",
+    tags: ["혼자서", "보드", "퍼즐", "배틀"],
+    status: "live",
+    mark: "mirror",
+  },
+  {
+    id: "claw",
+    name: "냥 인형뽑기",
+    href: "/cat-claw",
+    tagline: "좌우로 흔들리는 크레인을 멈춰 츄르·붕어빵·황금코인을 낚아채세요!",
+    tags: ["혼자서", "타이밍", "아케이드", "사운드"],
+    status: "live",
+    mark: "claw",
   },
 ];
