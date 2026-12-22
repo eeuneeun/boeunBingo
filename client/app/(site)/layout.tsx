@@ -11,11 +11,23 @@ const noto = Noto_Sans_KR({
 });
 
 export const metadata: Metadata = {
-  title: "무료 빙고 - 완전 무료, 과금 없는 안전한 빙고 게임",
+  title: {
+    default: "관악구의 보은 - 무료 웹 미니게임 모음",
+    template: "%s - 관악구의 보은",
+  },
   description:
-    "롤 챔피언 빙고. 친구들과 바로 즐길 수 있는 완전 무료 빙고 게임. 안전한 암호화 연결. 과금이 없는 게임 환경. 간단한 숫자 선택으로 즐기는 빙고 게임.",
+    "광고 없는 무료 게임. 파티용, 학습용. 보은 빙고부터 고양이 미니게임 29종까지! 설치 없이 브라우저에서 바로 즐기는 무료 웹 게임.",
+  metadataBase: new URL("https://bingo.io.kr"),
   alternates: {
     canonical: "https://bingo.io.kr",
+  },
+  openGraph: {
+    siteName: "관악구의 보은",
+    type: "website",
+    locale: "ko_KR",
+  },
+  twitter: {
+    card: "summary_large_image",
   },
   verification: {
     google: "google9a97612b157e37d5",

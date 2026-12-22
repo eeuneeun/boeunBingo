@@ -1,36 +1,7 @@
 import type { MetadataRoute } from "next";
+import { GAMES } from "@/lib/games";
 
 const BASE_URL = "https://bingo.io.kr";
-
-const GAME_ROUTES = [
-  "/bingo",
-  "/story-game",
-  "/runner",
-  "/merge",
-  "/cat-whack",
-  "/cat-snake",
-  "/match",
-  "/typing",
-  "/cat-baseball",
-  "/cat-climb",
-  "/cat-fish",
-  "/cat-defense",
-  "/cat-jump",
-  "/cat-stack",
-  "/cat-rhythm",
-  "/cat-simon",
-  "/cat-mine",
-  "/cat-slide",
-  "/cat-brick",
-  "/cat-timing",
-  "/cat-pinball",
-  "/cat-bubble",
-  "/cat-sudoku",
-  "/cat-shuffle",
-  "/cat-latte",
-  "/dog-wall",
-  "/cat-breakout",
-];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
@@ -56,8 +27,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
-  const gamePages: MetadataRoute.Sitemap = GAME_ROUTES.map((route) => ({
-    url: `${BASE_URL}${route}`,
+  const gamePages: MetadataRoute.Sitemap = GAMES.map((route) => ({
+    url: `${BASE_URL}${route.href}`,
     lastModified: now,
     changeFrequency: "weekly",
     priority: 0.8,
