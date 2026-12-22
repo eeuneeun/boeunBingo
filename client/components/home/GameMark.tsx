@@ -31,6 +31,9 @@ const FROM: Record<GameMarkId, [string, string]> = {
   breakout: ["#9da0ff", "#9fddff"],
   chosung: ["#B8F0E6", "#6DB8F5"], // 청록에서 하늘색으로 이어지는 시원한 색
   hideseek: ["#FEF3C7", "#DDD6FE"],
+  cashier: ["#FEF3C7", "#A7F3D0"],
+  sort: ["#DBEAFE", "#FDE68A"],
+  pipe: ["#D1FAE5", "#FEF3C7"],
 };
 
 // 16×16 도트 고양이 (K 윤곽, L 털, W 눈빛, P 몸, R 목도리)
@@ -1491,6 +1494,119 @@ export default function GameMark({
             stroke="#6D3DF5"
             strokeWidth="2.4"
             strokeLinecap="round"
+          />
+        </>
+      )}
+      {id === "cashier" && (
+        <>
+          {/* 계산대 본체 */}
+          <rect
+            x="12"
+            y="26"
+            width="40"
+            height="26"
+            rx="6"
+            fill="#FFFFFF"
+            stroke="#1A1240"
+            strokeWidth="1.8"
+          />
+          {/* 영수증 슬롯 및 상단 화면 */}
+          <rect x="18" y="12" width="28" height="14" rx="4" fill="#1A1240" />
+          <rect x="21" y="15" width="16" height="8" rx="2" fill="#4ADE80" />
+          <circle cx="41" cy="19" r="2.2" fill="#FFC83D" />
+          {/* 버튼 패드 */}
+          {[20, 29, 38].map((x) => (
+            <rect
+              key={x}
+              x={x}
+              y="33"
+              width="6"
+              height="5"
+              rx="1.5"
+              fill="#6D3DF5"
+            />
+          ))}
+          {[20, 29, 38].map((x) => (
+            <rect
+              key={`b-${x}`}
+              x={x}
+              y="41"
+              width="6"
+              height="5"
+              rx="1.5"
+              fill="#FF5C8A"
+            />
+          ))}
+        </>
+      )}
+      {id === "sort" && (
+        <>
+          {/* 컨베이어 벨트 바디 */}
+          <rect x="10" y="40" width="44" height="12" rx="6" fill="#1A1240" />
+          <circle cx="16" cy="46" r="3" fill="#CBD5E1" />
+          <circle cx="32" cy="46" r="3" fill="#CBD5E1" />
+          <circle cx="48" cy="46" r="3" fill="#CBD5E1" />
+          {/* 택배 상자 */}
+          <rect
+            x="21"
+            y="18"
+            width="22"
+            height="18"
+            rx="4"
+            fill="#FFC83D"
+            stroke="#1A1240"
+            strokeWidth="1.6"
+          />
+          <line
+            x1="32"
+            y1="18"
+            x2="32"
+            y2="36"
+            stroke="#1A1240"
+            strokeWidth="1.4"
+          />
+          {/* 좌우 분류 화살표 */}
+          <path
+            d="M16 27l-5-4v8z"
+            fill="#38BDF8"
+            stroke="#1A1240"
+            strokeWidth="1.2"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M48 27l5-4v8z"
+            fill="#FF5C8A"
+            stroke="#1A1240"
+            strokeWidth="1.2"
+            strokeLinejoin="round"
+          />
+        </>
+      )}
+      {id === "pipe" && (
+        <>
+          <path
+            d="M14 22h18v22h18"
+            fill="none"
+            stroke="#10B981"
+            strokeWidth="9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <circle
+            cx="14"
+            cy="22"
+            r="6"
+            fill="#FFC83D"
+            stroke="#1A1240"
+            strokeWidth="1.5"
+          />
+          <circle
+            cx="50"
+            cy="44"
+            r="6"
+            fill="#FF5C8A"
+            stroke="#1A1240"
+            strokeWidth="1.5"
           />
         </>
       )}

@@ -27,7 +27,10 @@ export type GameMarkId =
   | "wall"
   | "breakout"
   | "chosung"
-  | "hideseek";
+  | "hideseek"
+  | "cashier"
+  | "sort"
+  | "pipe";
 
 export interface GameInfo {
   id: string;
@@ -306,5 +309,32 @@ export const GAMES: GameInfo[] = [
     tags: ["혼자서", "관찰력", "45초"],
     status: "live",
     mark: "hideseek",
+  },
+  {
+    id: "cashier",
+    name: "냥 젤리 계산대",
+    href: "/cat-cashier",
+    tagline: "손님 냥이가 낸 돈을 보고 정확한 거스름돈을 빠르게 내어줘요!",
+    tags: ["혼자서", "암산", "60초", "사운드"],
+    status: "live",
+    mark: "cashier",
+  },
+  {
+    id: "sort",
+    name: "냥 택배 분류",
+    href: "/cat-sort",
+    tagline: "벨트 위 택배를 츄르·털실·오이 폐기로 빠르게 분류해요!",
+    tags: ["혼자서", "분류", "45초", "사운드"],
+    status: "live",
+    mark: "sort",
+  },
+  {
+    id: "pipe",
+    name: "냥 파이프 연결",
+    href: "/cat-pipe",
+    tagline: "캣타워 파이프를 돌려 고양이부터 츄르 그릇까지 길을 이어줘요!",
+    tags: ["혼자서", "퍼즐", "스테이지", "사운드"],
+    status: "live",
+    mark: "pipe",
   },
 ];
