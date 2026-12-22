@@ -1,4 +1,3 @@
-// app/(site)/bingo/layout.tsx
 import HomeHeader from "@/components/home/HomeHeader";
 import type { Metadata } from "next";
 

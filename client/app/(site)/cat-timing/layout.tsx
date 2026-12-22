@@ -1,5 +1,4 @@
 import HomeHeader from "@/components/home/HomeHeader";
-import { BrandLockup } from "@/components/Logo";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
