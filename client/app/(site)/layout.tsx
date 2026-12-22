@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
   },
   verification: {
-    google: "google9a97612b157e37d5",
+    google: "iAcZMa7toGJuBBpmpNdIcgI5kgwc4DS7KZrQekfRW38",
   },
 };
 
