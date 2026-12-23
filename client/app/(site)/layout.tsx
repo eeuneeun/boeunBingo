@@ -43,13 +43,11 @@ export default function RootLayout({
   return (
     <html lang="ko">
       <head>
-        <Script
-          id="adsense-init"
+        <script
           async
-          strategy="afterInteractive"
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX"
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5391013560230314"
           crossOrigin="anonymous"
-        />
+        ></script>
       </head>
       <body>
         {children}
