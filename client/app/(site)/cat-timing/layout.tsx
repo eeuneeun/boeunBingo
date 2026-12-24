@@ -14,11 +14,9 @@ export default function BingoLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="ko">
-      <body>
-        <HomeHeader />
-        <main className="mx-auto max-w-md p-3">{children}</main>
-      </body>
-    </html>
+    <>
+      <HomeHeader />
+      <main className="mx-auto max-w-md p-3">{children}</main>
+    </>
   );
 }

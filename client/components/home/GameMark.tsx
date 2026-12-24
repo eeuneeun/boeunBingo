@@ -40,7 +40,17 @@ const FROM: Record<GameMarkId, [string, string]> = {
   firework: ["#ff00bb", "#00d5ff"],
   flip: ["#ff4b87", "#8de4ff"],
   mirror: ["#4bffd2", "#601c9b"],
-  claw: ["#4bffd2", "#601c9b"],
+  claw: ["#b4ffec", "#fddd9f"],
+  punch: ["#ffb889", "#ff86c1"],
+  toss: ["#90fffb", "#fcba8a"],
+  reel: ["#bbff90", "#8afcef"],
+  elevator: ["#98d4ff", "#8abbfc"],
+  sweep: ["#fff3bd", "#ffb700"],
+  marquee: ["#8ff4de", "#ffcf9e"],
+  laser: ["#6a7b9c", "#ff9eda"],
+  memory: ["#846397", "#5b9fc2"],
+  cafedefense: ["#636597", "#5b9fc2"],
+  shake: ["#c770c7", "#748a67"],
 };
 
 // 16×16 도트 고양이 (K 윤곽, L 털, W 눈빛, P 몸, R 목도리)
@@ -126,6 +136,7 @@ const CHURU = [
   "................",
   "................",
 ];
+
 const CHURU_COLOR: Record<string, string> = {
   K: "#1A1240",
   Y: "#FFC83D",
@@ -2011,6 +2022,346 @@ export default function GameMark({
             fill="#FDE047"
             stroke="#1A1240"
             strokeWidth="1.6"
+          />
+        </>
+      )}
+      {id === "punch" && (
+        <>
+          {/* 왼쪽에서 날아오는 펄스/생선 궤적 */}
+          <line
+            x1="8"
+            y1="34"
+            x2="20"
+            y2="34"
+            stroke="#38F2FF"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+          <circle
+            cx="24"
+            cy="34"
+            r="4.5"
+            fill="#38F2FF"
+            stroke="#1A1240"
+            strokeWidth="1.6"
+          />
+
+          {/* 고양이 귀 & 얼굴 */}
+          <path
+            d="M32 22 L37 10 L46 19 Z"
+            fill="#6D3DF5"
+            stroke="#1A1240"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M54 22 L49 10 L40 19 Z"
+            fill="#6D3DF5"
+            stroke="#1A1240"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+          <circle
+            cx="43"
+            cy="31"
+            r="14"
+            fill="#6D3DF5"
+            stroke="#1A1240"
+            strokeWidth="2.2"
+          />
+          <circle cx="38.5" cy="30" r="2" fill="#FFFFFF" />
+          <circle cx="47.5" cy="30" r="2" fill="#FFFFFF" />
+
+          {/* 냥냥펀치 앞발(노랑 패드 + 핑크 젤리 포인트) */}
+          <ellipse
+            cx="27"
+            cy="46"
+            rx="11"
+            ry="8.5"
+            fill="#FDE047"
+            stroke="#1A1240"
+            strokeWidth="2.2"
+          />
+          <circle cx="27" cy="47.5" r="3.4" fill="#FF3D9A" />
+          <circle cx="22.5" cy="43.5" r="1.6" fill="#FF3D9A" />
+          <circle cx="27" cy="42.2" r="1.6" fill="#FF3D9A" />
+          <circle cx="31.5" cy="43.5" r="1.6" fill="#FF3D9A" />
+        </>
+      )}
+      {id === "toss" && (
+        <>
+          <path
+            d="M14 48 Q32 10 52 34"
+            fill="none"
+            stroke="#1A1240"
+            strokeWidth="2.5"
+            strokeDasharray="4 3"
+          />
+          <circle
+            cx="16"
+            cy="44"
+            r="7"
+            fill="#FB7185"
+            stroke="#1A1240"
+            strokeWidth="1.6"
+          />
+          <path
+            d="M38 34 h18 l-3 12 h-12 z"
+            fill="#FDBA74"
+            stroke="#1A1240"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+        </>
+      )}
+      {id === "reel" && (
+        <>
+          <path
+            d="M12 42h40l-4 10H16z"
+            fill="#B45309"
+            stroke="#1A1240"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M22 42L44 12"
+            stroke="#1A1240"
+            strokeWidth="2.8"
+            strokeLinecap="round"
+          />
+          <path
+            d="M44 12v22"
+            stroke="#FFFFFF"
+            strokeWidth="1.6"
+            strokeDasharray="3 2"
+          />
+          <ellipse
+            cx="44"
+            cy="39"
+            rx="9"
+            ry="5"
+            fill="#FDE047"
+            stroke="#1A1240"
+            strokeWidth="1.5"
+          />
+        </>
+      )}
+      {id === "elevator" && (
+        <>
+          <rect
+            x="14"
+            y="10"
+            width="36"
+            height="44"
+            rx="5"
+            fill="#E0E7FF"
+            stroke="#1A1240"
+            strokeWidth="2"
+          />
+          <line
+            x1="32"
+            y1="10"
+            x2="32"
+            y2="54"
+            stroke="#1A1240"
+            strokeWidth="1.6"
+          />
+          <polygon points="23,26 19,33 27,33" fill="#6D3DF5" />
+          <polygon points="41,38 37,31 45,31" fill="#FF3D9A" />
+        </>
+      )}
+      {id === "sweep" && (
+        <>
+          <line
+            x1="18"
+            y1="12"
+            x2="40"
+            y2="42"
+            stroke="#92400E"
+            strokeWidth="4"
+            strokeLinecap="round"
+          />
+          <path
+            d="M32 36 L48 34 L54 50 L36 52 Z"
+            fill="#FDE047"
+            stroke="#1A1240"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          />
+          <circle
+            cx="20"
+            cy="46"
+            r="5"
+            fill="#CBD5E1"
+            stroke="#1A1240"
+            strokeWidth="1.4"
+          />
+          <circle
+            cx="14"
+            cy="36"
+            r="3.5"
+            fill="#FB923C"
+            stroke="#1A1240"
+            strokeWidth="1.2"
+          />
+        </>
+      )}
+      {id === "marquee" && (
+        <>
+          <rect
+            x="10"
+            y="16"
+            width="44"
+            height="32"
+            rx="6"
+            fill="#11183A"
+            stroke="#1A1240"
+            strokeWidth="2"
+          />
+          <line
+            x1="32"
+            y1="12"
+            x2="32"
+            y2="52"
+            stroke="#FDE047"
+            strokeWidth="2.4"
+            strokeDasharray="4 3"
+          />
+          <circle cx="20" cy="32" r="5" fill="#FB7185" />
+          <circle cx="44" cy="32" r="5" fill="#F59E0B" />
+        </>
+      )}
+      {id === "laser" && (
+        <>
+          <line
+            x1="32"
+            y1="8"
+            x2="32"
+            y2="56"
+            stroke="#FF3D9A"
+            strokeWidth="4.5"
+            strokeLinecap="round"
+          />
+          <line
+            x1="10"
+            y1="22"
+            x2="54"
+            y2="22"
+            stroke="#FDE047"
+            strokeWidth="2"
+            strokeDasharray="4 3"
+          />
+          <circle
+            cx="18"
+            cy="42"
+            r="9.5"
+            fill="#6D3DF5"
+            stroke="#1A1240"
+            strokeWidth="1.8"
+          />
+          <circle cx="15.5" cy="41" r="1.6" fill="#FFFFFF" />
+          <circle cx="20.5" cy="41" r="1.6" fill="#FFFFFF" />
+        </>
+      )}
+      {id === "memory" && (
+        <>
+          <rect
+            x="11"
+            y="14"
+            width="22"
+            height="30"
+            rx="4"
+            transform="rotate(-10 22 29)"
+            fill="#6D3DF5"
+            stroke="#1A1240"
+            strokeWidth="1.8"
+          />
+          <rect
+            x="30"
+            y="18"
+            width="22"
+            height="30"
+            rx="4"
+            transform="rotate(10 41 33)"
+            fill="#FF3D9A"
+            stroke="#1A1240"
+            strokeWidth="1.8"
+          />
+          <circle
+            cx="41"
+            cy="33"
+            r="5"
+            fill="#FDE047"
+            stroke="#1A1240"
+            strokeWidth="1.4"
+          />
+        </>
+      )}
+      {id === "cafedefense" && (
+        <>
+          <rect
+            x="10"
+            y="18"
+            width="24"
+            height="24"
+            rx="5"
+            fill="#6D3DF5"
+            stroke="#1A1240"
+            strokeWidth="1.8"
+          />
+          <circle
+            cx="22"
+            cy="30"
+            r="7"
+            fill="#FFE37A"
+            stroke="#1A1240"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M36 22 L54 30 L36 38 Z"
+            fill="#FF3D9A"
+            stroke="#1A1240"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          />
+          <circle
+            cx="48"
+            cy="14"
+            r="4.5"
+            fill="#67E8F9"
+            stroke="#1A1240"
+            strokeWidth="1.4"
+          />
+          <line
+            x1="12"
+            y1="49"
+            x2="52"
+            y2="49"
+            stroke="#FDE047"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+        </>
+      )}
+      {id === "shake" && (
+        <>
+          <path
+            d="M20 18h24l-3 32H23z"
+            fill="#FFFBEB"
+            stroke="#1A1240"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+          <path d="M22 34h20v16H23z" fill="#F59E0B" />
+          <rect
+            x="18"
+            y="13"
+            width="28"
+            height="7"
+            rx="3"
+            fill="#FDBA74"
+            stroke="#1A1240"
+            strokeWidth="1.8"
           />
         </>
       )}

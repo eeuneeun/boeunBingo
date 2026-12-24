@@ -10,13 +10,18 @@ type CatBall = {
   vx: number;
   vy: number;
   r: number;
-  settledTime: number;
+  age: number; // 만들어진 뒤 흐른 시간(초). 방금 떨어뜨린 냥이는 잠시 봐줘요
+  overTime: number; // 선 위에 머문 시간(초)
 };
 
 const BOARD_W = 320;
 const BOARD_H = 400;
 const GRAVITY = 720;
 const DANGER_Y = 74;
+/** 방금 떨어뜨리거나 합쳐진 냥이는 이 시간 동안은 선 위에 있어도 봐준다 (아직 떨어지는 중이니까) */
+const DROP_GRACE = 1.2;
+/** 봐주는 시간이 지난 냥이가 선 위에 이만큼 머물면 게임 오버 (순간적으로 튀는 것은 봐준다) */
+const OVER_HOLD = 0.5;
 const STORAGE_KEY = "cat_suika_best";
 
 const LEVELS = [
@@ -39,6 +44,8 @@ export default function CatSuika() {
   const [best, setBest] = useState(0);
   const [canDrop, setCanDrop] = useState(true);
   const [soundOn, setSoundOn] = useState(true);
+  /** 0이면 안전, 1이 되면 게임 오버 (위험선 표시에 쓴다) */
+  const [danger, setDanger] = useState(0);
 
   const ballsRef = useRef<CatBall[]>([]);
   const nextIdRef = useRef(1);
@@ -114,6 +121,7 @@ export default function CatSuika() {
     setNextLevel(1);
     setDropX(BOARD_W / 2);
     setCanDrop(true);
+    setDanger(0);
     setPhase("play");
     playTone(587.33, 0.08, "triangle", 0.12);
   }, [playTone]);
@@ -145,7 +153,8 @@ export default function CatSuika() {
       vx: 0,
       vy: 40,
       r,
-      settledTime: 0,
+      age: 0,
+      overTime: 0,
     };
 
     ballsRef.current = [...ballsRef.current, newBall];
@@ -181,6 +190,7 @@ export default function CatSuika() {
         x: b.x + b.vx * dt,
         y: b.y + b.vy * dt,
         vx: b.vx * 0.992,
+        age: b.age + dt,
       }));
 
       // 벽 & 바닥 충돌
@@ -228,7 +238,8 @@ export default function CatSuika() {
                 vx: (a.vx + b.vx) * 0.3,
                 vy: -90,
                 r: LEVELS[nextLv].r,
-                settledTime: 0,
+                age: 0,
+                overTime: 0,
               });
               scoreRef.current += LEVELS[nextLv].score;
               setScore(scoreRef.current);
@@ -262,19 +273,24 @@ export default function CatSuika() {
         list = [...list.filter((b) => !mergedIds.has(b.id)), ...spawned];
       }
 
-      // 위험선 초과 체크 (1.5초 이상 걸려있으면 게임 오버)
+      // 위험선 검사: 냥이의 윗부분이 선을 넘은 채로 OVER_HOLD초 머물면 게임 오버.
+      // 방금 떨어뜨렸거나 합쳐진 냥이는 DROP_GRACE초 동안 봐준다.
       let overflow = false;
+      let worst = 0;
       for (const b of list) {
-        if (b.y - b.r < DANGER_Y && Math.abs(b.vy) < 40) {
-          b.settledTime += dt;
-          if (b.settledTime > 1.4) overflow = true;
+        const above = b.y - b.r < DANGER_Y;
+        if (above && b.age > DROP_GRACE) {
+          b.overTime += dt;
+          worst = Math.max(worst, b.overTime / OVER_HOLD);
+          if (b.overTime >= OVER_HOLD) overflow = true;
         } else {
-          b.settledTime = 0;
+          b.overTime = 0;
         }
       }
 
       ballsRef.current = list;
       setBalls(list);
+      setDanger(Math.min(1, worst));
 
       if (overflow) {
         saveBest(scoreRef.current);
@@ -367,17 +383,40 @@ export default function CatSuika() {
           viewBox={`0 0 ${BOARD_W} ${BOARD_H}`}
           className="block h-auto w-full"
         >
-          {/* 위험선 */}
+          {/* 위험선: 냥이가 넘어오면 붉게 깜빡이며 굵어진다 */}
+          {danger > 0 && (
+            <rect
+              x="0"
+              y="0"
+              width={BOARD_W}
+              height={DANGER_Y}
+              fill="#F43F5E"
+              opacity={0.08 + 0.2 * danger}
+            />
+          )}
           <line
             x1="0"
             y1={DANGER_Y}
             x2={BOARD_W}
             y2={DANGER_Y}
             stroke="#F43F5E"
-            strokeWidth="2"
+            strokeWidth={2 + 2.5 * danger}
             strokeDasharray="6 6"
-            opacity="0.7"
+            opacity={0.7 + 0.3 * danger}
+            className={danger > 0 ? "animate-pulse" : undefined}
           />
+          {danger > 0 && (
+            <text
+              x={BOARD_W - 8}
+              y={DANGER_Y - 8}
+              textAnchor="end"
+              fontSize="12"
+              fontWeight="900"
+              fill="#E11D48"
+            >
+              선을 넘었어요!
+            </text>
+          )}
 
           {/* 드롭 가이드 & 대기 고양이 */}
           {phase === "play" && canDrop && (
@@ -482,11 +521,11 @@ export default function CatSuika() {
         {phase !== "play" && (
           <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-slate-950/78 p-5 text-center text-white backdrop-blur-[2px]">
             <div className="text-xl font-black">
-              {phase === "title" ? "냥 합치기" : "박스 가득 참!"}
+              {phase === "title" ? "냥 합치기" : "선을 넘었어요!"}
             </div>
             <p className="max-w-xs text-xs leading-relaxed text-slate-200">
               {phase === "title"
-                ? "좌우로 움직여 고양이 구슬을 떨어뜨리고, 같은 고양이끼리 합쳐 왕냥이를 만들어보세요!"
+                ? "좌우로 움직여 고양이 구슬을 떨어뜨리고, 같은 고양이끼리 합쳐 왕냥이를 만들어보세요! 냥이가 빨간 선 위로 올라오면 게임 오버예요."
                 : `최종 점수: ${score}점 · 최고 기록: ${best}점`}
             </p>
             <button

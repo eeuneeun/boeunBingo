@@ -2,10 +2,10 @@ import HomeHeader from "@/components/home/HomeHeader";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "냥 파이프 연결 - 관악구의 보은",
+  title: "냥냥펀치 - 관악구의 보은",
   description:
-    "회전하는 캣타워 파이프를 연결해 고양이부터 츄르 그릇까지 길을 잇는 무료 두뇌 퍼즐 게임.",
-  alternates: { canonical: "https://bingo.io.kr/cat-pipe" },
+    "날아오는 생선과 캔을 타이밍 맞춰 펀치해 코어를 지키는 무료 고양이 아케이드 미니게임.",
+  alternates: { canonical: "https://bingo.io.kr/cat-punch" },
 };
 
 export default function BingoLayout({

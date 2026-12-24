@@ -37,7 +37,17 @@ export type GameMarkId =
   | "firework"
   | "flip"
   | "mirror"
-  | "claw";
+  | "claw"
+  | "punch"
+  | "toss"
+  | "reel"
+  | "elevator"
+  | "sweep"
+  | "marquee"
+  | "laser"
+  | "memory"
+  | "cafedefense"
+  | "shake";
 
 export interface GameInfo {
   id: string;
@@ -407,5 +417,98 @@ export const GAMES: GameInfo[] = [
     tags: ["혼자서", "타이밍", "아케이드", "사운드"],
     status: "live",
     mark: "claw",
+  },
+  {
+    id: "punch",
+    name: "냥냥펀치",
+    href: "/cat-punch",
+    tagline: "펀치존에 들어오는 생선과 캔을 타이밍 맞춰 쳐내세요!",
+    tags: ["혼자서", "타이밍", "아케이드", "콤보"],
+    status: "live",
+    mark: "punch",
+  },
+  {
+    id: "toss",
+    name: "냥 츄르 던지기",
+    href: "/cat-toss",
+    tagline:
+      "포물선을 계산해 움직이는 고양이 바구니에 츄르·붕어빵을 쏙 넣어보세요!",
+    tags: ["혼자서", "조준", "아케이드", "사운드"],
+    status: "live",
+    mark: "toss",
+  },
+  {
+    id: "reel",
+    name: "냥 낚시 대작전",
+    href: "/cat-reel",
+    tagline:
+      "줄이 끊어지지 않게 텐션을 조절하며 황금붕어와 보은 코인을 끌어올리세요!",
+    tags: ["혼자서", "타이밍", "아케이드", "사운드"],
+    status: "live",
+    mark: "reel",
+  },
+  {
+    id: "elevator",
+    name: "냥 엘리베이터",
+    href: "/cat-elevator",
+    tagline: "정원 4마리! 대기 중인 고양이들을 목표 층에 쏙 내려주세요.",
+    tags: ["혼자서", "스케줄링", "아케이드", "사운드"],
+    status: "live",
+    mark: "elevator",
+  },
+  {
+    id: "sweep",
+    name: "냥 빗자루 청소",
+    href: "/cat-sweep",
+    tagline:
+      "빗자루로 털뭉치·낙엽을 쓰레받기 구역으로 몰아넣으세요! (오이·깨진 컵 주의)",
+    tags: ["혼자서", "물리", "아케이드", "사운드"],
+    status: "live",
+    mark: "sweep",
+  },
+  {
+    id: "marquee",
+    name: "냥 야시장 전광판",
+    href: "/cat-marquee",
+    tagline: "3개 레인으로 흐르는 간판 아이콘이 게이트에 겹치는 순간 컷하세요!",
+    tags: ["혼자서", "타이밍", "아케이드", "사운드"],
+    status: "live",
+    mark: "marquee",
+  },
+  {
+    id: "laser",
+    name: "냥냥 레이저 피하기",
+    href: "/cat-laser",
+    tagline: "경고선 뒤 발사되는 레이저를 피하고 근접 스침 점수를 노리세요.",
+    tags: ["회피", "생존", "스침"],
+    status: "live",
+    mark: "laser",
+  },
+  {
+    id: "memory",
+    name: "냥냥 메모리",
+    href: "/cat-memory",
+    tagline: "제한 시간 안에 같은 냥이·간식 카드 6쌍을 모두 뒤집으세요.",
+    tags: ["기억력", "카드", "콤보"],
+    status: "live",
+    mark: "memory",
+  },
+  {
+    id: "defense",
+    name: "냥냥 카페 디펜스",
+    href: "/cat-defense",
+    tagline: "3×3 츄르포탑을 합체하고 펀치존에 들어온 침입자를 직접 쳐내세요.",
+    tags: ["디펜스", "머지", "펀치"],
+    status: "live",
+    mark: "defense",
+  },
+  {
+    id: "shake",
+    name: "냥냥 라떼 셰이크",
+    href: "/cat-shake",
+    tagline: "넘치기 직전까지 셰이커를 흔들어 황금 거품 라떼를 완성하세요!",
+    tags: ["혼자서", "타이밍", "아케이드", "사운드"],
+    status: "live",
+    mark: "shake",
   },
 ];
