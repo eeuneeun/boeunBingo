@@ -439,7 +439,7 @@ export const GAMES: GameInfo[] = [
   },
   {
     id: "reel",
-    name: "냥 낚시 대작전",
+    name: "냥 루어 낚시 대작전",
     href: "/cat-reel",
     tagline:
       "줄이 끊어지지 않게 텐션을 조절하며 황금붕어와 보은 코인을 끌어올리세요!",

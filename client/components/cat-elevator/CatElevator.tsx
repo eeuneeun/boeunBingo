@@ -25,6 +25,7 @@ const FLOORS = [5, 4, 3, 2, 1] as const;
 const MAX_CAPACITY = 4;
 const ROUND_SEC = 55;
 const STORAGE_KEY = "cat_elevator_best_v2";
+const GUIDE_HIDE_KEY = "cat_elevator_hide_guide_v1";
 
 const COAT_STYLE: Record<
   CatCoat,
@@ -135,6 +136,8 @@ function CatIcon({
 
 export default function CatElevator() {
   const [phase, setPhase] = useState<Phase>("title");
+  const [showGuideModal, setShowGuideModal] = useState(true);
+  const [dontShowGuide, setDontShowGuide] = useState(false);
   const [currentFloor, setCurrentFloor] = useState(1);
   const [dir, setDir] = useState<1 | -1>(1);
   const [reservedFloors, setReservedFloors] = useState<number[]>([]);
@@ -159,17 +162,40 @@ export default function CatElevator() {
   const missedRef = useRef(0);
   const nextIdRef = useRef(1);
   const spawnAccRef = useRef(0);
+  const timeLeftRef = useRef(ROUND_SEC);
   const soundOnRef = useRef(true);
   const audioCtxRef = useRef<AudioContext | null>(null);
+  const doorTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) setBest(Number(saved) || 0);
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY);
+      if (saved) setBest(Number(saved) || 0);
+      if (window.localStorage.getItem(GUIDE_HIDE_KEY) === "1") {
+        setDontShowGuide(true);
+        setShowGuideModal(false);
+      }
+    } catch {
+      // 무시
+    }
   }, []);
 
   useEffect(() => {
     soundOnRef.current = soundOn;
   }, [soundOn]);
+
+  useEffect(() => {
+    timeLeftRef.current = timeLeft;
+  }, [timeLeft]);
+
+  useEffect(() => {
+    return () => {
+      if (doorTimerRef.current !== null) {
+        window.clearTimeout(doorTimerRef.current);
+        doorTimerRef.current = null;
+      }
+    };
+  }, []);
 
   const playTone = useCallback(
     (
@@ -261,11 +287,22 @@ export default function CatElevator() {
     [phase, playTone],
   );
 
+  // 수동 문 열기 전용: 예약만 걸어둔다고 자동 하차·탑승·점수 정산이 일어나지 않음
   const openDoorAndExchange = useCallback(
     (fl: number, manual: boolean) => {
+      if (!manual) return;
+
+      if (doorTimerRef.current !== null) {
+        window.clearTimeout(doorTimerRef.current);
+        doorTimerRef.current = null;
+      }
+
       setDoorOpen(true);
       dwellRef.current = 0.75;
-      window.setTimeout(() => setDoorOpen(false), 420);
+      doorTimerRef.current = window.setTimeout(() => {
+        setDoorOpen(false);
+        doorTimerRef.current = null;
+      }, 420);
 
       let list = [...passengersRef.current];
       let dropped = 0;
@@ -309,7 +346,7 @@ export default function CatElevator() {
 
       if (boarded > 0 && dropped === 0) {
         playTone(620, 0.07, "sine", 0.09);
-      } else if (manual && dropped === 0 && boarded === 0) {
+      } else if (dropped === 0 && boarded === 0) {
         playTone(280, 0.05, "sine", 0.06);
       }
 
@@ -323,6 +360,21 @@ export default function CatElevator() {
   );
 
   const startGame = useCallback(() => {
+    try {
+      if (dontShowGuide) {
+        window.localStorage.setItem(GUIDE_HIDE_KEY, "1");
+      } else {
+        window.localStorage.removeItem(GUIDE_HIDE_KEY);
+      }
+    } catch {
+      // 무시
+    }
+
+    if (doorTimerRef.current !== null) {
+      window.clearTimeout(doorTimerRef.current);
+      doorTimerRef.current = null;
+    }
+
     passengersRef.current = [];
     floorRef.current = 1;
     dirRef.current = 1;
@@ -333,7 +385,9 @@ export default function CatElevator() {
     deliveredRef.current = 0;
     missedRef.current = 0;
     spawnAccRef.current = 0;
+    timeLeftRef.current = ROUND_SEC;
 
+    setShowGuideModal(false);
     setPassengers([]);
     setCurrentFloor(1);
     setDir(1);
@@ -350,11 +404,17 @@ export default function CatElevator() {
     spawnCat();
     spawnCat();
     playTone(587.33, 0.09, "triangle", 0.12);
-  }, [playTone, spawnCat]);
+  }, [dontShowGuide, playTone, spawnCat]);
 
-  // 키보드: Space/Enter 문 열기·승하차, 1~5 층 예약, R 재시작
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (showGuideModal) {
+        if (e.key === "Enter" || e.code === "Space") {
+          e.preventDefault();
+          startGame();
+        }
+        return;
+      }
       if ((e.key === "r" || e.key === "R") && phase === "over") {
         e.preventDefault();
         startGame();
@@ -371,30 +431,41 @@ export default function CatElevator() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [phase, openDoorAndExchange, toggleReserveFloor, startGame]);
+  }, [
+    phase,
+    showGuideModal,
+    openDoorAndExchange,
+    toggleReserveFloor,
+    startGame,
+  ]);
 
-  // 타이머
   useEffect(() => {
     if (phase !== "play") return;
     const id = window.setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
           window.clearInterval(id);
+          timeLeftRef.current = 0;
           setBest((cur) => {
             const next = Math.max(cur, scoreRef.current);
-            localStorage.setItem(STORAGE_KEY, String(next));
+            try {
+              window.localStorage.setItem(STORAGE_KEY, String(next));
+            } catch {
+              // 무시
+            }
             return next;
           });
           setPhase("over");
           return 0;
         }
-        return prev - 1;
+        const next = prev - 1;
+        timeLeftRef.current = next;
+        return next;
       });
     }, 1000);
     return () => window.clearInterval(id);
   }, [phase]);
 
-  // 자동 운행 + 스폰 + 인내심 루프
   useEffect(() => {
     if (phase !== "play") return;
     let raf = 0;
@@ -405,7 +476,8 @@ export default function CatElevator() {
       last = now;
 
       spawnAccRef.current += dt;
-      const interval = Math.max(2.1, 3.6 - (ROUND_SEC - timeLeft) * 0.025);
+      const elapsed = ROUND_SEC - timeLeftRef.current;
+      const interval = Math.max(2.1, 3.6 - elapsed * 0.025);
       if (spawnAccRef.current >= interval) {
         spawnAccRef.current = 0;
         spawnCat();
@@ -430,19 +502,14 @@ export default function CatElevator() {
           floorRef.current = nextFloor;
           setCurrentFloor(nextFloor);
 
-          const hasDrop = passengersRef.current.some(
-            (p) => p.state === "riding" && p.targetFloor === nextFloor,
-          );
-          const hasBoard =
-            passengersRef.current.some(
-              (p) => p.state === "waiting" && p.fromFloor === nextFloor,
-            ) &&
-            passengersRef.current.filter((p) => p.state === "riding").length <
-              MAX_CAPACITY;
           const isReserved = reservedRef.current.includes(nextFloor);
-
-          if (hasDrop || hasBoard || isReserved) {
-            openDoorAndExchange(nextFloor, false);
+          if (isReserved) {
+            dwellRef.current = 0.65;
+            reservedRef.current = reservedRef.current.filter(
+              (x) => x !== nextFloor,
+            );
+            setReservedFloors(reservedRef.current);
+            playTone(440, 0.05, "sine", 0.06);
           }
         }
       }
@@ -478,7 +545,7 @@ export default function CatElevator() {
 
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [phase, timeLeft, spawnCat, openDoorAndExchange, playTone, pushPopup]);
+  }, [phase, spawnCat, playTone, pushPopup]);
 
   const riding = passengers.filter((p) => p.state === "riding");
 
@@ -491,19 +558,28 @@ export default function CatElevator() {
         <span className="text-xs font-extrabold text-slate-600">
           {dir === 1 ? "▲" : "▼"} 탑승 {riding.length}/{MAX_CAPACITY}
         </span>
-        <button
-          type="button"
-          onClick={() => setSoundOn((p) => !p)}
-          className="rounded-lg bg-indigo-100 px-2 py-1 text-xs font-extrabold text-slate-700"
-        >
-          {soundOn ? "소리 ON" : "소리 OFF"}
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => setShowGuideModal(true)}
+            className="rounded-lg bg-slate-100 px-2 py-1 text-xs font-extrabold text-slate-700 hover:bg-slate-200"
+          >
+            방법
+          </button>
+          <button
+            type="button"
+            onClick={() => setSoundOn((p) => !p)}
+            className="rounded-lg bg-indigo-100 px-2 py-1 text-xs font-extrabold text-slate-700"
+          >
+            {soundOn ? "소리 ON" : "소리 OFF"}
+          </button>
+        </div>
       </div>
 
       {/* 한 줄 룰 안내 */}
       <div className="w-full max-w-[390px] rounded-xl bg-indigo-950/90 px-3 py-1.5 text-[11px] font-bold text-indigo-100">
-        자동 왕복 · 층 클릭(1~5)으로 예약 정차 · 문 열기로 하차(+120) &
-        탑승(최대 4마리)
+        층 예약(1~5)은 정차 예고만 · 도착 시 문 열기(Space)로 하차(+120) &amp;
+        탑승
       </div>
 
       {/* 빌딩 */}
@@ -521,7 +597,7 @@ export default function CatElevator() {
               <div
                 key={fl}
                 onClick={() => toggleReserveFloor(fl)}
-                className={`relative flex h-[66px] items-center gap-2 px-2.5 cursor-pointer transition-colors ${
+                className={`relative flex h-[66px] cursor-pointer items-center gap-2 px-2.5 transition-colors ${
                   isReserved
                     ? "bg-amber-50"
                     : "bg-gradient-to-r from-indigo-50/40 to-white"
@@ -577,7 +653,7 @@ export default function CatElevator() {
                 {popHere.map((pop) => (
                   <span
                     key={pop.id}
-                    className={`pointer-events-none absolute right-3 top-1.5 rounded-full px-2 py-0.5 text-xs font-black text-white shadow-sm ${
+                    className={`pointer-events-none absolute top-1.5 right-3 rounded-full px-2 py-0.5 text-xs font-black text-white shadow-sm ${
                       pop.good ? "bg-emerald-500" : "bg-rose-500"
                     }`}
                   >
@@ -589,22 +665,19 @@ export default function CatElevator() {
           })}
         </div>
 
-        {phase !== "play" && (
+        {phase === "over" && (
           <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-slate-950/82 p-5 text-center text-white backdrop-blur-[2px]">
-            <div className="text-xl font-black">
-              {phase === "title" ? "냥 엘리베이터" : "운행 종료!"}
-            </div>
+            <div className="text-xl font-black">운행 종료!</div>
             <p className="max-w-xs text-xs leading-relaxed text-slate-200">
-              {phase === "title"
-                ? "엘리베이터는 1~5층을 자동 왕복합니다. 층을 클릭해 예약하거나 Space·버튼으로 문을 열어 고양이들을 목표 층에 내려주세요!"
-                : `최종 ${score}점 · 하차 ${delivered}마리 · 이탈 ${missed}마리 · 최고 ${Math.max(best, score)}점`}
+              최종 {score}점 · 하차 {delivered}마리 · 이탈 {missed}마리 · 최고{" "}
+              {Math.max(best, score)}점
             </p>
             <button
               type="button"
               onClick={startGame}
               className="rounded-2xl bg-amber-400 px-6 py-3 text-sm font-black text-slate-950 shadow-md hover:bg-amber-300 touch-manipulation"
             >
-              {phase === "title" ? "▶ 운행 시작" : "↻ 다시 도전 (R)"}
+              ↻ 다시 도전 (R)
             </button>
           </div>
         )}
@@ -641,6 +714,60 @@ export default function CatElevator() {
           })}
         </div>
       </div>
+
+      {/* 시작 전 게임 방법 팝업 */}
+      {showGuideModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-xs"
+        >
+          <div className="w-full max-w-sm rounded-3xl border border-indigo-200 bg-white p-5 text-slate-900 shadow-2xl">
+            <span className="inline-block rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-black text-indigo-700">
+              시작 전 안내
+            </span>
+            <h2 className="mt-2 text-xl font-black">냥 엘리베이터 게임 방법</h2>
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+              엘리베이터는 1~5층을 자동 왕복합니다.{" "}
+              <strong>예약은 정차 예고</strong>일 뿐이고,{" "}
+              <strong>직접 문을 열어야</strong> 승하차와 점수가 반영됩니다.
+            </p>
+
+            <ul className="mt-3 space-y-2 rounded-2xl bg-indigo-50/80 p-3 text-xs font-semibold text-slate-800">
+              <li>
+                • <strong>예약 정차 (층 클릭 / 1~5):</strong> 도착 시 0.65초
+                멈춰 문 열기 타이밍을 확보합니다. (점수 없음)
+              </li>
+              <li>
+                • <strong>승하차 실행 (문 열기 / Space):</strong> 목표 층에
+                도착한 고양이 하차(+120) 및 탑승(최대 4마리)을 정산합니다.
+              </li>
+              <li>
+                • <strong>인내심 관리:</strong> 게이지가 0이 되면 고양이가
+                이탈합니다.
+              </li>
+            </ul>
+
+            <label className="mt-4 flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-600">
+              <input
+                type="checkbox"
+                checked={dontShowGuide}
+                onChange={(e) => setDontShowGuide(e.target.checked)}
+                className="h-4 w-4 accent-indigo-600"
+              />
+              <span>다음부터 시작 시 자동으로 닫기</span>
+            </label>
+
+            <button
+              type="button"
+              onClick={startGame}
+              className="mt-4 w-full rounded-2xl bg-amber-400 py-3 text-sm font-black text-slate-950 shadow-md hover:bg-amber-300 touch-manipulation"
+            >
+              ▶ 운행 시작
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

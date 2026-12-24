@@ -3,16 +3,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 type Phase = "title" | "play" | "over";
-type ReelState = "idle" | "cast" | "hooked" | "reeling";
+type ReelState = "idle" | "cast" | "snagged" | "reeling" | "broken";
 type CatchKind = "gold_fish" | "mackerel" | "coin" | "boot" | "cucumber";
 
 type FishItem = {
   id: number;
   kind: CatchKind;
-  x: number; // 0 ~ 360
-  y: number; // 118 ~ 310
+  x: number;
+  y: number;
   vx: number;
-  weight: number; // 텐션 상승량
+  weight: number;
   points: number;
   size: number;
 };
@@ -22,7 +22,9 @@ const H = 340;
 const BOAT_X = 72;
 const WATER_Y = 104;
 const ROUND_SEC = 45;
+const HOOK_REACTION_SEC = 2.2;
 const STORAGE_KEY = "cat_reel_best";
+const GUIDE_HIDE_KEY = "cat_reel_hide_guide_v1";
 
 const SPECS: Record<
   CatchKind,
@@ -157,38 +159,66 @@ function FishGraphic({ item }: { item: FishItem }) {
 
 export default function CatReel() {
   const [phase, setPhase] = useState<Phase>("title");
+  const [showGuideModal, setShowGuideModal] = useState(true);
+  const [dontShowGuide, setDontShowGuide] = useState(false);
   const [reelState, setReelState] = useState<ReelState>("idle");
+  const [hookedKind, setHookedKind] = useState<CatchKind | null>(null);
+  const [hookTimerRatio, setHookTimerRatio] = useState(1);
   const [lureX, setLureX] = useState(235);
   const [lureY, setLureY] = useState(195);
-  const [tension, setTension] = useState(12); // 0 ~ 100
+  const [tension, setTension] = useState(12);
   const [fishList, setFishList] = useState<FishItem[]>(() => createFishPool());
   const [score, setScore] = useState(0);
   const [best, setBest] = useState(0);
   const [caughtCount, setCaughtCount] = useState(0);
+  const [combo, setCombo] = useState(0);
   const [timeLeft, setTimeLeft] = useState(ROUND_SEC);
   const [banner, setBanner] = useState<string | null>(null);
   const [soundOn, setSoundOn] = useState(true);
 
   const holdingRef = useRef(false);
+  const hasPulledHookRef = useRef(false);
+  const hookDeadlineRef = useRef(0);
   const stateRef = useRef<ReelState>("idle");
   const lureRef = useRef({ x: 235, y: 195 });
   const hookedIdRef = useRef<number | null>(null);
+  const snagPullsRef = useRef(0);
+  const brokenUntilRef = useRef(0);
   const fishRef = useRef<FishItem[]>(createFishPool());
   const tensionRef = useRef(12);
   const scoreRef = useRef(0);
   const caughtRef = useRef(0);
+  const comboRef = useRef(0);
   const nextIdRef = useRef(100);
   const soundOnRef = useRef(true);
   const audioCtxRef = useRef<AudioContext | null>(null);
+  const bannerTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) setBest(Number(saved) || 0);
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY);
+      if (saved) setBest(Number(saved) || 0);
+      if (window.localStorage.getItem(GUIDE_HIDE_KEY) === "1") {
+        setDontShowGuide(true);
+        setShowGuideModal(false);
+      }
+    } catch {
+      // 무시
+    }
   }, []);
 
   useEffect(() => {
     soundOnRef.current = soundOn;
   }, [soundOn]);
+
+  useEffect(() => {
+    return () => {
+      if (bannerTimerRef.current !== null) {
+        window.clearTimeout(bannerTimerRef.current);
+        bannerTimerRef.current = null;
+      }
+    };
+  }, []);
 
   const playTone = useCallback(
     (
@@ -230,17 +260,25 @@ export default function CatReel() {
   );
 
   const showBanner = useCallback((text: string) => {
+    if (bannerTimerRef.current !== null) {
+      window.clearTimeout(bannerTimerRef.current);
+    }
     setBanner(text);
-    window.setTimeout(() => {
-      setBanner((prev) => (prev === text ? null : prev));
-    }, 900);
+    bannerTimerRef.current = window.setTimeout(() => {
+      setBanner(null);
+      bannerTimerRef.current = null;
+    }, 950);
   }, []);
 
   const finishGame = useCallback(() => {
     holdingRef.current = false;
     setBest((cur) => {
       const next = Math.max(cur, scoreRef.current);
-      localStorage.setItem(STORAGE_KEY, String(next));
+      try {
+        window.localStorage.setItem(STORAGE_KEY, String(next));
+      } catch {
+        // 무시
+      }
       return next;
     });
     setPhase("over");
@@ -248,31 +286,112 @@ export default function CatReel() {
   }, [playTone]);
 
   const startGame = useCallback(() => {
+    try {
+      if (dontShowGuide) {
+        window.localStorage.setItem(GUIDE_HIDE_KEY, "1");
+      } else {
+        window.localStorage.removeItem(GUIDE_HIDE_KEY);
+      }
+    } catch {
+      // 무시
+    }
+
     const pool = createFishPool();
     fishRef.current = pool;
-    lureRef.current = { x: 245, y: 170 };
+    lureRef.current = { x: 245, y: 155 };
     hookedIdRef.current = null;
+    hasPulledHookRef.current = false;
+    hookDeadlineRef.current = 0;
+    snagPullsRef.current = 0;
+    brokenUntilRef.current = 0;
     tensionRef.current = 10;
     scoreRef.current = 0;
     caughtRef.current = 0;
+    comboRef.current = 0;
     stateRef.current = "cast";
 
+    setShowGuideModal(false);
     setFishList(pool);
+    setHookedKind(null);
+    setHookTimerRatio(1);
     setLureX(245);
-    setLureY(170);
+    setLureY(155);
     setTension(10);
     setScore(0);
     setCaughtCount(0);
+    setCombo(0);
     setTimeLeft(ROUND_SEC);
     setReelState("cast");
     setBanner(null);
     setPhase("play");
     playTone(620, 0.09, "triangle", 0.12);
-  }, [playTone]);
+  }, [dontShowGuide, playTone]);
 
-  // 키보드 조작 (Space / Enter 감기, R 재시작)
+  const castAgainFromSnag = useCallback(() => {
+    if (phase !== "play" || stateRef.current !== "snagged") return;
+    snagPullsRef.current += 1;
+    tensionRef.current = Math.min(100, tensionRef.current + 14);
+    if (tensionRef.current >= 100) {
+      holdingRef.current = false;
+      hookedIdRef.current = null;
+      setHookedKind(null);
+      brokenUntilRef.current = performance.now() + 1200;
+      stateRef.current = "broken";
+      setReelState("broken");
+      comboRef.current = 0;
+      setCombo(0);
+      scoreRef.current = Math.max(0, scoreRef.current - 60);
+      setScore(scoreRef.current);
+      showBanner("줄 끊어짐! -60점");
+      playTone(150, 0.22, "sawtooth", 0.13);
+      return;
+    }
+
+    if (snagPullsRef.current >= 2) {
+      snagPullsRef.current = 0;
+      lureRef.current = { x: 240, y: 145 };
+      stateRef.current = "cast";
+      setReelState("cast");
+      showBanner("바닥 탈출! 재투척");
+      playTone(680, 0.08, "triangle", 0.1);
+    } else {
+      showBanner("한 번 더 당겨서 빼내세요!");
+      playTone(420, 0.06, "sine", 0.08);
+    }
+  }, [phase, playTone, showBanner]);
+
+  const discardHookedTrash = useCallback(() => {
+    if (phase !== "play") return;
+    const hooked = fishRef.current.find((f) => f.id === hookedIdRef.current);
+    const isTrash = hooked?.kind === "boot" || hooked?.kind === "cucumber";
+    if (!hooked || !isTrash) {
+      showBanner("오이나 장화가 걸렸을 때만 버릴 수 있어요!");
+      return;
+    }
+
+    fishRef.current = fishRef.current.filter((f) => f.id !== hooked.id);
+    hookedIdRef.current = null;
+    hasPulledHookRef.current = false;
+    setHookedKind(null);
+    tensionRef.current = Math.max(5, tensionRef.current - 28);
+    lureRef.current = { x: 245, y: 150 };
+    stateRef.current = "cast";
+    setReelState("cast");
+    scoreRef.current += 15;
+    setScore(scoreRef.current);
+    showBanner("쓰레기 투척! +15점");
+    playTone(540, 0.08, "triangle", 0.1);
+  }, [phase, playTone, showBanner]);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (showGuideModal) {
+        if (e.key === "Enter" || e.code === "Space") {
+          e.preventDefault();
+          startGame();
+        }
+        return;
+      }
       if ((e.key === "r" || e.key === "R") && phase === "over") {
         e.preventDefault();
         startGame();
@@ -281,7 +400,18 @@ export default function CatReel() {
       if (phase !== "play") return;
       if (e.code === "Space" || e.key === "Enter") {
         e.preventDefault();
-        holdingRef.current = true;
+        if (stateRef.current === "snagged") {
+          castAgainFromSnag();
+        } else if (stateRef.current === "reeling") {
+          holdingRef.current = true;
+          hasPulledHookRef.current = true;
+        }
+      } else if (e.key === "x" || e.key === "X" || e.key === "Backspace") {
+        e.preventDefault();
+        discardHookedTrash();
+      } else if (e.key === "d" || e.key === "D") {
+        e.preventDefault();
+        castAgainFromSnag();
       }
     };
     const onKeyUp = (e: KeyboardEvent) => {
@@ -295,9 +425,8 @@ export default function CatReel() {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
     };
-  }, [phase, startGame]);
+  }, [phase, showGuideModal, startGame, castAgainFromSnag, discardHookedTrash]);
 
-  // 타이머
   useEffect(() => {
     if (phase !== "play") return;
     const id = window.setInterval(() => {
@@ -313,7 +442,6 @@ export default function CatReel() {
     return () => window.clearInterval(id);
   }, [phase, finishGame]);
 
-  // 메인 낚시 루프
   useEffect(() => {
     if (phase !== "play") return;
     let raf = 0;
@@ -323,7 +451,6 @@ export default function CatReel() {
       const dt = Math.min(0.04, (now - last) / 1000);
       last = now;
 
-      // 물고기 헤엄
       const nextFish = fishRef.current.map((f) => {
         if (f.id === hookedIdRef.current) return f;
         let nx = f.x + f.vx * dt;
@@ -339,27 +466,85 @@ export default function CatReel() {
       });
       fishRef.current = nextFish;
 
-      const curState = stateRef.current;
+      let curState = stateRef.current;
       const lure = { ...lureRef.current };
 
-      if (curState === "cast") {
-        // 미끼가 천천히 하강하며 좌우 스캔
-        lure.y = Math.min(H - 36, lure.y + 42 * dt);
+      if (curState === "broken") {
+        tensionRef.current = Math.max(0, tensionRef.current - 55 * dt);
+        lure.y = Math.max(WATER_Y + 14, lure.y - 120 * dt);
+        if (now >= brokenUntilRef.current) {
+          curState = "cast";
+          stateRef.current = "cast";
+          setReelState("cast");
+          lure.x = 240;
+          lure.y = 148;
+          tensionRef.current = 12;
+        }
+      } else if (curState === "cast") {
+        lure.y = lure.y + 48 * dt;
         lure.x = 215 + Math.sin(now * 0.002) * 85;
 
-        const hit = nextFish.find(
-          (f) => Math.hypot(f.x - lure.x, f.y - lure.y) <= f.size + 12,
-        );
-        if (hit) {
-          hookedIdRef.current = hit.id;
-          stateRef.current = "reeling";
-          setReelState("reeling");
-          showBanner("입질! 릴을 감으세요");
-          playTone(740, 0.09, "triangle", 0.12);
+        if (lure.y >= H - 28) {
+          lure.y = H - 28;
+          snagPullsRef.current = 0;
+          stateRef.current = "snagged";
+          setReelState("snagged");
+          showBanner("바닥 걸림! 빼내기(D)로 탈출");
+        } else {
+          const hit = nextFish.find(
+            (f) => Math.hypot(f.x - lure.x, f.y - lure.y) <= f.size + 13,
+          );
+          if (hit) {
+            hookedIdRef.current = hit.id;
+            hasPulledHookRef.current = false;
+            hookDeadlineRef.current = now + HOOK_REACTION_SEC * 1000;
+            setHookedKind(hit.kind);
+            setHookTimerRatio(1);
+            stateRef.current = "reeling";
+            setReelState("reeling");
+            showBanner("입질! 2.2초 안에 당기세요!");
+            playTone(740, 0.09, "triangle", 0.12);
+          }
         }
       } else if (curState === "reeling") {
         const hooked = nextFish.find((f) => f.id === hookedIdRef.current);
         const weight = hooked ? hooked.weight : 24;
+
+        if (!hasPulledHookRef.current) {
+          const remain = Math.max(0, hookDeadlineRef.current - now);
+          setHookTimerRatio(remain / (HOOK_REACTION_SEC * 1000));
+
+          if (now >= hookDeadlineRef.current) {
+            // 입질 후 당기지 않으면 줄 끊고 도망
+            holdingRef.current = false;
+            if (hooked) {
+              fishRef.current = fishRef.current.filter(
+                (f) => f.id !== hooked.id,
+              );
+            }
+            hookedIdRef.current = null;
+            hasPulledHookRef.current = false;
+            setHookedKind(null);
+            setHookTimerRatio(0);
+            brokenUntilRef.current = now + 1100;
+            stateRef.current = "broken";
+            setReelState("broken");
+            comboRef.current = 0;
+            setCombo(0);
+            scoreRef.current = Math.max(0, scoreRef.current - 25);
+            setScore(scoreRef.current);
+            showBanner("놓쳤어요! 줄 끊고 도망 (-25점)");
+            playTone(170, 0.2, "sawtooth", 0.12);
+            lureRef.current = lure;
+            setLureX(lure.x);
+            setLureY(lure.y);
+            setFishList(fishRef.current);
+            raf = requestAnimationFrame(tick);
+            return;
+          }
+        } else {
+          setHookTimerRatio(1);
+        }
 
         if (holdingRef.current) {
           const pullSpeed = Math.max(46, 128 - weight * 1.15);
@@ -368,12 +553,11 @@ export default function CatReel() {
           lure.y -= pullSpeed * dt;
           tensionRef.current = Math.min(
             100,
-            tensionRef.current + (weight * 1.55 + 16) * dt,
+            tensionRef.current + (weight * 1.65 + 18) * dt,
           );
         } else {
-          // 힘을 풀면 텐션이 빠지고 살짝 밀려남
           tensionRef.current = Math.max(0, tensionRef.current - 44 * dt);
-          lure.y = Math.min(H - 36, lure.y + 18 * dt);
+          lure.y = Math.min(H - 28, lure.y + 18 * dt);
         }
 
         if (hooked) {
@@ -381,29 +565,48 @@ export default function CatReel() {
           hooked.y = lure.y;
         }
 
-        // 텐션 100% 도달 시 줄 끊어짐
         if (tensionRef.current >= 100) {
+          holdingRef.current = false;
           hookedIdRef.current = null;
-          tensionRef.current = 18;
-          stateRef.current = "cast";
-          setReelState("cast");
-          showBanner("줄 끊어짐!");
-          playTone(150, 0.2, "sawtooth", 0.12);
+          hasPulledHookRef.current = false;
+          setHookedKind(null);
+          brokenUntilRef.current = now + 1200;
+          stateRef.current = "broken";
+          setReelState("broken");
+          comboRef.current = 0;
+          setCombo(0);
+          scoreRef.current = Math.max(0, scoreRef.current - 60);
+          setScore(scoreRef.current);
+          showBanner("줄 끊어짐! -60점");
+          playTone(150, 0.22, "sawtooth", 0.13);
         } else if (lure.y <= WATER_Y + 6) {
-          // 수면 도달 -> 정산
           if (hooked) {
-            const nextScore = Math.max(0, scoreRef.current + hooked.points);
-            scoreRef.current = nextScore;
-            setScore(nextScore);
-            if (hooked.points > 0) {
+            const isTrash =
+              hooked.kind === "boot" || hooked.kind === "cucumber";
+            if (isTrash) {
+              comboRef.current = 0;
+              setCombo(0);
+            } else {
+              comboRef.current += 1;
+              setCombo(comboRef.current);
               caughtRef.current += 1;
               setCaughtCount(caughtRef.current);
-              showBanner(`+${hooked.points}`);
-              playTone(960, 0.11, "sine", 0.13);
-            } else {
-              showBanner(`${hooked.points}`);
-              playTone(190, 0.14, "sawtooth", 0.1);
             }
+            const comboBonus = isTrash
+              ? 0
+              : Math.floor(
+                  hooked.points * Math.min(0.5, comboRef.current * 0.08),
+                );
+            const delta = hooked.points + comboBonus;
+            scoreRef.current = Math.max(0, scoreRef.current + delta);
+            setScore(scoreRef.current);
+            showBanner(delta >= 0 ? `+${delta}` : `${delta}`);
+            playTone(
+              delta >= 0 ? 960 : 190,
+              0.12,
+              delta >= 0 ? "sine" : "sawtooth",
+              0.12,
+            );
             fishRef.current = fishRef.current.filter((f) => f.id !== hooked.id);
           }
 
@@ -433,6 +636,8 @@ export default function CatReel() {
           }
 
           hookedIdRef.current = null;
+          hasPulledHookRef.current = false;
+          setHookedKind(null);
           tensionRef.current = 8;
           lure.x = 245;
           lure.y = 155;
@@ -461,23 +666,35 @@ export default function CatReel() {
         ? "bg-amber-400"
         : "bg-emerald-500";
 
+  const canDiscard =
+    phase === "play" && (hookedKind === "boot" || hookedKind === "cucumber");
+
   return (
-    <div className="flex w-full h-[calc(100dvh-80px)] flex-col items-center justify-center gap-2.5 overflow-hidden bg-sky-50/70 px-3 select-none">
-      {/* HUD */}
+    <div className="flex h-[calc(100dvh-80px)] w-full flex-col items-center gap-2 overflow-hidden bg-sky-50/70 px-3 select-none">
       <div className="flex w-full max-w-[400px] items-center justify-between rounded-2xl bg-white px-3.5 py-2 text-sm font-bold text-slate-800 shadow-xs ring-1 ring-sky-200">
         <span>⏱ {timeLeft}s</span>
         <span className="text-base font-black text-indigo-600">{score}점</span>
-        <span>최고 {Math.max(best, score)}</span>
-        <button
-          type="button"
-          onClick={() => setSoundOn((p) => !p)}
-          className="rounded-lg bg-sky-100 px-2 py-1 text-xs font-extrabold text-slate-700"
-        >
-          {soundOn ? "소리 ON" : "소리 OFF"}
-        </button>
+        <span>
+          {combo >= 2 ? `🔥${combo}` : `최고 ${Math.max(best, score)}`}
+        </span>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => setShowGuideModal(true)}
+            className="rounded-lg bg-slate-100 px-2 py-1 text-xs font-extrabold text-slate-700 hover:bg-slate-200"
+          >
+            규칙
+          </button>
+          <button
+            type="button"
+            onClick={() => setSoundOn((p) => !p)}
+            className="rounded-lg bg-sky-100 px-2 py-1 text-xs font-extrabold text-slate-700"
+          >
+            {soundOn ? "소리 ON" : "소리 OFF"}
+          </button>
+        </div>
       </div>
 
-      {/* 텐션 게이지 */}
       <div className="flex w-full max-w-[400px] items-center gap-2.5 rounded-2xl bg-white px-3.5 py-2 text-xs font-black text-slate-700 ring-1 ring-sky-200">
         <span className="shrink-0">텐션 {tension}%</span>
         <div className="h-3 flex-1 overflow-hidden rounded-full bg-slate-200">
@@ -488,10 +705,8 @@ export default function CatReel() {
         </div>
       </div>
 
-      {/* 중앙 낚시 스테이지 */}
       <div className="relative w-full max-w-[400px] overflow-hidden rounded-3xl border-2 border-slate-900/15 bg-gradient-to-b from-sky-100 via-cyan-500 to-blue-900 shadow-lg">
         <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full">
-          {/* 수면 라인 */}
           <rect
             x="0"
             y={WATER_Y}
@@ -509,7 +724,6 @@ export default function CatReel() {
             strokeWidth="3"
           />
 
-          {/* 보트 & 낚시 고양이 */}
           <g transform={`translate(${BOAT_X}, ${WATER_Y - 12})`}>
             <path
               d="M-36 0 H36 L24 16 H-24 Z"
@@ -549,22 +763,26 @@ export default function CatReel() {
             />
           </g>
 
-          {/* 낚싯줄 */}
           <line
             x1={BOAT_X + 46}
             y1={WATER_Y - 50}
             x2={lureX}
             y2={lureY}
-            stroke={tension >= 78 ? "#FDA4AF" : "#F8FAFC"}
+            stroke={
+              reelState === "broken"
+                ? "#FB7185"
+                : tension >= 78
+                  ? "#FDA4AF"
+                  : "#F8FAFC"
+            }
+            strokeDasharray={reelState === "broken" ? "6 5" : undefined}
             strokeWidth={tension >= 78 ? "2.4" : "1.6"}
           />
 
-          {/* 물고기/경품 */}
           {fishList.map((item) => (
             <FishGraphic key={item.id} item={item} />
           ))}
 
-          {/* 미끼 */}
           <circle
             cx={lureX}
             cy={lureY}
@@ -575,52 +793,143 @@ export default function CatReel() {
           />
         </svg>
 
+        {reelState === "reeling" &&
+          !hasPulledHookRef.current &&
+          phase === "play" && (
+            <div className="pointer-events-none absolute top-11 left-1/2 w-40 -translate-x-1/2 overflow-hidden rounded-full bg-slate-950/75 p-0.5">
+              <div
+                className="h-1.5 rounded-full bg-amber-300 transition-[width] duration-75"
+                style={{ width: `${Math.round(hookTimerRatio * 100)}%` }}
+              />
+            </div>
+          )}
+
         {banner && phase === "play" && (
           <div className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 rounded-full bg-slate-950/80 px-4 py-1 text-xs font-black text-amber-300 shadow-sm">
             {banner}
           </div>
         )}
 
-        {phase !== "play" && (
+        {phase === "over" && (
           <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-slate-950/78 p-5 text-center text-white backdrop-blur-[2px]">
-            <div className="text-xl font-black">
-              {phase === "title" ? "냥 낚시 대작전" : "출항 종료!"}
-            </div>
+            <div className="text-xl font-black">출항 종료!</div>
             <p className="max-w-xs text-xs leading-relaxed text-slate-200">
-              {phase === "title"
-                ? "입질이 오면 Space 또는 버튼을 꾹 눌러 끌어올리세요! 텐션 100%가 되면 줄이 끊어집니다."
-                : `최종 ${score}점 · 낚음 ${caughtCount}마리 · 최고 ${Math.max(best, score)}점`}
+              최종 {score}점 · 낚음 {caughtCount}마리 · 최고{" "}
+              {Math.max(best, score)}점
             </p>
             <button
               type="button"
               onClick={startGame}
               className="rounded-2xl bg-amber-400 px-6 py-3 text-sm font-black text-slate-950 shadow-md hover:bg-amber-300 touch-manipulation"
             >
-              {phase === "title" ? "▶ 낚시 시작" : "↻ 다시 도전 (R)"}
+              ↻ 다시 도전 (R)
             </button>
           </div>
         )}
       </div>
 
-      {/* 하단 홀드 버튼 */}
-      <button
-        type="button"
-        disabled={phase !== "play"}
-        onPointerDown={() => {
-          holdingRef.current = true;
-        }}
-        onPointerUp={() => {
-          holdingRef.current = false;
-        }}
-        onPointerLeave={() => {
-          holdingRef.current = false;
-        }}
-        className="w-full max-w-[400px] rounded-2xl border-2 border-indigo-700 bg-indigo-600 py-3.5 text-base font-black text-white shadow-sm transition active:scale-95 disabled:opacity-50 touch-manipulation"
-      >
-        {reelState === "reeling"
-          ? "🎣 꾹 눌러서 감기! (Space)"
-          : "⏳ 입질 대기 중..."}
-      </button>
+      <div className="grid w-full max-w-[400px] grid-cols-5 gap-1.5">
+        <button
+          type="button"
+          disabled={
+            phase !== "play" ||
+            reelState === "broken" ||
+            reelState === "snagged"
+          }
+          onPointerDown={() => {
+            if (stateRef.current === "reeling") {
+              holdingRef.current = true;
+              hasPulledHookRef.current = true;
+            }
+          }}
+          onPointerUp={() => {
+            holdingRef.current = false;
+          }}
+          onPointerLeave={() => {
+            holdingRef.current = false;
+          }}
+          className="col-span-3 rounded-2xl border-2 border-indigo-700 bg-indigo-600 py-3 text-sm font-black text-white shadow-sm transition active:scale-95 disabled:opacity-50 touch-manipulation"
+        >
+          {reelState === "broken"
+            ? "💥 줄 복구 중..."
+            : reelState === "reeling"
+              ? "🎣 꾹 눌러 감기 (Space)"
+              : "⏳ 입질 대기 중"}
+        </button>
+
+        <button
+          type="button"
+          disabled={phase !== "play" || reelState !== "snagged"}
+          onClick={castAgainFromSnag}
+          className="rounded-2xl border border-sky-600 bg-sky-500 py-3 text-xs font-black text-white active:scale-95 disabled:opacity-40 touch-manipulation"
+        >
+          빼내기 (D)
+        </button>
+
+        <button
+          type="button"
+          disabled={!canDiscard}
+          onClick={discardHookedTrash}
+          className="rounded-2xl border border-amber-500 bg-amber-400 py-3 text-xs font-black text-slate-950 active:scale-95 disabled:opacity-40 touch-manipulation"
+        >
+          버리기 (X)
+        </button>
+      </div>
+
+      {showGuideModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-xs"
+        >
+          <div className="w-full max-w-sm rounded-3xl border border-sky-200 bg-white p-5 text-slate-900 shadow-2xl">
+            <span className="inline-block rounded-full bg-sky-100 px-2.5 py-0.5 text-[11px] font-black text-sky-800">
+              게임 규칙
+            </span>
+            <h2 className="mt-2 text-xl font-black">냥 루어 낚시 대작전</h2>
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+              입질이 오면 <strong>2.2초 안에 Space·버튼</strong>을 꾹 눌러
+              끌어올리세요.
+            </p>
+
+            <ul className="mt-3 space-y-2 rounded-2xl bg-sky-50 p-3 text-xs font-semibold text-slate-800">
+              <li>
+                • <strong>입질 반응 실패:</strong> 2.2초 내 당기지 않으면 줄을
+                끊고 도망(-25점)갑니다.
+              </li>
+              <li>
+                • <strong>텐션 100% 패널티:</strong> 줄이 끊어지며{" "}
+                <strong>-60점</strong>, 콤보 초기화, 1.2초 복구 대기.
+              </li>
+              <li>
+                • <strong>빼내기 (D):</strong> 바닥 걸림 시 2회 눌러 재투척.
+              </li>
+              <li>
+                • <strong>버리기 (X):</strong> 오이·장화 투척 시 +15점 &amp;
+                텐션 완화.
+              </li>
+            </ul>
+
+            <label className="mt-4 flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-600">
+              <input
+                type="checkbox"
+                checked={dontShowGuide}
+                onChange={(e) => setDontShowGuide(e.target.checked)}
+                className="h-4 w-4 accent-indigo-600"
+              />
+              <span>다음부터 시작 시 자동으로 닫기</span>
+            </label>
+
+            <button
+              type="button"
+              onClick={startGame}
+              className="mt-4 w-full rounded-2xl bg-amber-400 py-3 text-sm font-black text-slate-950 shadow-md hover:bg-amber-300 touch-manipulation"
+            >
+              ▶ 낚시 시작
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
