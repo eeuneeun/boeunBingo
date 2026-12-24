@@ -41,22 +41,22 @@ function deltaDir(dir: number): [number, number] {
 
 function buildDeterministicBoard(): PipeTile[] {
   const layout: { kind: PipeKind; rot: number; locked?: boolean }[] = [
-    { kind: "source", rot: 0, locked: true }, // (0,0) -> E(1)
-    { kind: "elbow", rot: 2 }, // (0,1)
-    { kind: "straight", rot: 1 }, // (0,2)
-    { kind: "elbow", rot: 3 }, // (0,3)
-    { kind: "elbow", rot: 0 }, // (1,0)
-    { kind: "tee", rot: 1 }, // (1,1)
-    { kind: "elbow", rot: 2 }, // (1,2)
-    { kind: "straight", rot: 0 }, // (1,3)
-    { kind: "straight", rot: 0 }, // (2,0)
-    { kind: "elbow", rot: 1 }, // (2,1)
-    { kind: "tee", rot: 3 }, // (2,2)
-    { kind: "elbow", rot: 0 }, // (2,3)
-    { kind: "elbow", rot: 1 }, // (3,0)
-    { kind: "straight", rot: 1 }, // (3,1)
-    { kind: "elbow", rot: 3 }, // (3,2)
-    { kind: "goal", rot: 0, locked: true }, // (3,3) <- W(3)
+    { kind: "source", rot: 0, locked: true },
+    { kind: "elbow", rot: 2 },
+    { kind: "straight", rot: 1 },
+    { kind: "elbow", rot: 3 },
+    { kind: "elbow", rot: 0 },
+    { kind: "tee", rot: 1 },
+    { kind: "elbow", rot: 2 },
+    { kind: "straight", rot: 0 },
+    { kind: "straight", rot: 0 },
+    { kind: "elbow", rot: 1 },
+    { kind: "tee", rot: 3 },
+    { kind: "elbow", rot: 0 },
+    { kind: "elbow", rot: 1 },
+    { kind: "straight", rot: 1 },
+    { kind: "elbow", rot: 3 },
+    { kind: "goal", rot: 0, locked: true },
   ];
 
   return layout.map((item, idx) => ({ id: idx, ...item }));
@@ -81,8 +81,11 @@ function buildStageBoard(stage: number): PipeTile[] {
 function computeConnectedSet(board: PipeTile[]): {
   connected: Set<number>;
   goalReached: boolean;
+  pathIds: number[];
 } {
+  const goalId = SIZE * SIZE - 1;
   const visited = new Set<number>();
+  const parent = new Map<number, number>();
   const queue: number[] = [0];
   visited.add(0);
 
@@ -101,20 +104,48 @@ function computeConnectedSet(board: PipeTile[]): {
       const nOpen = getOpenings(board[nIdx]);
       if (nOpen.has(oppositeDir(dir)) && !visited.has(nIdx)) {
         visited.add(nIdx);
+        parent.set(nIdx, cur);
         queue.push(nIdx);
       }
     }
   }
 
-  return {
-    connected: visited,
-    goalReached: visited.has(SIZE * SIZE - 1),
-  };
+  const goalReached = visited.has(goalId);
+  const pathIds: number[] = [];
+  if (goalReached) {
+    let cursor: number | undefined = goalId;
+    while (cursor !== undefined) {
+      pathIds.push(cursor);
+      cursor = parent.get(cursor);
+    }
+    pathIds.reverse();
+  }
+
+  return { connected: visited, goalReached, pathIds };
 }
 
-function PipeGlyph({ tile, powered }: { tile: PipeTile; powered: boolean }) {
+function buildLaserPoints(pathIds: number[]): string {
+  const cell = 100;
+  return pathIds
+    .map((id) => {
+      const r = Math.floor(id / SIZE);
+      const c = id % SIZE;
+      return `${c * cell + cell / 2},${r * cell + cell / 2}`;
+    })
+    .join(" ");
+}
+
+function PipeGlyph({
+  tile,
+  powered,
+  onBeamPath,
+}: {
+  tile: PipeTile;
+  powered: boolean;
+  onBeamPath: boolean;
+}) {
   const openings = getOpenings(tile);
-  const stroke = powered ? "#10B981" : "#64748B";
+  const stroke = onBeamPath ? "#38BDF8" : powered ? "#10B981" : "#64748B";
 
   return (
     <svg viewBox="0 0 64 64" className="h-12 w-12">
@@ -195,11 +226,14 @@ export default function CatPipe() {
   const [stage, setStage] = useState(1);
   const [bestStage, setBestStage] = useState(1);
   const [moves, setMoves] = useState(0);
+  const [beamPathIds, setBeamPathIds] = useState<number[]>([]);
+  const [beamAnimating, setBeamAnimating] = useState(false);
   const [clearedBanner, setClearedBanner] = useState(false);
   const [soundOn, setSoundOn] = useState(true);
 
   const soundOnRef = useRef(true);
   const audioCtxRef = useRef<AudioContext | null>(null);
+  const beamTimersRef = useRef<number[]>([]);
 
   useEffect(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -209,6 +243,17 @@ export default function CatPipe() {
   useEffect(() => {
     soundOnRef.current = soundOn;
   }, [soundOn]);
+
+  const clearBeamTimers = useCallback(() => {
+    for (const id of beamTimersRef.current) {
+      window.clearTimeout(id);
+    }
+    beamTimersRef.current = [];
+  }, []);
+
+  useEffect(() => {
+    return () => clearBeamTimers();
+  }, [clearBeamTimers]);
 
   const playTone = useCallback(
     (
@@ -249,36 +294,63 @@ export default function CatPipe() {
     [],
   );
 
-  const startStage = useCallback((nextStage: number) => {
-    setStage(nextStage);
-    setMoves(0);
-    setClearedBanner(false);
-    setBoard(buildStageBoard(nextStage));
-  }, []);
+  const startStage = useCallback(
+    (nextStage: number) => {
+      clearBeamTimers();
+      setStage(nextStage);
+      setMoves(0);
+      setBeamPathIds([]);
+      setBeamAnimating(false);
+      setClearedBanner(false);
+      setBoard(buildStageBoard(nextStage));
+    },
+    [clearBeamTimers],
+  );
+
+  const triggerLaserClear = useCallback(
+    (pathIds: number[]) => {
+      clearBeamTimers();
+      setBeamPathIds(pathIds);
+      setBeamAnimating(true);
+
+      const stepCount = Math.max(1, pathIds.length);
+      for (let i = 0; i < stepCount; i += 1) {
+        const toneId = window.setTimeout(
+          () => playTone(540 + i * 58, 0.09, "sawtooth", 0.08),
+          i * 55,
+        );
+        beamTimersRef.current.push(toneId);
+      }
+
+      const bannerId = window.setTimeout(
+        () => {
+          setBeamAnimating(false);
+          setClearedBanner(true);
+        },
+        stepCount * 55 + 520,
+      );
+      beamTimersRef.current.push(bannerId);
+    },
+    [clearBeamTimers, playTone],
+  );
 
   const handleRotate = useCallback(
     (id: number) => {
-      if (clearedBanner) return;
+      if (beamAnimating || clearedBanner) return;
       setBoard((prev) => {
         const next = prev.map((tile) =>
           tile.id === id && !tile.locked
             ? { ...tile, rot: (tile.rot + 1) % 4 }
             : tile,
         );
-        const { goalReached } = computeConnectedSet(next);
+        const { goalReached, pathIds } = computeConnectedSet(next);
         if (goalReached) {
-          setClearedBanner(true);
           setBestStage((prevBest) => {
             const updated = Math.max(prevBest, stage);
             localStorage.setItem(STORAGE_KEY, String(updated));
             return updated;
           });
-          [587.33, 783.99, 1046.5].forEach((f, idx) => {
-            window.setTimeout(
-              () => playTone(f, 0.11, "triangle", 0.13),
-              idx * 65,
-            );
-          });
+          triggerLaserClear(pathIds);
         } else {
           playTone(520, 0.05, "sine", 0.08);
         }
@@ -286,13 +358,27 @@ export default function CatPipe() {
       });
       setMoves((m) => m + 1);
     },
-    [clearedBanner, stage, playTone],
+    [beamAnimating, clearedBanner, stage, triggerLaserClear, playTone],
   );
 
   const { connected } = computeConnectedSet(board);
+  const beamSet = new Set(beamPathIds);
+  const beamPoints = buildLaserPoints(beamPathIds);
+  const dashLength = Math.max(200, beamPathIds.length * 115);
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-col gap-2.5 px-3 py-2 sm:gap-3 sm:p-4 select-none">
+      <style>{`
+        @keyframes catPipeLaserSweep {
+          from {
+            stroke-dashoffset: var(--beam-len, 1200);
+          }
+          to {
+            stroke-dashoffset: 0;
+          }
+        }
+      `}</style>
+
       {/* HUD */}
       <div className="flex items-center justify-between rounded-2xl bg-amber-50 px-3.5 py-2.5 text-sm font-bold text-slate-800 shadow-xs">
         <span>🧩 {stage}단계</span>
@@ -311,22 +397,96 @@ export default function CatPipe() {
       <div className="relative grid grid-cols-4 gap-2 rounded-3xl border-2 border-slate-900/15 bg-gradient-to-b from-slate-50 to-amber-50/70 p-3 shadow-md">
         {board.map((tile) => {
           const powered = connected.has(tile.id);
+          const onBeamPath = beamAnimating && beamSet.has(tile.id);
           return (
             <button
               key={tile.id}
               type="button"
-              disabled={tile.locked || clearedBanner}
+              disabled={tile.locked || beamAnimating || clearedBanner}
               onClick={() => handleRotate(tile.id)}
               className={`flex aspect-square items-center justify-center rounded-2xl border-2 transition active:scale-95 touch-manipulation ${
-                powered
-                  ? "border-emerald-400 bg-emerald-50/90 shadow-2xs"
-                  : "border-slate-200 bg-white hover:border-amber-300"
+                onBeamPath
+                  ? "border-sky-400 bg-sky-950/90 shadow-[0_0_16px_rgba(56,189,248,0.65)]"
+                  : powered
+                    ? "border-emerald-400 bg-emerald-50/90 shadow-2xs"
+                    : "border-slate-200 bg-white hover:border-amber-300"
               } ${tile.locked ? "cursor-default" : "cursor-pointer"}`}
             >
-              <PipeGlyph tile={tile} powered={powered} />
+              <PipeGlyph
+                tile={tile}
+                powered={powered}
+                onBeamPath={onBeamPath}
+              />
             </button>
           );
         })}
+
+        {/* 경로 레이저 빔 오버레이 */}
+        {beamAnimating && beamPathIds.length > 1 && (
+          <svg
+            viewBox="0 0 400 400"
+            className="pointer-events-none absolute inset-3 z-10 h-[calc(100%-1.5rem)] w-[calc(100%-1.5rem)]"
+          >
+            <defs>
+              <linearGradient
+                id="catPipeLaserGrad"
+                x1="0%"
+                y1="0%"
+                x2="100%"
+                y2="100%"
+              >
+                <stop offset="0%" stopColor="#38BDF8" />
+                <stop offset="55%" stopColor="#A5F3FC" />
+                <stop offset="100%" stopColor="#F472B6" />
+              </linearGradient>
+              <filter
+                id="catPipeLaserGlow"
+                x="-25%"
+                y="-25%"
+                width="150%"
+                height="150%"
+              >
+                <feGaussianBlur stdDeviation="6" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+            <polyline
+              points={beamPoints}
+              fill="none"
+              stroke="#38BDF8"
+              strokeWidth="18"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              opacity="0.35"
+              filter="url(#catPipeLaserGlow)"
+              strokeDasharray={dashLength}
+              style={
+                {
+                  "--beam-len": `${dashLength}`,
+                  animation: "catPipeLaserSweep 520ms ease-out forwards",
+                } as React.CSSProperties
+              }
+            />
+            <polyline
+              points={beamPoints}
+              fill="none"
+              stroke="url(#catPipeLaserGrad)"
+              strokeWidth="8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeDasharray={dashLength}
+              style={
+                {
+                  "--beam-len": `${dashLength}`,
+                  animation: "catPipeLaserSweep 520ms ease-out forwards",
+                } as React.CSSProperties
+              }
+            />
+          </svg>
+        )}
 
         {clearedBanner && (
           <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 rounded-3xl bg-slate-950/75 p-5 text-center text-white backdrop-blur-[2px]">
