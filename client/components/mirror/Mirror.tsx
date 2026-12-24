@@ -590,7 +590,7 @@ export default function MirrorBattleGame({
   const beamDashLength = Math.max(140, trace.segments.length * 42);
 
   return (
-    <div className="relative flex h-full w-full flex-col overflow-hidden bg-black px-2 py-2 text-white sm:px-4">
+    <div className="relative flex w-full flex-col overflow-hidden bg-black px-2 py-2 text-white sm:px-4 ">
       <style>{`
         @keyframes mirrorBattleBeamSweep {
           from {

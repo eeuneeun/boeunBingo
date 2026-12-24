@@ -494,13 +494,13 @@ export const GAMES: GameInfo[] = [
     mark: "memory",
   },
   {
-    id: "defense",
+    id: "cafedefense",
     name: "냥냥 카페 디펜스",
-    href: "/cat-defense",
+    href: "/cat-cafe-defense",
     tagline: "3×3 츄르포탑을 합체하고 펀치존에 들어온 침입자를 직접 쳐내세요.",
     tags: ["디펜스", "머지", "펀치"],
     status: "live",
-    mark: "defense",
+    mark: "cafedefense",
   },
   {
     id: "shake",

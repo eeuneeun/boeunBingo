@@ -3,11 +3,12 @@ import GameCard, { SoonCard } from "@/components/home/GameCard";
 import HomeHeader from "@/components/home/HomeHeader";
 import { GAMES } from "@/lib/games";
 import Link from "next/link";
+import GameBrowser from "@/components/home/GameBrowser";
 
 export const metadata: Metadata = {
   title: "관악구의 보은 - 친구와 함께하는 웹 게임",
   description:
-    "설치 없이 바로 즐기는 무료 웹 게임 모음. 친구들과 함께하는 보은 빙고와 릴레이 이야기를 만나 보세요.",
+    "설치 없이 바로 즐기는 무료 웹 게임 모음. 보은 빙고, 릴레이 이야기, 냥 벽돌깨기 등 친구와 함께하거나 혼자 즐기는 게임을 찾아 보세요.",
   alternates: { canonical: "https://bingo.io.kr" },
 };
 
@@ -29,17 +30,7 @@ export default function Home() {
           </p>
         </section>
 
-        <section aria-labelledby="games" className="mt-12">
-          <h2 id="games" className="mb-4 text-sm font-medium text-muted">
-            게임
-          </h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {GAMES.filter((g) => g.status === "live").map((g) => (
-              <GameCard key={g.id} game={g} />
-            ))}
-            <SoonCard />
-          </div>
-        </section>
+        <GameBrowser games={GAMES.filter((g) => g.status === "live")} />
 
         <section aria-labelledby="about" className="mt-16 max-w-2xl">
           <h2 id="about" className="text-sm font-medium text-muted">
