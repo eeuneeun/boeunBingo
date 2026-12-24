@@ -42,8 +42,8 @@ function createOrderedDeck(): CardItem[] {
   }));
 }
 
-function shuffleDeck(source: CardItem[] = createOrderedDeck()): CardItem[] {
-  const next = source.map((c) => ({ ...c, flipped: false, matched: false }));
+function shuffleInClient(items: CardItem[]): CardItem[] {
+  const next = items.map((c) => ({ ...c, flipped: false, matched: false }));
   for (let i = next.length - 1; i > 0; i -= 1) {
     const j = Math.floor(Math.random() * (i + 1));
     [next[i], next[j]] = [next[j], next[i]];
@@ -53,7 +53,6 @@ function shuffleDeck(source: CardItem[] = createOrderedDeck()): CardItem[] {
 
 export default function CatMemory() {
   const [phase, setPhase] = useState<Phase>("title");
-  // SSR/프리렌더 단계에서는 고정 순서 덱 사용 (Math.random 회피)
   const [deck, setDeck] = useState<CardItem[]>(() => createOrderedDeck());
   const [selectedUids, setSelectedUids] = useState<number[]>([]);
   const [locked, setLocked] = useState(false);
@@ -69,17 +68,6 @@ export default function CatMemory() {
   const timeLeftRef = useRef(ROUND_SEC);
   const timeoutRef = useRef<number | null>(null);
 
-  // 클라이언트 마운트 이후 최초 셔플 + 최고 기록 로드
-  useEffect(() => {
-    setDeck(shuffleDeck());
-    try {
-      const saved = Number(window.localStorage.getItem(STORAGE_KEY) ?? "0");
-      if (Number.isFinite(saved) && saved > 0) setBest(saved);
-    } catch {
-      // ignore
-    }
-  }, []);
-
   useEffect(() => {
     phaseRef.current = phase;
   }, [phase]);
@@ -89,7 +77,18 @@ export default function CatMemory() {
   }, [timeLeft]);
 
   useEffect(() => {
+    const rafId = window.requestAnimationFrame(() => {
+      setDeck((prev) => shuffleInClient(prev));
+      try {
+        const saved = Number(window.localStorage.getItem(STORAGE_KEY) ?? "0");
+        if (Number.isFinite(saved) && saved > 0) setBest(saved);
+      } catch {
+        // ignore
+      }
+    });
+
     return () => {
+      window.cancelAnimationFrame(rafId);
       if (timeoutRef.current !== null) {
         window.clearTimeout(timeoutRef.current);
         timeoutRef.current = null;
@@ -133,7 +132,7 @@ export default function CatMemory() {
     timeLeftRef.current = ROUND_SEC;
     phaseRef.current = "play";
 
-    setDeck(shuffleDeck());
+    setDeck((prev) => shuffleInClient(prev));
     setSelectedUids([]);
     setLocked(false);
     setScore(0);
