@@ -255,7 +255,6 @@ function shiftShieldRow(
   return { nextGrid, nextPos: { r: targetR, c: targetC } };
 }
 
-// 90도 회전만으로 100% 클리어 가능한 검증 프리셋
 function createStage(stageIndex: number): StageData {
   const grid: MirrorCell[][] = Array.from({ length: SIZE }, () =>
     Array.from({ length: SIZE }, () => ({ kind: "empty" as CellKind })),
@@ -335,6 +334,25 @@ function dirRotationDeg(dir: Dir): number {
   return -90;
 }
 
+function cellCenter(pt: Point) {
+  return {
+    x: ((pt.c + 0.5) / SIZE) * 100,
+    y: ((pt.r + 0.5) / SIZE) * 100,
+  };
+}
+
+function buildBeamPolyline(segments: BeamSegment[]): string {
+  if (segments.length === 0) return "";
+  const coords: string[] = [];
+  const start = cellCenter(segments[0].from);
+  coords.push(`${start.x},${start.y}`);
+  for (const seg of segments) {
+    const end = cellCenter(seg.to);
+    coords.push(`${end.x},${end.y}`);
+  }
+  return coords.join(" ");
+}
+
 function CatDirectionBadge({
   dir,
   tint = "#6D3DF5",
@@ -395,11 +413,13 @@ export default function MirrorBattleGame({
   const [overchargeActive, setOverchargeActive] = useState(false);
   const [eventToast, setEventToast] = useState<string | null>(null);
   const [score, setScore] = useState(0);
+  const [beamAnimating, setBeamAnimating] = useState(false);
   const [resultBanner, setResultBanner] = useState<"win" | "fail" | null>(null);
   const [showIntroModal, setShowIntroModal] = useState(false);
   const [dontShowAgain, setDontShowAgain] = useState(false);
 
   const clearedRef = useRef(false);
+  const beamTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     try {
@@ -411,31 +431,52 @@ export default function MirrorBattleGame({
     }
   }, [storageKey]);
 
+  useEffect(() => {
+    return () => {
+      if (beamTimerRef.current !== null) {
+        window.clearTimeout(beamTimerRef.current);
+        beamTimerRef.current = null;
+      }
+    };
+  }, []);
+
   const trace = useMemo(
     () =>
       traceLaser(stage.grid, stage.emitter, stage.emitterDir, overchargeActive),
     [stage, overchargeActive],
   );
 
-  // 마지막 거울을 움직이지 않은 상태(방패 이동, 관통차지 발동, 초기 상태 등)에서도 골 도달 예외처리
+  // 골 도달 시 시작 -> 반사 -> 골까지 이어지는 레이저 빔 스윕 후 결과 표시
   useEffect(() => {
-    if (showIntroModal || resultBanner || clearedRef.current) return;
+    if (showIntroModal || resultBanner || beamAnimating || clearedRef.current)
+      return;
 
     const reachedGoal =
       trace.hitGoal && (!trace.hitAiShield || overchargeActive);
     if (!reachedGoal) return;
 
     clearedRef.current = true;
+    setBeamAnimating(true);
+    setEventToast("레이저 빔 발사!");
+
     const bonus = Math.max(0, stage.maxMoves - movesUsed) * 50;
-    setScore((s) => s + 300 + bonus);
-    setOverchargeActive(false);
-    setResultBanner("win");
+    const sweepMs = Math.max(560, trace.segments.length * 75 + 240);
+
+    beamTimerRef.current = window.setTimeout(() => {
+      beamTimerRef.current = null;
+      setBeamAnimating(false);
+      setOverchargeActive(false);
+      setScore((s) => s + 300 + bonus);
+      setResultBanner("win");
+    }, sweepMs);
   }, [
     trace.hitGoal,
     trace.hitAiShield,
+    trace.segments.length,
     overchargeActive,
     showIntroModal,
     resultBanner,
+    beamAnimating,
     stage.maxMoves,
     movesUsed,
   ]);
@@ -444,7 +485,8 @@ export default function MirrorBattleGame({
 
   const rotateMirror90 = useCallback(
     (r: number, c: number) => {
-      if (showIntroModal || resultBanner || clearedRef.current) return;
+      if (showIntroModal || resultBanner || beamAnimating || clearedRef.current)
+        return;
       const target = stage.grid[r][c];
       if (target.locked || target.kind !== "mirror") return;
 
@@ -491,19 +533,38 @@ export default function MirrorBattleGame({
         setResultBanner("fail");
       }
     },
-    [stage, movesUsed, charge, overchargeActive, resultBanner, showIntroModal],
+    [
+      stage,
+      movesUsed,
+      charge,
+      overchargeActive,
+      resultBanner,
+      beamAnimating,
+      showIntroModal,
+    ],
   );
 
   const triggerOvercharge = useCallback(() => {
-    if (charge < 100 || overchargeActive || resultBanner || clearedRef.current)
+    if (
+      charge < 100 ||
+      overchargeActive ||
+      beamAnimating ||
+      resultBanner ||
+      clearedRef.current
+    )
       return;
     setCharge(0);
     setOverchargeActive(true);
     setEventToast("관통 모드! 방패 1개를 뚫고 지나갑니다.");
-  }, [charge, overchargeActive, resultBanner]);
+  }, [charge, overchargeActive, beamAnimating, resultBanner]);
 
   const loadStage = useCallback((idx: number) => {
+    if (beamTimerRef.current !== null) {
+      window.clearTimeout(beamTimerRef.current);
+      beamTimerRef.current = null;
+    }
     clearedRef.current = false;
+    setBeamAnimating(false);
     setStageIndex(idx);
     setStage(createStage(idx));
     setMovesUsed(0);
@@ -522,13 +583,25 @@ export default function MirrorBattleGame({
     setShowIntroModal(false);
   }, [dontShowAgain, storageKey]);
 
-  const cellCenter = (pt: Point) => ({
-    x: ((pt.c + 0.5) / SIZE) * 100,
-    y: ((pt.r + 0.5) / SIZE) * 100,
-  });
+  const beamPolyline = useMemo(
+    () => buildBeamPolyline(trace.segments),
+    [trace.segments],
+  );
+  const beamDashLength = Math.max(140, trace.segments.length * 42);
 
   return (
     <div className="relative flex h-full w-full flex-col overflow-hidden bg-black px-2 py-2 text-white sm:px-4">
+      <style>{`
+        @keyframes mirrorBattleBeamSweep {
+          from {
+            stroke-dashoffset: var(--mirror-beam-len, 600);
+          }
+          to {
+            stroke-dashoffset: 0;
+          }
+        }
+      `}</style>
+
       <header className="mx-auto flex h-[76px] w-full max-w-xl shrink-0 items-center justify-between gap-2 text-sm">
         <div className="flex items-center gap-2">
           <span className="rounded-md bg-[#6D3DF5]/25 px-2 py-0.5 font-semibold text-[#C4B2FF]">
@@ -542,7 +615,7 @@ export default function MirrorBattleGame({
         <div className="flex items-center gap-1.5">
           <button
             type="button"
-            disabled={charge < 100 || overchargeActive}
+            disabled={charge < 100 || overchargeActive || beamAnimating}
             onClick={triggerOvercharge}
             className={[
               "rounded-lg px-2.5 py-1 text-xs font-semibold transition",
@@ -576,6 +649,33 @@ export default function MirrorBattleGame({
               className="pointer-events-none absolute inset-0 z-10 h-full w-full"
               aria-hidden="true"
             >
+              <defs>
+                <linearGradient
+                  id="mirrorLaserGrad"
+                  x1="0%"
+                  y1="0%"
+                  x2="100%"
+                  y2="100%"
+                >
+                  <stop offset="0%" stopColor="#7DF9FF" />
+                  <stop offset="55%" stopColor="#FFE37A" />
+                  <stop offset="100%" stopColor="#FF3D9A" />
+                </linearGradient>
+                <filter
+                  id="mirrorLaserGlow"
+                  x="-25%"
+                  y="-25%"
+                  width="150%"
+                  height="150%"
+                >
+                  <feGaussianBlur stdDeviation="2.4" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+
               {trace.segments.map((seg, i) => {
                 const a = cellCenter(seg.from);
                 const b = cellCenter(seg.to);
@@ -605,6 +705,45 @@ export default function MirrorBattleGame({
                   </g>
                 );
               })}
+
+              {beamAnimating && beamPolyline && (
+                <>
+                  <polyline
+                    points={beamPolyline}
+                    fill="none"
+                    stroke="#7DF9FF"
+                    strokeWidth="5.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    opacity="0.65"
+                    filter="url(#mirrorLaserGlow)"
+                    strokeDasharray={beamDashLength}
+                    style={
+                      {
+                        "--mirror-beam-len": `${beamDashLength}`,
+                        animation:
+                          "mirrorBattleBeamSweep 520ms ease-out forwards",
+                      } as React.CSSProperties
+                    }
+                  />
+                  <polyline
+                    points={beamPolyline}
+                    fill="none"
+                    stroke="url(#mirrorLaserGrad)"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeDasharray={beamDashLength}
+                    style={
+                      {
+                        "--mirror-beam-len": `${beamDashLength}`,
+                        animation:
+                          "mirrorBattleBeamSweep 520ms ease-out forwards",
+                      } as React.CSSProperties
+                    }
+                  />
+                </>
+              )}
             </svg>
 
             <div
@@ -641,18 +780,24 @@ export default function MirrorBattleGame({
                   const key = `${r},${c}`;
                   const rotatable = !cell.locked && cell.kind === "mirror";
                   const angle = cell.angle ?? 0;
+                  const onBeam = beamAnimating && trace.hitCells.has(key);
 
                   return (
                     <button
                       key={key}
                       type="button"
                       disabled={
-                        !rotatable || Boolean(resultBanner) || showIntroModal
+                        !rotatable ||
+                        Boolean(resultBanner) ||
+                        beamAnimating ||
+                        showIntroModal
                       }
                       onClick={() => rotateMirror90(r, c)}
                       className={[
                         "relative flex h-full w-full items-center justify-center rounded-xl border transition",
-                        "border-slate-800/90 bg-slate-900/75",
+                        onBeam
+                          ? "border-cyan-300 bg-cyan-950/75 shadow-[0_0_12px_rgba(125,249,255,0.45)]"
+                          : "border-slate-800/90 bg-slate-900/75",
                         rotatable
                           ? "hover:border-[#6D3DF5] active:scale-95"
                           : "cursor-default",
