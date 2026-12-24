@@ -26,13 +26,13 @@ const PAIRS = [
   { pairId: "cheese", symbol: "🧀", label: "치즈냥" },
   { pairId: "crown", symbol: "👑", label: "왕냥이" },
   { pairId: "paw", symbol: "🐾", label: "젤리" },
-];
+] as const;
 
 const ROUND_SEC = 50;
 const STORAGE_KEY = "cat_memory_best_v1";
 
-function buildDeck(): CardItem[] {
-  const doubled = [...PAIRS, ...PAIRS].map((item, idx) => ({
+function createOrderedDeck(): CardItem[] {
+  return [...PAIRS, ...PAIRS].map((item, idx) => ({
     uid: idx + 1,
     pairId: item.pairId,
     symbol: item.symbol,
@@ -40,17 +40,21 @@ function buildDeck(): CardItem[] {
     flipped: false,
     matched: false,
   }));
-
-  for (let i = doubled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [doubled[i], doubled[j]] = [doubled[j], doubled[i]];
-  }
-  return doubled;
 }
 
-export default function CatMemoryGame() {
+function shuffleDeck(source: CardItem[] = createOrderedDeck()): CardItem[] {
+  const next = source.map((c) => ({ ...c, flipped: false, matched: false }));
+  for (let i = next.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [next[i], next[j]] = [next[j], next[i]];
+  }
+  return next;
+}
+
+export default function CatMemory() {
   const [phase, setPhase] = useState<Phase>("title");
-  const [deck, setDeck] = useState<CardItem[]>(() => buildDeck());
+  // SSR/프리렌더 단계에서는 고정 순서 덱 사용 (Math.random 회피)
+  const [deck, setDeck] = useState<CardItem[]>(() => createOrderedDeck());
   const [selectedUids, setSelectedUids] = useState<number[]>([]);
   const [locked, setLocked] = useState(false);
   const [score, setScore] = useState(0);
@@ -59,10 +63,15 @@ export default function CatMemoryGame() {
   const [moves, setMoves] = useState(0);
   const [timeLeft, setTimeLeft] = useState(ROUND_SEC);
 
+  const phaseRef = useRef<Phase>("title");
   const scoreRef = useRef(0);
+  const comboRef = useRef(0);
+  const timeLeftRef = useRef(ROUND_SEC);
   const timeoutRef = useRef<number | null>(null);
 
+  // 클라이언트 마운트 이후 최초 셔플 + 최고 기록 로드
   useEffect(() => {
+    setDeck(shuffleDeck());
     try {
       const saved = Number(window.localStorage.getItem(STORAGE_KEY) ?? "0");
       if (Number.isFinite(saved) && saved > 0) setBest(saved);
@@ -72,15 +81,37 @@ export default function CatMemoryGame() {
   }, []);
 
   useEffect(() => {
+    phaseRef.current = phase;
+  }, [phase]);
+
+  useEffect(() => {
+    timeLeftRef.current = timeLeft;
+  }, [timeLeft]);
+
+  useEffect(() => {
     return () => {
-      if (timeoutRef.current !== null) window.clearTimeout(timeoutRef.current);
+      if (timeoutRef.current !== null) {
+        window.clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
     };
   }, []);
 
   const finishGame = useCallback((bonus = 0) => {
+    if (timeoutRef.current !== null) {
+      window.clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+
     const finalScore = Math.max(0, scoreRef.current + bonus);
     scoreRef.current = finalScore;
+    phaseRef.current = "over";
+
     setScore(finalScore);
+    setLocked(false);
+    setSelectedUids([]);
+    setPhase("over");
+
     try {
       const prev = Number(window.localStorage.getItem(STORAGE_KEY) ?? "0");
       const nextBest = Math.max(prev, finalScore);
@@ -89,7 +120,6 @@ export default function CatMemoryGame() {
     } catch {
       setBest((prev) => Math.max(prev, finalScore));
     }
-    setPhase("over");
   }, []);
 
   const startGame = useCallback(() => {
@@ -97,8 +127,13 @@ export default function CatMemoryGame() {
       window.clearTimeout(timeoutRef.current);
       timeoutRef.current = null;
     }
+
     scoreRef.current = 0;
-    setDeck(buildDeck());
+    comboRef.current = 0;
+    timeLeftRef.current = ROUND_SEC;
+    phaseRef.current = "play";
+
+    setDeck(shuffleDeck());
     setSelectedUids([]);
     setLocked(false);
     setScore(0);
@@ -114,10 +149,13 @@ export default function CatMemoryGame() {
       setTimeLeft((prev) => {
         if (prev <= 1) {
           window.clearInterval(id);
+          timeLeftRef.current = 0;
           finishGame(0);
           return 0;
         }
-        return prev - 1;
+        const next = prev - 1;
+        timeLeftRef.current = next;
+        return next;
       });
     }, 1000);
     return () => window.clearInterval(id);
@@ -130,7 +168,7 @@ export default function CatMemoryGame() {
 
   const handleFlip = useCallback(
     (uid: number) => {
-      if (phase !== "play" || locked) return;
+      if (phaseRef.current !== "play" || locked) return;
       const target = deck.find((c) => c.uid === uid);
       if (!target || target.flipped || target.matched) return;
 
@@ -152,27 +190,44 @@ export default function CatMemoryGame() {
       const secondCard = nextDeck.find((c) => c.uid === secondUid);
 
       if (firstCard && secondCard && firstCard.pairId === secondCard.pairId) {
-        const nextCombo = combo + 1;
-        const gained = 200 + (nextCombo - 1) * 75;
-        scoreRef.current += gained;
-        setScore(scoreRef.current);
-        setCombo(nextCombo);
-
-        const resolvedDeck = nextDeck.map((c) =>
-          c.uid === firstUid || c.uid === secondUid
-            ? { ...c, matched: true }
-            : c,
-        );
-        setDeck(resolvedDeck);
-        setSelectedUids([]);
-        setLocked(false);
-
-        if (resolvedDeck.every((c) => c.matched)) {
-          finishGame(timeLeft * 25);
-        }
-      } else {
-        setCombo(0);
         timeoutRef.current = window.setTimeout(() => {
+          timeoutRef.current = null;
+          if (phaseRef.current !== "play") return;
+
+          const nextCombo = comboRef.current + 1;
+          comboRef.current = nextCombo;
+          const gained = 200 + (nextCombo - 1) * 75;
+          scoreRef.current += gained;
+
+          setCombo(nextCombo);
+          setScore(scoreRef.current);
+
+          setDeck((prev) => {
+            const resolved = prev.map((c) =>
+              c.uid === firstUid || c.uid === secondUid
+                ? { ...c, matched: true }
+                : c,
+            );
+            if (resolved.every((c) => c.matched)) {
+              window.setTimeout(() => {
+                if (phaseRef.current === "play") {
+                  finishGame(timeLeftRef.current * 25);
+                }
+              }, 0);
+            }
+            return resolved;
+          });
+
+          setSelectedUids([]);
+          setLocked(false);
+        }, 220);
+      } else {
+        timeoutRef.current = window.setTimeout(() => {
+          timeoutRef.current = null;
+          if (phaseRef.current !== "play") return;
+
+          comboRef.current = 0;
+          setCombo(0);
           setDeck((prev) =>
             prev.map((c) =>
               c.uid === firstUid || c.uid === secondUid
@@ -182,11 +237,10 @@ export default function CatMemoryGame() {
           );
           setSelectedUids([]);
           setLocked(false);
-          timeoutRef.current = null;
         }, 650);
       }
     },
-    [phase, locked, deck, selectedUids, combo, finishGame, timeLeft],
+    [locked, deck, selectedUids, finishGame],
   );
 
   return (
