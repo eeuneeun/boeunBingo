@@ -47,7 +47,14 @@ export type GameMarkId =
   | "laser"
   | "memory"
   | "cafedefense"
-  | "shake";
+  | "shake"
+  | "laserreel"
+  | "bento"
+  | "blackjack"
+  | "onecard"
+  | "ballbreak"
+  | "cranedrop"
+  | "donutslice";
 
 export interface GameInfo {
   id: string;
@@ -224,7 +231,6 @@ export const GAMES: GameInfo[] = [
     status: "live",
     mark: "slide",
   },
-  // GAMES 배열에 추가
   {
     id: "brick",
     name: "냥 벽돌 깨기",
@@ -510,5 +516,71 @@ export const GAMES: GameInfo[] = [
     tags: ["혼자서", "타이밍", "아케이드", "사운드"],
     status: "live",
     mark: "shake",
+  },
+  {
+    id: "laserreel",
+    name: "냥 레이저 릴 디펜스",
+    href: "/cat-laser-reel",
+    tagline:
+      "3개 레인 예약 정차와 레이저 릴링으로 츄르 창고를 지키고, 오이·장화는 투척하세요!",
+    tags: ["혼자서", "디펜스", "타이밍", "사운드"],
+    status: "live",
+    mark: "laserreel",
+  },
+  {
+    id: "bento",
+    name: "냥 보은 도시락 공방",
+    href: "/cat-bento",
+    tagline:
+      "주문 티켓에 맞춰 6칸 도시락을 채워 서빙하고, 오이·장화는 분리수거하세요!",
+    tags: ["혼자서", "시뮬레이션", "퍼즐", "사운드"],
+    status: "live",
+    mark: "bento",
+  },
+  {
+    id: "blackjack",
+    name: "냥냥 츄르 블랙잭",
+    href: "/cat-blackjack",
+    tagline: "히트·스탠드·더블다운으로 21을 노리고 연승 칩 보너스를 쌓으세요.",
+    tags: ["카드", "블랙잭", "전략"],
+    status: "live",
+    mark: "blackjack",
+  },
+  {
+    id: "onecard",
+    name: "냥냥 원카드",
+    href: "/cat-onecard",
+    tagline: "같은 무늬·숫자와 공격 카드로 AI 냥이보다 먼저 손패를 비우세요.",
+    tags: ["카드", "원카드", "전략"],
+    status: "live",
+    mark: "onecard",
+  },
+  {
+    id: "ballbreak",
+    name: "냥냥 볼 브레이크",
+    href: "/cat-ball-break",
+    tagline:
+      "고양이 모양 원형 블록에 볼을 튕겨 숫자를 0으로 만들고 깨부수세요.",
+    tags: ["아케이드", "볼파괴", "조준"],
+    status: "live",
+    mark: "ballbreak",
+  },
+  {
+    id: "cranedrop",
+    name: "냥냥 크레인 드롭",
+    href: "/cat-crane-drop",
+    tagline: "움직이는 트레이 중앙에 캡슐을 떨어뜨리고 폭탄은 피하세요.",
+    tags: ["타이밍", "아케이드", "콤보"],
+    status: "live",
+    mark: "cranedrop",
+  },
+  {
+    id: "donutslice",
+    name: "냥냥 도넛 슬라이스",
+    href: "/cat-donut-slice",
+    tagline: "튀어오르는 네온 도넛과 츄르를 드래그로 베고 폭탄을 피하세요.",
+    tags: ["슬라이스", "아케이드", "콤보"],
+    status: "live",
+    mark: "donutslice",
   },
 ];

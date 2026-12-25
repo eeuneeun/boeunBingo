@@ -38,7 +38,7 @@ export default function Home() {
           </h2>
           <p className="mt-2 leading-relaxed">
             친구들과 가볍게 즐길 수 있는 웹 게임을 하나씩 만들어 가는
-            공간이에요. 새 게임이 나올 때마다 이 화면에 카드가 늘어나요.
+            공간이에요. <br />새 게임이 나올 때마다 이 화면에 카드가 늘어나요.
           </p>
         </section>
       </main>

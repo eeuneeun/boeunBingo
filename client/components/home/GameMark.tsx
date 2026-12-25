@@ -51,6 +51,13 @@ const FROM: Record<GameMarkId, [string, string]> = {
   memory: ["#846397", "#5b9fc2"],
   cafedefense: ["#636597", "#5b9fc2"],
   shake: ["#c770c7", "#748a67"],
+  laserreel: ["#cfffbc", "#8cb6ff"],
+  bento: ["#f5d0b2", "#ffa564"],
+  blackjack: ["#df89ff", "#64f5ff"],
+  onecard: ["#caffaf", "#ffb5b5"],
+  ballbreak: ["#ffeeaf", "#774545"],
+  cranedrop: ["#6D3DF5", "#FF3D9A"],
+  donutslice: ["#aa8dfb", "#651039,"],
 };
 
 // 16×16 도트 고양이 (K 윤곽, L 털, W 눈빛, P 몸, R 목도리)
@@ -179,6 +186,17 @@ export default function GameMark({
   id: GameMarkId;
   size?: number;
 }) {
+  const uid = useId().replace(/:/g, "");
+  const bgId = `lr-bg-${uid}`;
+  const beamId = `lr-beam-${uid}`;
+  const glowId = `lr-glow-${uid}`;
+
+  const bentoUid = useId().replace(/:/g, "");
+  const bentoBgId = `bn-bg-${bentoUid}`;
+  const bentoBoxId = `bn-box-${bentoUid}`;
+  const bentoLidId = `bn-lid-${bentoUid}`;
+  const bentoSheenId = `bn-sheen-${bentoUid}`;
+
   const gid = `gm-${useId().replace(/:/g, "")}`;
 
   const pair = FROM[id];
@@ -2363,6 +2381,603 @@ export default function GameMark({
             stroke="#1A1240"
             strokeWidth="1.8"
           />
+        </>
+      )}
+      {id === "laserreel" && (
+        <svg
+          viewBox="0 0 64 64"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient
+              id={bgId}
+              x1="0"
+              y1="0"
+              x2="64"
+              y2="64"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0%" stopColor="#120826" />
+              <stop offset="55%" stopColor="#1E1B4B" />
+              <stop offset="100%" stopColor="#0C4A6E" />
+            </linearGradient>
+
+            <linearGradient
+              id={beamId}
+              x1="18"
+              y1="34"
+              x2="58"
+              y2="20"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0%" stopColor="#7DF9FF" />
+              <stop offset="60%" stopColor="#FFE37A" />
+              <stop offset="100%" stopColor="#FF3D9A" />
+            </linearGradient>
+
+            <filter id={glowId} x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="2.2" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <rect width="64" height="64" rx="16" fill={`url(#${bgId})`} />
+
+          <line
+            x1="14"
+            y1="20"
+            x2="54"
+            y2="20"
+            stroke="#334155"
+            strokeWidth="1.5"
+            strokeDasharray="3 3"
+          />
+          <line
+            x1="14"
+            y1="34"
+            x2="54"
+            y2="34"
+            stroke="#7DF9FF"
+            strokeWidth="1.5"
+            strokeOpacity="0.4"
+          />
+          <line
+            x1="14"
+            y1="48"
+            x2="54"
+            y2="48"
+            stroke="#334155"
+            strokeWidth="1.5"
+            strokeDasharray="3 3"
+          />
+
+          <rect
+            x="8"
+            y="14"
+            width="10"
+            height="36"
+            rx="4"
+            fill="#6D3DF5"
+            stroke="#C4B2FF"
+            strokeWidth="1.8"
+          />
+          <circle cx="13" cy="24" r="2" fill="#FDE047" />
+          <circle cx="13" cy="34" r="2.2" fill="#7DF9FF" />
+          <circle cx="13" cy="44" r="2" fill="#FF7AB8" />
+
+          <line
+            x1="18"
+            y1="34"
+            x2="49"
+            y2="21"
+            stroke={`url(#${beamId})`}
+            strokeWidth="5"
+            strokeLinecap="round"
+            opacity="0.45"
+            filter={`url(#${glowId})`}
+          />
+          <line
+            x1="18"
+            y1="34"
+            x2="49"
+            y2="21"
+            stroke={`url(#${beamId})`}
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+
+          <circle
+            cx="48"
+            cy="21"
+            r="8"
+            stroke="#FDE047"
+            strokeWidth="1.6"
+            strokeDasharray="3 2"
+          />
+          <circle cx="48" cy="21" r="3.5" fill="#FFE37A" />
+          <path d="M51 21 L56 17 L55 21 L56 25 Z" fill="#FB7185" />
+
+          <circle
+            cx="32"
+            cy="47"
+            r="7.5"
+            fill="#0F172A"
+            stroke="#38BDF8"
+            strokeWidth="2.2"
+          />
+          <circle cx="32" cy="47" r="2.6" fill="#FDE047" />
+          <path
+            d="M26 42 L28 37 L31 41 Z"
+            fill="#FDBA74"
+            stroke="#7C2D12"
+            strokeWidth="1.2"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M38 42 L36 37 L33 41 Z"
+            fill="#FDBA74"
+            stroke="#7C2D12"
+            strokeWidth="1.2"
+            strokeLinejoin="round"
+          />
+        </svg>
+      )}
+      {id === "bento" && (
+        <svg
+          viewBox="0 0 64 64"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient
+              id={bentoBgId}
+              x1="0"
+              y1="0"
+              x2="64"
+              y2="64"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0%" stopColor="#FEF3C7" />
+              <stop offset="55%" stopColor="#FDE68A" />
+              <stop offset="100%" stopColor="#F59E0B" />
+            </linearGradient>
+
+            <linearGradient
+              id={bentoBoxId}
+              x1="12"
+              y1="20"
+              x2="52"
+              y2="52"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0%" stopColor="#FFFBEB" />
+              <stop offset="100%" stopColor="#FDE68A" />
+            </linearGradient>
+
+            <linearGradient
+              id={bentoLidId}
+              x1="10"
+              y1="14"
+              x2="54"
+              y2="24"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0%" stopColor="#9A3412" />
+              <stop offset="100%" stopColor="#7C2D12" />
+            </linearGradient>
+
+            <linearGradient
+              id={bentoSheenId}
+              x1="16"
+              y1="24"
+              x2="48"
+              y2="46"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.45" />
+              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+
+          {/* 배경 라운드 타일 */}
+          <rect width="64" height="64" rx="16" fill={`url(#${bentoBgId})`} />
+
+          {/* 도시락 하단 트레이 */}
+          <rect
+            x="11"
+            y="22"
+            width="42"
+            height="30"
+            rx="7"
+            fill={`url(#${bentoBoxId})`}
+            stroke="#7C2D12"
+            strokeWidth="2.2"
+          />
+
+          {/* 2단 칸막이 (좌: 밥/츄르, 우: 고등어/황금붕어) */}
+          <line
+            x1="33"
+            y1="24"
+            x2="33"
+            y2="50"
+            stroke="#B45309"
+            strokeWidth="1.6"
+            strokeDasharray="3 2"
+          />
+          <line
+            x1="13"
+            y1="38"
+            x2="51"
+            y2="38"
+            stroke="#B45309"
+            strokeWidth="1.4"
+            opacity="0.45"
+          />
+
+          {/* 좌측 상단: 고양이 주먹밥/츄르 */}
+          <ellipse
+            cx="22"
+            cy="31"
+            rx="7.5"
+            ry="5.5"
+            fill="#FFFFFF"
+            stroke="#78350F"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M17 27 L18 23 L21 26 Z"
+            fill="#FFFFFF"
+            stroke="#78350F"
+            strokeWidth="1.2"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M27 27 L26 23 L23 26 Z"
+            fill="#FFFFFF"
+            stroke="#78350F"
+            strokeWidth="1.2"
+            strokeLinejoin="round"
+          />
+          <circle cx="20" cy="31" r="1" fill="#1E1B4B" />
+          <circle cx="24" cy="31" r="1" fill="#1E1B4B" />
+
+          {/* 좌측 하단: 보은 츄르 캔 */}
+          <rect
+            x="16"
+            y="41"
+            width="12"
+            height="8"
+            rx="2.5"
+            fill="#FB7185"
+            stroke="#881337"
+            strokeWidth="1.4"
+          />
+          <line
+            x1="18"
+            y1="45"
+            x2="26"
+            y2="45"
+            stroke="#FFF1F2"
+            strokeWidth="1.3"
+          />
+
+          {/* 우측 상단: 황금붕어/고등어 */}
+          <ellipse
+            cx="42.5"
+            cy="30.5"
+            rx="6.5"
+            ry="4"
+            fill="#38BDF8"
+            stroke="#0C4A6E"
+            strokeWidth="1.4"
+          />
+          <path d="M48.5 30.5 L52 27.5 L51.2 30.5 L52 33.5 Z" fill="#0284C7" />
+          <circle cx="39.5" cy="30" r="1" fill="#0F172A" />
+
+          {/* 우측 하단: 골드 코인 & 계란말이 */}
+          <rect
+            x="36"
+            y="41.5"
+            width="9"
+            height="7"
+            rx="2"
+            fill="#FDE047"
+            stroke="#92400E"
+            strokeWidth="1.3"
+          />
+          <circle
+            cx="49"
+            cy="45"
+            r="3.4"
+            fill="#FBBF24"
+            stroke="#92400E"
+            strokeWidth="1.2"
+          />
+
+          {/* 상단 뚜껑 포인트 & 띠지 */}
+          <rect
+            x="9"
+            y="13"
+            width="46"
+            height="9"
+            rx="4.5"
+            fill={`url(#${bentoLidId})`}
+            stroke="#451A03"
+            strokeWidth="1.8"
+          />
+          <rect
+            x="27"
+            y="13"
+            width="10"
+            height="39"
+            rx="2"
+            fill="#FF3D9A"
+            opacity="0.88"
+          />
+          <circle cx="32" cy="17.5" r="2.2" fill="#FFE37A" />
+
+          {/* 은은한 광택 */}
+          <rect
+            x="11"
+            y="22"
+            width="42"
+            height="30"
+            rx="7"
+            fill={`url(#${bentoSheenId})`}
+            pointerEvents="none"
+          />
+        </svg>
+      )}
+      {id === "blackjack" && (
+        <>
+          <rect
+            x="12"
+            y="12"
+            width="24"
+            height="34"
+            rx="4"
+            transform="rotate(-8 24 29)"
+            fill="#6D3DF5"
+            stroke="#1A1240"
+            strokeWidth="1.8"
+          />
+          <rect
+            x="28"
+            y="16"
+            width="24"
+            height="34"
+            rx="4"
+            transform="rotate(8 40 33)"
+            fill="#FF3D9A"
+            stroke="#1A1240"
+            strokeWidth="1.8"
+          />
+          <circle
+            cx="40"
+            cy="33"
+            r="5.5"
+            fill="#FDE047"
+            stroke="#1A1240"
+            strokeWidth="1.4"
+          />
+        </>
+      )}
+      {id === "onecard" && (
+        <>
+          {/* 뒤쪽 겹친 카드 2장 (원카드 손패/부채꼴 느낌) */}
+          <rect
+            x="8"
+            y="18"
+            width="24"
+            height="34"
+            rx="4.5"
+            transform="rotate(-18 20 35)"
+            fill="#4C28B8"
+            stroke="#1A1240"
+            strokeWidth="1.8"
+          />
+          <rect
+            x="32"
+            y="16"
+            width="24"
+            height="34"
+            rx="4.5"
+            transform="rotate(18 44 33)"
+            fill="#FF3D9A"
+            stroke="#1A1240"
+            strokeWidth="1.8"
+          />
+
+          {/* 중앙 메인 카드 (마지막 1장 강조) */}
+          <rect
+            x="18"
+            y="10"
+            width="28"
+            height="42"
+            rx="5"
+            fill="#FFFBEB"
+            stroke="#1A1240"
+            strokeWidth="2"
+          />
+
+          {/* 상단 코너 1 + 하트 */}
+          <text x="22.5" y="22.5" fontSize="10" fontWeight="900" fill="#6D3DF5">
+            1
+          </text>
+          <path
+            d="M41.5 17.2 C41.5 15.5, 39.2 15.5, 39.2 17.6 C39.2 19.3, 41.5 21, 41.5 21 C41.5 21, 43.8 19.3, 43.8 17.6 C43.8 15.5, 41.5 15.5, 41.5 17.2 Z"
+            fill="#FF3D9A"
+          />
+
+          {/* 중앙 원카드 링 배지 */}
+          <circle
+            cx="32"
+            cy="32"
+            r="9.5"
+            fill="#6D3DF5"
+            stroke="#1A1240"
+            strokeWidth="1.6"
+          />
+          <text
+            x="32"
+            y="35.8"
+            textAnchor="middle"
+            fontSize="11.5"
+            fontWeight="900"
+            fill="#FDE047"
+          >
+            1
+          </text>
+
+          {/* 우측 상단 공격(+2) 뱃지 */}
+          <rect
+            x="41"
+            y="6"
+            width="17"
+            height="12"
+            rx="4"
+            fill="#FDE047"
+            stroke="#1A1240"
+            strokeWidth="1.5"
+          />
+          <text
+            x="49.5"
+            y="15"
+            textAnchor="middle"
+            fontSize="8.2"
+            fontWeight="900"
+            fill="#1A1240"
+          >
+            +2
+          </text>
+        </>
+      )}
+      {id === "ballbreak" && (
+        <>
+          <circle
+            cx="20"
+            cy="20"
+            r="6.5"
+            fill="#FF3D9A"
+            stroke="#1A1240"
+            strokeWidth="1.6"
+          />
+          <circle
+            cx="44"
+            cy="20"
+            r="6.5"
+            fill="#FF3D9A"
+            stroke="#1A1240"
+            strokeWidth="1.6"
+          />
+          <circle
+            cx="32"
+            cy="30"
+            r="7"
+            fill="#FDE047"
+            stroke="#1A1240"
+            strokeWidth="1.6"
+          />
+          <circle
+            cx="22"
+            cy="36"
+            r="5"
+            fill="#6D3DF5"
+            stroke="#1A1240"
+            strokeWidth="1.5"
+          />
+          <circle
+            cx="42"
+            cy="36"
+            r="5"
+            fill="#6D3DF5"
+            stroke="#1A1240"
+            strokeWidth="1.5"
+          />
+          <circle
+            cx="32"
+            cy="52"
+            r="4.5"
+            fill="#67E8F9"
+            stroke="#1A1240"
+            strokeWidth="1.5"
+          />
+        </>
+      )}
+      {id === "cranedrop" && (
+        <>
+          <line
+            x1="32"
+            y1="10"
+            x2="32"
+            y2="24"
+            stroke="#C4B2FF"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+          <rect
+            x="20"
+            y="22"
+            width="24"
+            height="10"
+            rx="4"
+            fill="#6D3DF5"
+            stroke="#1A1240"
+            strokeWidth="1.6"
+          />
+          <path
+            d="M24 32 L18 40 M40 32 L46 40"
+            stroke="#FF7AB8"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+          <circle
+            cx="32"
+            cy="43"
+            r="6"
+            fill="#FDE047"
+            stroke="#1A1240"
+            strokeWidth="1.5"
+          />
+          <rect
+            x="14"
+            y="52"
+            width="36"
+            height="6"
+            rx="3"
+            fill="#FF3D9A"
+            stroke="#1A1240"
+            strokeWidth="1.5"
+          />
+        </>
+      )}
+      {id === "donutslice" && (
+        <>
+          <circle
+            cx="32"
+            cy="32"
+            r="18"
+            fill="#FF3D9A"
+            stroke="#1A1240"
+            strokeWidth="2"
+          />
+          <circle cx="32" cy="32" r="7" fill="#1A1240" />
+          <line
+            x1="10"
+            y1="48"
+            x2="54"
+            y2="16"
+            stroke="#FDE047"
+            strokeWidth="4"
+            strokeLinecap="round"
+          />
+          <circle cx="48" cy="18" r="4" fill="#67E8F9" />
         </>
       )}
     </svg>
