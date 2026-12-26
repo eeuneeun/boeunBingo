@@ -8,122 +8,165 @@ import React, {
   useState,
 } from "react";
 
-type Suit = "spade" | "heart" | "diamond" | "club";
-type RoundPhase = "betting" | "player" | "dealer" | "settled" | "over";
+type Suit = "♠" | "♥" | "♦" | "♣";
+type Rank =
+  | "A"
+  | "2"
+  | "3"
+  | "4"
+  | "5"
+  | "6"
+  | "7"
+  | "8"
+  | "9"
+  | "10"
+  | "J"
+  | "Q"
+  | "K";
+type RoundPhase = "betting" | "player_turn" | "settled";
 
 interface Card {
-  id: string;
   suit: Suit;
-  rank: string;
-  value: number;
+  rank: Rank;
 }
 
-const SUITS: { suit: Suit; symbol: string; color: string }[] = [
-  { suit: "spade", symbol: "♠", color: "text-cyan-300" },
-  { suit: "heart", symbol: "♥", color: "text-[#FF7AB8]" },
-  { suit: "diamond", symbol: "♦", color: "text-amber-300" },
-  { suit: "club", symbol: "♣", color: "text-[#C4B2FF]" },
+interface ToastState {
+  id: number;
+  text: string;
+  tone: "win" | "lose" | "info";
+}
+
+const SUITS: Suit[] = ["♠", "♥", "♦", "♣"];
+const RANKS: Rank[] = [
+  "A",
+  "2",
+  "3",
+  "4",
+  "5",
+  "6",
+  "7",
+  "8",
+  "9",
+  "10",
+  "J",
+  "Q",
+  "K",
 ];
 
-const RANKS: { rank: string; value: number }[] = [
-  { rank: "A", value: 11 },
-  { rank: "2", value: 2 },
-  { rank: "3", value: 3 },
-  { rank: "4", value: 4 },
-  { rank: "5", value: 5 },
-  { rank: "6", value: 6 },
-  { rank: "7", value: 7 },
-  { rank: "8", value: 8 },
-  { rank: "9", value: 9 },
-  { rank: "10", value: 10 },
-  { rank: "J", value: 10 },
-  { rank: "Q", value: 10 },
-  { rank: "K", value: 10 },
-];
-
-const INITIAL_CHIPS = 500;
+const CHIPS_STORAGE_KEY = "cat_blackjack_chips_v1";
 const BEST_STORAGE_KEY = "cat_blackjack_best_v1";
 const GUIDE_STORAGE_KEY = "cat_blackjack_hide_guide_v1";
 
-function createDeck(): Card[] {
+function createOrderedDeck(decks = 4): Card[] {
   const deck: Card[] = [];
-  let seq = 1;
-  for (let d = 0; d < 2; d++) {
-    for (const s of SUITS) {
-      for (const r of RANKS) {
-        deck.push({
-          id: `${d}-${s.suit}-${r.rank}-${seq++}`,
-          suit: s.suit,
-          rank: r.rank,
-          value: r.value,
-        });
+  for (let d = 0; d < decks; d++) {
+    for (const suit of SUITS) {
+      for (const rank of RANKS) {
+        deck.push({ suit, rank });
       }
     }
   }
+  return deck;
+}
+
+function randomInt(maxExclusive: number): number {
+  if (maxExclusive <= 1) return 0;
+  if (typeof window !== "undefined" && window.crypto?.getRandomValues) {
+    const arr = new Uint32Array(1);
+    const limit = Math.floor(0xffffffff / maxExclusive) * maxExclusive;
+    let value = 0;
+    do {
+      window.crypto.getRandomValues(arr);
+      value = arr[0];
+    } while (value >= limit);
+    return value % maxExclusive;
+  }
+  return 0;
+}
+
+function shuffleDeck(cards: Card[]): Card[] {
+  const deck = [...cards];
   for (let i = deck.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = randomInt(i + 1);
     [deck[i], deck[j]] = [deck[j], deck[i]];
   }
   return deck;
 }
 
-function calcHandTotal(cards: Card[]): { total: number; isSoft: boolean } {
+function cardValue(rank: Rank): number {
+  if (rank === "A") return 11;
+  if (rank === "K" || rank === "Q" || rank === "J") return 10;
+  return Number(rank);
+}
+
+function evaluateHand(hand: Card[]): {
+  total: number;
+  isSoft: boolean;
+  isBlackjack: boolean;
+} {
   let total = 0;
   let aces = 0;
-  for (const c of cards) {
-    total += c.value;
-    if (c.rank === "A") aces += 1;
+  for (const card of hand) {
+    total += cardValue(card.rank);
+    if (card.rank === "A") aces += 1;
   }
   while (total > 21 && aces > 0) {
     total -= 10;
     aces -= 1;
   }
-  return { total, isSoft: aces > 0 && total <= 21 };
-}
-
-function getSuitMeta(suit: Suit) {
-  return SUITS.find((s) => s.suit === suit) ?? SUITS[0];
-}
-
-function getBeginnerHint(total: number): string {
-  if (total <= 11)
-    return `${total}점! 더 받아도 절대 21을 넘지 않아요. [히트] 추천!`;
-  if (total <= 16)
-    return `${total}점이네요. 1장 더 받거나(히트), 안전하게 멈출 수(스탠드) 있어요.`;
-  if (total <= 20)
-    return `${total}점! 아주 좋아요. 멈추고 딜러 결과를 보는 [스탠드]를 추천해요.`;
-  return "21점! 최고의 점수입니다.";
+  const isSoft = aces > 0 && total <= 21;
+  const isBlackjack = hand.length === 2 && total === 21;
+  return { total, isSoft, isBlackjack };
 }
 
 export default function CatBlackjackGame() {
-  const [deck, setDeck] = useState<Card[]>(() => createDeck());
+  const [deck, setDeck] = useState<Card[]>(() => createOrderedDeck(4));
   const [playerHand, setPlayerHand] = useState<Card[]>([]);
   const [dealerHand, setDealerHand] = useState<Card[]>([]);
-  const [hideDealerHole, setHideDealerHole] = useState(true);
-
-  const [chips, setChips] = useState(INITIAL_CHIPS);
-  const [bestChips, setBestChips] = useState(INITIAL_CHIPS);
-  const [bet, setBet] = useState(50);
-  const [streak, setStreak] = useState(0);
-  const [round, setRound] = useState(0);
   const [phase, setPhase] = useState<RoundPhase>("betting");
-  const [banner, setBanner] = useState(
-    "칩을 고르고 [딜 시작]을 눌러 카드를 받아보세요.",
+  const [bet, setBet] = useState(100);
+  const [chips, setChips] = useState(1000);
+  const [bestChips, setBestChips] = useState(1000);
+  const [streak, setStreak] = useState(0);
+  const [outcomeText, setOutcomeText] = useState(
+    "베팅 금액을 고르고 딜을 시작하세요.",
   );
+  const [toast, setToast] = useState<ToastState | null>(null);
 
   const [showGuide, setShowGuide] = useState(false);
   const [hideGuideAgain, setHideGuideAgain] = useState(false);
   const [pausedByGuide, setPausedByGuide] = useState(false);
 
-  const chipsRef = useRef(INITIAL_CHIPS);
+  const toastSeqRef = useRef(1);
+  const toastTimerRef = useRef<number | null>(null);
+
+  const pushToast = useCallback(
+    (text: string, tone: ToastState["tone"] = "info") => {
+      const id = toastSeqRef.current++;
+      setToast({ id, text, tone });
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = window.setTimeout(() => {
+        setToast((prev) => (prev?.id === id ? null : prev));
+      }, 1500);
+    },
+    [],
+  );
 
   useEffect(() => {
+    setDeck((prev) => shuffleDeck(prev));
+
     try {
-      const saved = Number(
-        window.localStorage.getItem(BEST_STORAGE_KEY) ?? "0",
+      const savedChips = Number(
+        window.localStorage.getItem(CHIPS_STORAGE_KEY) ?? "1000",
       );
-      if (Number.isFinite(saved) && saved > INITIAL_CHIPS) {
-        setBestChips(saved);
+      const savedBest = Number(
+        window.localStorage.getItem(BEST_STORAGE_KEY) ?? "1000",
+      );
+      if (Number.isFinite(savedChips) && savedChips >= 100) {
+        setChips(savedChips);
+      }
+      if (Number.isFinite(savedBest) && savedBest >= 1000) {
+        setBestChips(savedBest);
       }
       if (window.localStorage.getItem(GUIDE_STORAGE_KEY) !== "1") {
         setShowGuide(true);
@@ -131,239 +174,219 @@ export default function CatBlackjackGame() {
     } catch {
       setShowGuide(true);
     }
+
+    return () => {
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    };
   }, []);
 
-  const syncBestChips = useCallback((nextChips: number) => {
-    chipsRef.current = nextChips;
-    setBestChips((prev) => {
-      const updated = Math.max(prev, nextChips);
+  const persistBankroll = useCallback((nextChips: number) => {
+    setChips(nextChips);
+    setBestChips((prevBest) => {
+      const updated = Math.max(prevBest, nextChips);
       try {
+        window.localStorage.setItem(CHIPS_STORAGE_KEY, String(nextChips));
         window.localStorage.setItem(BEST_STORAGE_KEY, String(updated));
       } catch {
-        // ignore
+        // ignore storage errors
       }
       return updated;
     });
   }, []);
 
-  const drawFromDeck = useCallback(
-    (source: Card[], count: number): { drawn: Card[]; rest: Card[] } => {
-      const pool =
-        source.length >= count ? source : [...source, ...createDeck()];
-      return {
-        drawn: pool.slice(0, count),
-        rest: pool.slice(count),
-      };
-    },
-    [],
-  );
+  const drawFromDeck = useCallback((source: Card[], count: number) => {
+    let working =
+      source.length < count + 8
+        ? shuffleDeck(createOrderedDeck(4))
+        : [...source];
+    const drawn = working.slice(0, count);
+    working = working.slice(count);
+    return { drawn, nextDeck: working };
+  }, []);
 
-  const settleRound = useCallback(
+  const settleDealerTurn = useCallback(
     (
-      finalPlayer: Card[],
-      finalDealer: Card[],
+      currentDeck: Card[],
+      currentPlayer: Card[],
+      currentDealer: Card[],
       activeBet: number,
-      currentStreak: number,
     ) => {
-      const pTotal = calcHandTotal(finalPlayer).total;
-      const dTotal = calcHandTotal(finalDealer).total;
+      let workingDeck = [...currentDeck];
+      const workingDealer = [...currentDealer];
 
-      let payout = 0;
-      let nextStreak = 0;
-      let msg = "";
-
-      if (pTotal > 21) {
-        msg = `21을 넘었어요 (${pTotal}점) — 버스트로 패배`;
-      } else if (dTotal > 21) {
-        nextStreak = currentStreak + 1;
-        const streakBonus = Math.min(80, (nextStreak - 1) * 15);
-        payout = activeBet * 2 + streakBonus;
-        msg = `딜러가 21을 넘었어요! 승리 +${payout} 칩`;
-      } else if (
-        finalPlayer.length === 2 &&
-        pTotal === 21 &&
-        !(finalDealer.length === 2 && dTotal === 21)
-      ) {
-        nextStreak = currentStreak + 1;
-        payout = Math.round(activeBet * 2.5);
-        msg = `첫 2장으로 21점! 냥 블랙잭 +${payout} 칩`;
-      } else if (pTotal > dTotal) {
-        nextStreak = currentStreak + 1;
-        const streakBonus = Math.min(60, (nextStreak - 1) * 15);
-        payout = activeBet * 2 + streakBonus;
-        msg = `21에 더 가까워 승리! (${pTotal} vs ${dTotal}) +${payout} 칩`;
-      } else if (pTotal === dTotal) {
-        payout = activeBet;
-        nextStreak = currentStreak;
-        msg = `동점! (${pTotal}점) — 걸었던 칩 반환`;
-      } else {
-        msg = `딜러가 21에 더 가까워 패배 (${pTotal} vs ${dTotal})`;
+      while (evaluateHand(workingDealer).total < 17) {
+        const { drawn, nextDeck } = drawFromDeck(workingDeck, 1);
+        workingDeck = nextDeck;
+        workingDealer.push(drawn[0]);
       }
 
-      setHideDealerHole(false);
-      setStreak(nextStreak);
-      setBanner(msg);
+      const playerEval = evaluateHand(currentPlayer);
+      const dealerEval = evaluateHand(workingDealer);
 
-      setChips((prev) => {
-        const nextChips = prev + payout;
-        syncBestChips(nextChips);
-        if (nextChips <= 0) {
-          setPhase("over");
-        } else {
-          setPhase("settled");
-        }
-        return nextChips;
-      });
+      setDealerHand(workingDealer);
+      setDeck(workingDeck);
+      setPhase("settled");
+
+      if (playerEval.total > 21) {
+        setStreak(0);
+        setOutcomeText(
+          `버스트! (${playerEval.total}) 딜러 ${dealerEval.total}`,
+        );
+        pushToast(`-${activeBet} 칩 · 버스트`, "lose");
+        return;
+      }
+
+      if (dealerEval.total > 21 || playerEval.total > dealerEval.total) {
+        const payout = activeBet * 2;
+        const nextChips = chips + payout;
+        persistBankroll(nextChips);
+        setStreak((s) => s + 1);
+        setOutcomeText(
+          `승리! 내 ${playerEval.total} vs 딜러 ${dealerEval.total}`,
+        );
+        pushToast(`+${payout} 칩 정산!`, "win");
+      } else if (playerEval.total < dealerEval.total) {
+        setStreak(0);
+        setOutcomeText(
+          `패배! 내 ${playerEval.total} vs 딜러 ${dealerEval.total}`,
+        );
+        pushToast("딜러 승리", "lose");
+      } else {
+        const nextChips = chips + activeBet;
+        persistBankroll(nextChips);
+        setOutcomeText(`푸시(무승부)! ${playerEval.total}점`);
+        pushToast("베팅 칩 반환", "info");
+      }
     },
-    [syncBestChips],
+    [chips, drawFromDeck, persistBankroll, pushToast],
   );
 
   const dealRound = useCallback(() => {
     if (pausedByGuide) return;
-    const validBet = Math.max(10, Math.min(bet, chipsRef.current));
-    if (chipsRef.current < validBet) {
-      setPhase("over");
-      return;
-    }
+    const effectiveBet = chips < 50 ? 100 : Math.min(bet, chips);
+    const startingBankroll = chips < 50 ? 1000 : chips;
+    const wager = Math.min(effectiveBet, startingBankroll);
 
-    const { drawn, rest } = drawFromDeck(deck, 4);
+    const afterBetBankroll = startingBankroll - wager;
+    setBet(wager);
+    persistBankroll(afterBetBankroll);
+
+    const { drawn, nextDeck } = drawFromDeck(deck, 4);
     const pHand = [drawn[0], drawn[2]];
     const dHand = [drawn[1], drawn[3]];
 
-    const nextChips = chipsRef.current - validBet;
-    chipsRef.current = nextChips;
-    setChips(nextChips);
-    setBet(validBet);
-    setDeck(rest);
+    setDeck(nextDeck);
     setPlayerHand(pHand);
     setDealerHand(dHand);
-    setHideDealerHole(true);
-    setRound((r) => r + 1);
 
-    const pTotal = calcHandTotal(pHand).total;
-    const dTotal = calcHandTotal(dHand).total;
+    const pEval = evaluateHand(pHand);
+    const dEval = evaluateHand(dHand);
 
-    if (pTotal === 21 || dTotal === 21) {
-      settleRound(pHand, dHand, validBet, streak);
-    } else {
-      setPhase("player");
-      setBanner(getBeginnerHint(pTotal));
-    }
-  }, [pausedByGuide, bet, deck, drawFromDeck, settleRound, streak]);
-
-  const runDealerTurn = useCallback(
-    (currentDeck: Card[], pHand: Card[], dHand: Card[], activeBet: number) => {
-      setPhase("dealer");
-      setHideDealerHole(false);
-
-      let pool = [...currentDeck];
-      const nextDealer = [...dHand];
-
-      while (calcHandTotal(nextDealer).total < 17) {
-        const { drawn, rest } = drawFromDeck(pool, 1);
-        nextDealer.push(drawn[0]);
-        pool = rest;
+    if (pEval.isBlackjack) {
+      if (dEval.isBlackjack) {
+        persistBankroll(afterBetBankroll + wager);
+        setPhase("settled");
+        setOutcomeText("더블 블랙잭! 푸시 처리되었습니다.");
+        pushToast("무승부 · 칩 반환", "info");
+      } else {
+        const bjPayout = Math.floor(wager * 2.5);
+        persistBankroll(afterBetBankroll + bjPayout);
+        setStreak((s) => s + 1);
+        setPhase("settled");
+        setOutcomeText("냥냥 블랙잭! 2.5배 지급!");
+        pushToast(`+${bjPayout} 칩 블랙잭!`, "win");
       }
+      return;
+    }
 
-      setDeck(pool);
-      setDealerHand(nextDealer);
-      settleRound(pHand, nextDealer, activeBet, streak);
-    },
-    [drawFromDeck, settleRound, streak],
-  );
+    setPhase("player_turn");
+    setOutcomeText("히트(H), 스탠드(S), 또는 더블다운(D)을 선택하세요.");
+  }, [
+    bet,
+    chips,
+    deck,
+    drawFromDeck,
+    pausedByGuide,
+    persistBankroll,
+    pushToast,
+  ]);
 
   const handleHit = useCallback(() => {
-    if (phase !== "player" || pausedByGuide) return;
-    const { drawn, rest } = drawFromDeck(deck, 1);
+    if (phase !== "player_turn" || pausedByGuide) return;
+    const { drawn, nextDeck } = drawFromDeck(deck, 1);
     const nextPlayer = [...playerHand, drawn[0]];
-    setDeck(rest);
+    setDeck(nextDeck);
     setPlayerHand(nextPlayer);
 
-    const total = calcHandTotal(nextPlayer).total;
-    if (total >= 21) {
-      runDealerTurn(rest, nextPlayer, dealerHand, bet);
-    } else {
-      setBanner(getBeginnerHint(total));
+    const evalResult = evaluateHand(nextPlayer);
+    if (evalResult.total > 21) {
+      setStreak(0);
+      setPhase("settled");
+      setOutcomeText(`버스트! (${evalResult.total})`);
+      pushToast(`-${bet} 칩 · 버스트`, "lose");
+    } else if (evalResult.total === 21) {
+      settleDealerTurn(nextDeck, nextPlayer, dealerHand, bet);
     }
   }, [
-    phase,
-    pausedByGuide,
-    drawFromDeck,
-    deck,
-    playerHand,
-    dealerHand,
     bet,
-    runDealerTurn,
+    dealerHand,
+    deck,
+    drawFromDeck,
+    pausedByGuide,
+    phase,
+    playerHand,
+    pushToast,
+    settleDealerTurn,
   ]);
 
   const handleStand = useCallback(() => {
-    if (phase !== "player" || pausedByGuide) return;
-    runDealerTurn(deck, playerHand, dealerHand, bet);
-  }, [phase, pausedByGuide, runDealerTurn, deck, playerHand, dealerHand, bet]);
+    if (phase !== "player_turn" || pausedByGuide) return;
+    settleDealerTurn(deck, playerHand, dealerHand, bet);
+  }, [
+    bet,
+    dealerHand,
+    deck,
+    pausedByGuide,
+    phase,
+    playerHand,
+    settleDealerTurn,
+  ]);
 
-  const handleDouble = useCallback(() => {
+  const handleDoubleDown = useCallback(() => {
     if (
-      phase !== "player" ||
+      phase !== "player_turn" ||
       pausedByGuide ||
       playerHand.length !== 2 ||
       chips < bet
-    )
-      return;
-    const nextChips = chips - bet;
-    const doubledBet = bet * 2;
-    chipsRef.current = nextChips;
-    setChips(nextChips);
-    setBet(doubledBet);
-
-    const { drawn, rest } = drawFromDeck(deck, 1);
-    const nextPlayer = [...playerHand, drawn[0]];
-    setDeck(rest);
-    setPlayerHand(nextPlayer);
-
-    runDealerTurn(rest, nextPlayer, dealerHand, doubledBet);
-  }, [
-    phase,
-    pausedByGuide,
-    playerHand,
-    chips,
-    bet,
-    drawFromDeck,
-    deck,
-    dealerHand,
-    runDealerTurn,
-  ]);
-
-  const handleNextRound = useCallback(() => {
-    if (pausedByGuide) return;
-    if (chipsRef.current <= 0) {
-      setPhase("over");
+    ) {
       return;
     }
-    setBet((prev) => Math.min(prev, chipsRef.current));
-    setPlayerHand([]);
-    setDealerHand([]);
-    setHideDealerHole(true);
-    setPhase("betting");
-    setBanner("다음 라운드! 칩을 고르고 [딜 시작]을 눌러주세요.");
-  }, [pausedByGuide]);
+    const doubledBet = bet * 2;
+    const nextBankroll = chips - bet;
+    persistBankroll(nextBankroll);
+    setBet(doubledBet);
 
-  const resetAll = useCallback(() => {
-    const freshDeck = createDeck();
-    chipsRef.current = INITIAL_CHIPS;
-    setDeck(freshDeck);
-    setPlayerHand([]);
-    setDealerHand([]);
-    setHideDealerHole(true);
-    setChips(INITIAL_CHIPS);
-    setBet(50);
-    setStreak(0);
-    setRound(0);
-    setPhase("betting");
-    setBanner("새 덱으로 시작합니다. 칩을 고르고 딜을 눌러주세요.");
-  }, []);
+    const { drawn, nextDeck } = drawFromDeck(deck, 1);
+    const nextPlayer = [...playerHand, drawn[0]];
+    setDeck(nextDeck);
+    setPlayerHand(nextPlayer);
+
+    settleDealerTurn(nextDeck, nextPlayer, dealerHand, doubledBet);
+  }, [
+    bet,
+    chips,
+    dealerHand,
+    deck,
+    drawFromDeck,
+    pausedByGuide,
+    persistBankroll,
+    phase,
+    playerHand,
+    settleDealerTurn,
+  ]);
 
   const openGuide = useCallback(() => {
-    if (phase === "player") setPausedByGuide(true);
+    if (phase === "player_turn") setPausedByGuide(true);
     setShowGuide(true);
   }, [phase]);
 
@@ -380,186 +403,191 @@ export default function CatBlackjackGame() {
   useEffect(() => {
     if (showGuide) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      const key = e.key.toLowerCase();
-      if (phase === "player") {
-        if (key === "h") {
+      const k = e.key.toLowerCase();
+      if (phase === "betting" || phase === "settled") {
+        if (e.code === "Space" || e.key === "Enter") {
           e.preventDefault();
-          handleHit();
-        } else if (key === "s") {
-          e.preventDefault();
-          handleStand();
-        } else if (key === "d") {
-          e.preventDefault();
-          handleDouble();
+          dealRound();
         }
-      } else if (
-        phase === "betting" &&
-        (e.code === "Space" || e.key === "Enter")
-      ) {
+        return;
+      }
+      if (k === "h") {
         e.preventDefault();
-        dealRound();
-      } else if (
-        phase === "settled" &&
-        (e.code === "Space" || e.key === "Enter")
-      ) {
+        handleHit();
+      } else if (k === "s") {
         e.preventDefault();
-        handleNextRound();
+        handleStand();
+      } else if (k === "d") {
+        e.preventDefault();
+        handleDoubleDown();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [
-    showGuide,
-    phase,
-    handleHit,
-    handleStand,
-    handleDouble,
-    dealRound,
-    handleNextRound,
-  ]);
+  }, [dealRound, handleDoubleDown, handleHit, handleStand, phase, showGuide]);
 
-  const playerInfo = useMemo(() => calcHandTotal(playerHand), [playerHand]);
-  const dealerInfo = useMemo(() => {
-    if (hideDealerHole && dealerHand.length > 1) {
-      return calcHandTotal([dealerHand[0]]);
+  const playerTotal = useMemo(
+    () => evaluateHand(playerHand).total,
+    [playerHand],
+  );
+  const dealerTotal = useMemo(() => {
+    if (phase === "player_turn" && dealerHand.length > 0) {
+      return evaluateHand([dealerHand[0]]).total;
     }
-    return calcHandTotal(dealerHand);
-  }, [dealerHand, hideDealerHole]);
+    return evaluateHand(dealerHand).total;
+  }, [dealerHand, phase]);
 
-  const renderCard = (card: Card, hidden = false) => {
-    if (hidden) {
-      return (
-        <div
-          key={card.id}
-          className="flex h-20 w-14 shrink-0 items-center justify-center rounded-xl border border-[#C4B2FF]/50 bg-gradient-to-br from-[#6D3DF5] to-[#FF3D9A]/60 text-base font-black text-white shadow-lg sm:h-28 sm:w-20 sm:text-lg"
-        >
-          🐱
-        </div>
-      );
-    }
-    const suitMeta = getSuitMeta(card.suit);
-    return (
-      <div
-        key={card.id}
-        className="flex h-20 w-14 shrink-0 flex-col justify-between rounded-xl border border-slate-700 bg-slate-900 p-1.5 shadow-lg sm:h-28 sm:w-20 sm:p-2"
-      >
-        <div className="flex items-center justify-between text-[11px] font-black sm:text-xs">
-          <span className={suitMeta.color}>{card.rank}</span>
-          <span className={suitMeta.color}>{suitMeta.symbol}</span>
-        </div>
-        <div
-          className={`text-center text-xl font-black sm:text-2xl ${suitMeta.color}`}
-        >
-          {suitMeta.symbol}
-        </div>
-        <div
-          className={`text-right text-[9px] font-bold sm:text-[10px] ${suitMeta.color}`}
-        >
-          {card.rank}
-        </div>
-      </div>
-    );
-  };
+  const hintText = useMemo(() => {
+    if (phase !== "player_turn") return "추천: 100~200 칩 베팅으로 시작";
+    if (playerTotal <= 11) return "추천: HIT (버스트 위험 없음)";
+    if (playerTotal >= 17) return "추천: STAND (높은 합계)";
+    return dealerTotal >= 7
+      ? "추천: HIT (딜러 강한 패)"
+      : "추천: STAND (딜러 약한 패)";
+  }, [dealerTotal, phase, playerTotal]);
 
   return (
-    <div className="flex min-h-dvh w-full flex-col overflow-y-auto bg-black px-3 py-2 text-white select-none">
-      <header className="mx-auto flex min-h-[60px] w-full max-w-2xl shrink-0 flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs font-bold sm:h-[76px] sm:flex-nowrap sm:px-3.5 sm:text-sm">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-md bg-[#6D3DF5]/25 px-2.5 py-0.5 text-[#C4B2FF]">
+    <div className="flex h-dvh w-full flex-col overflow-hidden bg-black px-3 py-2 text-white select-none">
+      <header className="mx-auto flex h-[64px] w-full max-w-md shrink-0 items-center justify-between gap-2 rounded-2xl border border-slate-800 bg-slate-950 px-3.5 text-sm font-bold sm:h-[76px] sm:text-base">
+        <div className="flex items-center gap-2">
+          <span className="rounded-md bg-[#6D3DF5]/25 px-2.5 py-1 text-[#D6C8FF]">
             츄르 21
           </span>
-          <span className="font-mono text-emerald-300">{chips} 칩</span>
-          {streak > 0 && (
-            <span className="rounded-md bg-[#FF3D9A]/20 px-2 py-0.5 text-[11px] text-[#FF7AB8]">
-              {streak}연승
-            </span>
-          )}
+          <span className="font-mono text-amber-300">{chips} 칩</span>
+          {streak > 0 && <span className="text-[#FF7AB8]">{streak}연승</span>}
         </div>
 
-        <div className="flex items-center gap-1.5">
-          <span className="hidden rounded-lg bg-slate-900 px-2.5 py-1 font-mono text-xs text-amber-300 sm:inline-block">
-            BEST {bestChips}
-          </span>
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={openGuide}
-            className="rounded-lg border border-slate-700 px-2.5 py-1 text-xs font-bold text-slate-200 hover:bg-slate-800"
+            className="rounded-lg border border-slate-700 px-3 py-1 text-sm font-bold text-slate-100 hover:bg-slate-800"
           >
             룰
           </button>
-          <button
-            type="button"
-            onClick={resetAll}
-            className="rounded-lg border border-slate-700 px-2.5 py-1 text-xs font-bold text-slate-200 hover:bg-slate-800"
-          >
-            리셋
-          </button>
+          <span className="hidden rounded-lg bg-slate-900 px-2.5 py-1 font-mono text-xs text-emerald-300 sm:inline-block">
+            BEST {bestChips}
+          </span>
         </div>
       </header>
 
-      <main className="mx-auto mt-2 flex w-full max-w-2xl flex-1 flex-col justify-between gap-2.5 rounded-3xl border border-slate-800 bg-slate-950 p-3 sm:mt-2.5 sm:gap-3 sm:p-4">
-        <section>
-          <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>딜러 냥이</span>
-            <span className="font-mono text-cyan-300">
-              합계 {dealerInfo.total}
-              {hideDealerHole && dealerHand.length > 1 ? "+" : ""}
-            </span>
-          </div>
-          <div className="mt-1.5 flex min-h-20 flex-wrap items-center gap-2 sm:mt-2 sm:min-h-28 sm:gap-2.5">
-            {dealerHand.length > 0 ? (
-              dealerHand.map((card, idx) =>
-                renderCard(card, hideDealerHole && idx === 1),
-              )
-            ) : (
-              <div className="flex h-20 w-full items-center justify-center rounded-2xl border border-dashed border-slate-800 text-xs text-slate-500 sm:h-24">
-                R{round} 대기 중
-              </div>
-            )}
-          </div>
-        </section>
-
-        <div className="rounded-2xl border border-[#6D3DF5]/40 bg-[#6D3DF5]/10 px-3 py-2 text-center text-xs font-extrabold text-[#E5DCFF] sm:px-4 sm:py-2.5 sm:text-sm">
-          {pausedByGuide ? "룰 확인 중 (일시정지)" : banner}
+      <main className="mx-auto mt-2 flex min-h-0 w-full max-w-md flex-1 flex-col justify-between gap-2 rounded-3xl border-2 border-[#6D3DF5]/65 bg-slate-950 p-3.5">
+        <div className="relative rounded-2xl border border-[#6D3DF5]/40 bg-[#6D3DF5]/12 px-3 py-2 text-center text-xs font-extrabold text-[#EFE9FF] sm:text-sm">
+          {pausedByGuide ? "룰 확인 중 (일시정지)" : outcomeText}
+          {toast && (
+            <div
+              role="status"
+              className={[
+                "pointer-events-none absolute top-full left-1/2 z-30 mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-full border px-3.5 py-1 text-xs font-black",
+                toast.tone === "win"
+                  ? "border-amber-300 bg-amber-400/20 text-amber-200"
+                  : toast.tone === "lose"
+                    ? "border-rose-400 bg-rose-600/30 text-rose-100"
+                    : "border-cyan-300 bg-cyan-500/20 text-cyan-100",
+              ].join(" ")}
+            >
+              {toast.text}
+            </div>
+          )}
         </div>
 
-        <section>
-          <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>내 핸드 (배팅 {bet} 칩)</span>
-            <span className="font-mono text-amber-300">
-              합계 {playerInfo.total}
-              {playerInfo.isSoft ? " (A=11 계산)" : ""}
+        {/* 딜러 핸드 */}
+        <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-3">
+          <div className="flex items-center justify-between text-xs font-bold text-slate-300">
+            <span>딜러 냥</span>
+            <span className="font-mono text-cyan-300">
+              합계 {dealerHand.length > 0 ? dealerTotal : "-"}
             </span>
           </div>
-          <div className="mt-1.5 flex min-h-20 flex-wrap items-center gap-2 sm:mt-2 sm:min-h-28 sm:gap-2.5">
-            {playerHand.length > 0 ? (
-              playerHand.map((card) => renderCard(card, false))
-            ) : (
-              <div className="flex h-20 w-full items-center justify-center rounded-2xl border border-dashed border-slate-800 text-xs text-slate-500 sm:h-24">
-                칩을 고르고 딜을 시작하세요
-              </div>
-            )}
+          <div className="mt-2 flex min-h-[76px] items-center gap-2">
+            {dealerHand.map((card, idx) => {
+              const hidden = phase === "player_turn" && idx === 1;
+              const isRed = card.suit === "♥" || card.suit === "♦";
+              return (
+                <div
+                  key={`${card.suit}-${card.rank}-${idx}`}
+                  className={[
+                    "flex h-[74px] w-14 flex-col justify-between rounded-xl border-2 p-1.5 font-black",
+                    hidden
+                      ? "border-[#C4B2FF] bg-[#6D3DF5] text-white"
+                      : "border-slate-200 bg-white text-slate-950",
+                  ].join(" ")}
+                >
+                  {hidden ? (
+                    <div className="flex h-full items-center justify-center text-lg">
+                      🐱
+                    </div>
+                  ) : (
+                    <>
+                      <span
+                        className={isRed ? "text-rose-600" : "text-slate-900"}
+                      >
+                        {card.rank}
+                      </span>
+                      <span
+                        className={`self-end text-base ${isRed ? "text-rose-600" : "text-slate-900"}`}
+                      >
+                        {card.suit}
+                      </span>
+                    </>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </section>
 
-        <section className="flex flex-col gap-2">
-          {phase === "betting" && (
+        {/* 플레이어 핸드 */}
+        <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-3">
+          <div className="flex items-center justify-between text-xs font-bold text-slate-300">
+            <span>내 핸드 (베팅 {bet})</span>
+            <span className="font-mono text-amber-300">
+              합계 {playerHand.length > 0 ? playerTotal : "-"}
+            </span>
+          </div>
+          <div className="mt-2 flex min-h-[76px] items-center gap-2">
+            {playerHand.map((card, idx) => {
+              const isRed = card.suit === "♥" || card.suit === "♦";
+              return (
+                <div
+                  key={`${card.suit}-${card.rank}-${idx}`}
+                  className="flex h-[74px] w-14 flex-col justify-between rounded-xl border-2 border-amber-200 bg-white p-1.5 font-black text-slate-950"
+                >
+                  <span className={isRed ? "text-rose-600" : "text-slate-900"}>
+                    {card.rank}
+                  </span>
+                  <span
+                    className={`self-end text-base ${isRed ? "text-rose-600" : "text-slate-900"}`}
+                  >
+                    {card.suit}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+          <p className="mt-2 text-xs font-semibold text-[#FF9BC9]">
+            {hintText}
+          </p>
+        </section>
+
+        {/* 컨트롤 영역 */}
+        <div className="space-y-2">
+          {(phase === "betting" || phase === "settled") && (
             <>
-              <div className="grid grid-cols-4 gap-2">
-                {[25, 50, 100, 200].map((amt) => (
+              <div className="grid grid-cols-3 gap-1.5">
+                {[50, 100, 250].map((amount) => (
                   <button
-                    key={amt}
+                    key={amount}
                     type="button"
-                    disabled={chips < amt}
-                    onClick={() => setBet(amt)}
+                    onClick={() => setBet(amount)}
                     className={[
-                      "rounded-xl border py-2 font-mono text-xs font-black transition disabled:opacity-35",
-                      bet === amt
-                        ? "border-[#FF3D9A] bg-[#FF3D9A]/25 text-white"
-                        : "border-slate-800 bg-slate-900 text-slate-300 hover:border-[#6D3DF5]",
+                      "rounded-xl border py-2 text-xs font-black transition",
+                      bet === amount
+                        ? "border-amber-300 bg-[#FF3D9A] text-white"
+                        : "border-slate-700 bg-slate-900 text-slate-200",
                     ].join(" ")}
                   >
-                    {amt}
+                    {amount} 칩
                   </button>
                 ))}
               </div>
@@ -568,72 +596,41 @@ export default function CatBlackjackGame() {
                 onClick={dealRound}
                 className="w-full rounded-2xl bg-[#6D3DF5] py-3 text-sm font-black text-white hover:bg-[#5b2ee0]"
               >
-                딜 시작 ({bet} 칩 · Space)
+                {phase === "betting"
+                  ? "▶ 카드 받기 (Space)"
+                  : "↻ 다음 라운드 (Space)"}
               </button>
             </>
           )}
 
-          {phase === "player" && (
-            <div className="grid grid-cols-3 gap-2">
+          {phase === "player_turn" && (
+            <div className="grid grid-cols-3 gap-1.5">
               <button
                 type="button"
                 onClick={handleHit}
-                className="flex flex-col items-center justify-center rounded-2xl bg-[#6D3DF5] py-2.5 text-white hover:bg-[#5b2ee0]"
+                className="rounded-xl bg-[#6D3DF5] py-3 text-xs font-black text-white hover:bg-[#5b2ee0]"
               >
-                <span className="text-sm font-black">히트 (H)</span>
-                <span className="text-[10px] text-[#E5DCFF]">1장 더 받기</span>
+                HIT (H)
               </button>
               <button
                 type="button"
                 onClick={handleStand}
-                className="flex flex-col items-center justify-center rounded-2xl bg-[#FF3D9A] py-2.5 text-white hover:bg-[#e52f88]"
+                className="rounded-xl bg-[#FF3D9A] py-3 text-xs font-black text-white hover:bg-[#e32e86]"
               >
-                <span className="text-sm font-black">스탠드 (S)</span>
-                <span className="text-[10px] text-pink-100">그만 받기</span>
+                STAND (S)
               </button>
               <button
                 type="button"
                 disabled={playerHand.length !== 2 || chips < bet}
-                onClick={handleDouble}
-                className="flex flex-col items-center justify-center rounded-2xl border border-amber-300/70 bg-amber-400/15 py-2.5 text-amber-200 hover:bg-amber-400/25 disabled:opacity-35"
+                onClick={handleDoubleDown}
+                className="rounded-xl border border-amber-300/70 bg-slate-900 py-3 text-xs font-black text-amber-300 disabled:opacity-40"
               >
-                <span className="text-sm font-black">더블 (D)</span>
-                <span className="text-[10px] text-amber-100/90">
-                  2배 · 1장만
-                </span>
+                DOUBLE (D)
               </button>
             </div>
           )}
-
-          {phase === "settled" && (
-            <button
-              type="button"
-              onClick={handleNextRound}
-              className="w-full rounded-2xl bg-[#6D3DF5] py-3 text-sm font-black text-white hover:bg-[#5b2ee0]"
-            >
-              다음 라운드 (Space)
-            </button>
-          )}
-        </section>
-      </main>
-
-      {phase === "over" && !showGuide && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs">
-          <div className="max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-2xl border border-slate-700 bg-slate-950 p-5 text-center text-white shadow-2xl">
-            <div className="text-xl font-black">칩 소진!</div>
-            <p className="mt-2 text-xs text-slate-300">
-              총 {round}라운드 진행 · 최고 기록 {bestChips} 칩
-            </p>
-            <button
-              type="button"
-              onClick={resetAll}
-              className="mt-4 w-full rounded-xl bg-[#6D3DF5] py-3 text-sm font-black text-white hover:bg-[#5b2ee0]"
-            >
-              ↻ 다시 시작 (500 칩)
-            </button>
-          </div>
         </div>
-      )}
+      </main>
 
       {showGuide && (
         <div
@@ -644,90 +641,42 @@ export default function CatBlackjackGame() {
         >
           <div className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-slate-700 bg-slate-950 p-5 text-white shadow-2xl">
             <div className="flex items-center justify-between gap-2">
-              <span className="rounded-full bg-[#6D3DF5]/25 px-2.5 py-0.5 text-[11px] font-bold text-[#C4B2FF]">
-                초보자 10초 룰
+              <span className="rounded-full bg-[#6D3DF5]/25 px-3 py-0.5 text-xs font-bold text-[#D6C8FF]">
+                게임 방법
               </span>
               <button
                 type="button"
                 onClick={closeGuide}
-                className="rounded-lg px-2 py-0.5 text-xs text-slate-400 hover:bg-slate-800 hover:text-white"
+                className="rounded-lg px-2.5 py-1 text-sm text-slate-300 hover:bg-slate-800 hover:text-white"
               >
                 닫기
               </button>
             </div>
-
             <h2
               id="blackjack-guide-title"
-              className="mt-2.5 text-xl font-black"
+              className="mt-2.5 text-2xl font-black"
             >
-              냥냥 츄르 21 (블랙잭)
+              냥냥 츄르 21
             </h2>
-
-            <div className="mt-3 space-y-2.5 text-xs leading-relaxed text-slate-300">
-              <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-2.5">
-                <strong className="text-amber-300">한 줄 목표:</strong> 내 카드
-                숫자 합을{" "}
-                <strong className="text-white">21에 최대한 가깝게</strong>{" "}
-                만드세요! 단,{" "}
-                <strong className="text-rose-400">
-                  22 이상이 되면 무조건 패배(버스트)
-                </strong>
-                합니다.
-              </div>
-
-              <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-2.5">
-                <strong className="text-cyan-300">카드 숫자 세는 법:</strong>
-                <ul className="mt-1 list-disc space-y-1 pl-3">
-                  <li>
-                    <span className="font-mono text-white">2 ~ 10</span> : 적힌
-                    숫자 그대로
-                  </li>
-                  <li>
-                    <span className="font-mono text-white">J, Q, K</span> : 모두{" "}
-                    <strong className="text-white">10점</strong>
-                  </li>
-                  <li>
-                    <span className="font-mono text-white">A (에이스)</span> :
-                    상황에 따라 <strong className="text-white">1점</strong> 또는{" "}
-                    <strong className="text-white">11점</strong> 중 유리한
-                    쪽으로 자동 계산
-                  </li>
-                </ul>
-              </div>
-
-              <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-2.5">
-                <strong className="text-[#FF7AB8]">버튼 3개만 알면 끝!</strong>
-                <ul className="mt-1 list-disc space-y-1 pl-3">
-                  <li>
-                    <strong className="text-[#C4B2FF]">히트 (H):</strong> 카드{" "}
-                    <strong className="text-white">1장 더 받기</strong> (점수가
-                    낮을 때)
-                  </li>
-                  <li>
-                    <strong className="text-[#FF7AB8]">스탠드 (S):</strong>{" "}
-                    <strong className="text-white">그만 받고 결과 보기</strong>{" "}
-                    (17~20점쯤일 때)
-                  </li>
-                  <li>
-                    <strong className="text-amber-300">더블 (D):</strong> 자신
-                    있을 때{" "}
-                    <strong className="text-white">
-                      배팅 2배로 올리고 딱 1장만
-                    </strong>{" "}
-                    더 받기
-                  </li>
-                </ul>
-              </div>
-
-              <p className="text-[11px] text-slate-400">
-                ※ 딜러(상대)는 17점 미만이 되면 무조건 카드를 더 뽑습니다. 첫
-                2장으로 21점을 만들면{" "}
-                <strong className="text-emerald-300">블랙잭(2.5배)</strong>으로
-                이겨요!
-              </p>
-            </div>
-
-            <label className="mt-4 flex cursor-pointer items-center gap-2 text-xs text-slate-300">
+            <ul className="mt-3 space-y-2 text-sm leading-relaxed text-slate-200">
+              <li>
+                <strong className="text-white">목표:</strong> 21을 넘지 않으면서
+                딜러보다 높은 합계를 만드세요.
+              </li>
+              <li>
+                <strong className="text-cyan-300">조작:</strong>{" "}
+                <span className="font-mono">H</span>
+                (히트), <span className="font-mono">S</span>(스탠드),{" "}
+                <span className="font-mono">D</span>(더블다운),{" "}
+                <span className="font-mono">Space</span>
+                (딜/재시작).
+              </li>
+              <li>
+                <strong className="text-amber-300">배당:</strong> 블랙잭 2.5배,
+                일반 승리 2배, 동점 푸시 반환.
+              </li>
+            </ul>
+            <label className="mt-4 flex cursor-pointer items-center gap-2 text-sm text-slate-200">
               <input
                 type="checkbox"
                 checked={hideGuideAgain}
@@ -736,13 +685,12 @@ export default function CatBlackjackGame() {
               />
               <span>다시 보지 않기</span>
             </label>
-
             <button
               type="button"
               onClick={closeGuide}
-              className="mt-4 w-full rounded-xl bg-[#6D3DF5] py-2.5 text-sm font-black text-white hover:bg-[#5b2ee0]"
+              className="mt-4 w-full rounded-xl bg-[#6D3DF5] py-3 text-base font-black text-white hover:bg-[#5b2ee0]"
             >
-              {pausedByGuide ? "이어서 플레이" : "알겠어요, 시작!"}
+              {pausedByGuide ? "이어서 플레이" : "확인"}
             </button>
           </div>
         </div>
