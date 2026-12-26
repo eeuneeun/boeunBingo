@@ -35,13 +35,16 @@ const GUIDE_STORAGE_KEY = "cat_ball_break_hide_guide_v1";
 const BALL_SPEED = 96;
 const BALL_R = 2.0;
 
-function createCatOrbWave(rowOffset: number, stage: number): OrbBlock[] {
+function createCatOrbWave(
+  rowOffset: number,
+  stage: number,
+  seqStart = 1,
+): OrbBlock[] {
   const hpBase = Math.max(2, stage * 2 + rowOffset);
   const cols = [15, 32.5, 50, 67.5, 85];
   const list: OrbBlock[] = [];
-  let seq = Date.now() + Math.floor(Math.random() * 10000);
+  let seq = seqStart;
 
-  // 고양이 얼굴 모양 원형 블록(귀, 눈, 코, 수염 포인트)
   const catCoords: {
     c: number;
     y: number;
@@ -72,8 +75,8 @@ function createCatOrbWave(rowOffset: number, stage: number): OrbBlock[] {
     });
   }
 
-  // 추가 볼(+1) 공 모양 아이템 1개 배치
-  const bonusCol = cols[Math.floor(Math.random() * cols.length)];
+  // 추가 볼(+1) 위치도 stage/rowOffset 기반 결정론적 배치(또는 startGame/effect에서 랜덤)
+  const bonusCol = cols[(stage + rowOffset) % cols.length];
   list.push({
     id: seq++,
     x: bonusCol,
@@ -99,9 +102,6 @@ export default function CatBallBreakGame() {
   const [isAiming, setIsAiming] = useState(false);
   const [isShooting, setIsShooting] = useState(false);
 
-  const [blocks, setBlocks] = useState<OrbBlock[]>(() =>
-    createCatOrbWave(0, 1),
-  );
   const [flyingBalls, setFlyingBalls] = useState<FlyingBall[]>([]);
 
   const [showGuide, setShowGuide] = useState(false);
@@ -113,11 +113,22 @@ export default function CatBallBreakGame() {
   const scoreRef = useRef(0);
   const ballCountRef = useRef(3);
   const launcherXRef = useRef(50);
+  const seqRef = useRef(1);
+
+  const [blocks, setBlocks] = useState<OrbBlock[]>([]);
   const blocksRef = useRef<OrbBlock[]>(blocks);
   const flyingRef = useRef<FlyingBall[]>([]);
   const shootQueueRef = useRef<{ vx: number; vy: number; delay: number }[]>([]);
   const nextLandedXRef = useRef<number | null>(null);
   const shootingRef = useRef(false);
+
+  // 마운트 시 초기 블록 세팅 (렌더 중 순수성 유지)
+  useEffect(() => {
+    const initial = createCatOrbWave(0, 1, seqRef.current);
+    seqRef.current += initial.length + 1;
+    blocksRef.current = initial;
+    setBlocks(initial);
+  }, []);
 
   useEffect(() => {
     try {
