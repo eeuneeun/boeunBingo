@@ -8,10 +8,8 @@ import path from "path";
 // 개인정보는 저장하지 않아요. 접속 구분용 무작위 번호는 메모리에만 있고, IP는 10분 동안 중복 집계를 막는 데만 메모리에서 씁니다.
 // 주의: 서버가 한 개(프로세스 1개)일 때 정확해요. 여러 개로 늘리면 Redis 같은 공유 저장소가 필요합니다.
 
-// export const dynamic = "force-dynamic";
-
-const FILE =
-  process.env.STATS_FILE || path.join(process.cwd(), ".data", "stats.json");
+const DATA_DIR = path.join(process.cwd(), ".data");
+const FILE = process.env.STATS_FILE || path.join(DATA_DIR, "stats.json");
 const ONLINE_MS = 60_000; // 이 시간 안에 신호가 온 접속만 "접속 중"
 const IP_WINDOW_MS = 10 * 60_000; // 같은 IP는 10분에 한 번만 방문으로 셈
 const MAX_PRESENCE = 20_000;
@@ -36,7 +34,9 @@ const dayKey = () =>
 
 async function load(s: State) {
   try {
-    const raw = JSON.parse(await fs.readFile(FILE, "utf8"));
+    const raw = JSON.parse(
+      await fs.readFile(/* turbopackIgnore: true */ FILE, "utf8"),
+    );
     if (typeof raw.total === "number") s.total = raw.total;
     if (raw.dayKey === s.dayKey && typeof raw.today === "number") {
       s.today = raw.today;
@@ -68,13 +68,18 @@ function scheduleSave(s: State) {
   s.saveTimer = setTimeout(async () => {
     s.saveTimer = null;
     try {
-      await fs.mkdir(path.dirname(FILE), { recursive: true });
+      await fs.mkdir(/* turbopackIgnore: true */ path.dirname(FILE), {
+        recursive: true,
+      });
       const tmp = `${FILE}.tmp`;
       await fs.writeFile(
-        tmp,
+        /* turbopackIgnore: true */ tmp,
         JSON.stringify({ total: s.total, today: s.today, dayKey: s.dayKey }),
       );
-      await fs.rename(tmp, FILE);
+      await fs.rename(
+        /* turbopackIgnore: true */ tmp,
+        /* turbopackIgnore: true */ FILE,
+      );
     } catch {
       /* 저장에 실패해도 서비스는 계속 */
     }
