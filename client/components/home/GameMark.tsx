@@ -58,6 +58,7 @@ const FROM: Record<GameMarkId, [string, string]> = {
   ballbreak: ["#ffeeaf", "#774545"],
   cranedrop: ["#6D3DF5", "#FF3D9A"],
   donutslice: ["#aa8dfb", "#651039,"],
+  dominochain: ["#a697cf", "#e7d2a1,"],
 };
 
 // 16×16 도트 고양이 (K 윤곽, L 털, W 눈빛, P 몸, R 목도리)
@@ -2978,6 +2979,43 @@ export default function GameMark({
             strokeLinecap="round"
           />
           <circle cx="48" cy="18" r="4" fill="#67E8F9" />
+        </>
+      )}
+      {id === "dominochain" && (
+        <>
+          <rect
+            x="12"
+            y="18"
+            width="11"
+            height="28"
+            rx="3"
+            transform="rotate(-12 17 32)"
+            fill="#6D3DF5"
+            stroke="#1A1240"
+            strokeWidth="1.5"
+          />
+          <rect
+            x="27"
+            y="16"
+            width="11"
+            height="30"
+            rx="3"
+            fill="#FF3D9A"
+            stroke="#1A1240"
+            strokeWidth="1.5"
+          />
+          <rect
+            x="42"
+            y="20"
+            width="11"
+            height="26"
+            rx="3"
+            transform="rotate(14 47 33)"
+            fill="#FDE047"
+            stroke="#1A1240"
+            strokeWidth="1.5"
+          />
+          <circle cx="32" cy="11" r="4" fill="#67E8F9" />
         </>
       )}
     </svg>

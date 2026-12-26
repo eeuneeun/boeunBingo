@@ -54,7 +54,8 @@ export type GameMarkId =
   | "onecard"
   | "ballbreak"
   | "cranedrop"
-  | "donutslice";
+  | "donutslice"
+  | "dominochain";
 
 export interface GameInfo {
   id: string;
@@ -582,5 +583,14 @@ export const GAMES: GameInfo[] = [
     tags: ["슬라이스", "아케이드", "콤보"],
     status: "live",
     mark: "donutslice",
+  },
+  {
+    id: "dominochain",
+    name: "냥냥 도미노 체인",
+    href: "/cat-domino-chain",
+    tagline: "1·2·3·4 게이트를 전환해 구슬을 연쇄 연결하고 폭탄을 피하세요.",
+    tags: ["퍼즐", "타이밍", "체인"],
+    status: "live",
+    mark: "dominochain",
   },
 ];

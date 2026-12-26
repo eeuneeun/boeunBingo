@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import GameCard, { SoonCard } from "@/components/home/GameCard";
 import HomeHeader from "@/components/home/HomeHeader";
 import { GAMES } from "@/lib/games";
 import Link from "next/link";
 import GameBrowser from "@/components/home/GameBrowser";
+import LiveStats from "@/components/home/LiveStats";
 
 export const metadata: Metadata = {
   title: "관악구의 보은 - 친구와 함께하는 웹 게임",
@@ -17,9 +17,11 @@ export default function Home() {
     <div className="flex min-h-dvh flex-col">
       <HomeHeader />
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-5 pb-16 pt-12 md:pt-16">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-5 pb-16 pt-5">
+        <div className="max-w-2xl">
+          <LiveStats />
+        </div>
         <section className="max-w-2xl">
-          <p className="text-sm tracking-[0.12em] text-muted">관악구의 보은</p>
           <h1 className="text-brand-gradient mt-3 text-4xl font-bold leading-tight tracking-tight md:text-5xl">
             오늘은 어떤 게임을
             <br />

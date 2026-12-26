@@ -4,6 +4,7 @@ dist/
 src/generated/
 *.log
 .DS_Store
+.data/
 
 # 비밀 값은 올리지 않고, 예시 파일만 올린다
 .env
