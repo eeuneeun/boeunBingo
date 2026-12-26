@@ -29,9 +29,6 @@ function matchesQuery(game: GameInfo, raw: string) {
 }
 
 export default function GameBrowser({ games }: { games: GameInfo[] }) {
-  const liveCount = games.filter((g) => g.status === "live").length;
-  const soonCount = games.filter((g) => g.status === "soon").length;
-
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
@@ -73,10 +70,17 @@ export default function GameBrowser({ games }: { games: GameInfo[] }) {
     () => games.filter((g) => matchesQuery(g, query)),
     [games, query],
   );
+
+  // 검색어에 맞는 게임 중, 선택한 태그를 하나라도 가진 게임 (합집합)
+  // 선택한 태그가 없으면 검색어에 맞는 게임을 모두 보여 준다
   const filtered = useMemo(
-    () => byQuery.filter((g) => selected.every((t) => g.tags.includes(t))),
+    () =>
+      selected.length === 0
+        ? byQuery
+        : byQuery.filter((g) => selected.some((t) => g.tags.includes(t))),
     [byQuery, selected],
   );
+
   // 지금 검색어 기준으로 태그마다 몇 개의 게임이 있는지
   const tagCount = useMemo(() => {
     const m = new Map<string, number>();
@@ -145,7 +149,7 @@ export default function GameBrowser({ games }: { games: GameInfo[] }) {
               type="button"
               onClick={() => setQuery("")}
               aria-label="검색어 지우기"
-              className="absolute right-1.5 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:text-ink"
+              className="absolute right-1.5 top-1/2 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted hover:text-ink"
             >
               <svg
                 width="16"
@@ -166,16 +170,16 @@ export default function GameBrowser({ games }: { games: GameInfo[] }) {
         <div
           role="group"
           aria-label="태그로 거르기"
-          className="flex flex-wrap items-center gap-2"
+          className="flex flex-wrap items-center gap-2.5 pt-1"
         >
           <button
             type="button"
             aria-pressed={selected.length === 0}
             onClick={() => setSelected([])}
-            className={`min-h-10 rounded-full border px-3.5 text-sm ${
+            className={`min-h-10 cursor-pointer rounded-full border px-3.5 text-sm transition ${
               selected.length === 0
                 ? "border-brand-purple bg-tint font-medium text-brand-purple"
-                : "border-line bg-white text-muted hover:border-brand-purple/50"
+                : "border-line bg-white text-muted hover:border-brand-purple/50 hover:text-ink"
             }`}
           >
             전체
@@ -189,15 +193,36 @@ export default function GameBrowser({ games }: { games: GameInfo[] }) {
                 key={tag}
                 type="button"
                 aria-pressed={on}
+                aria-label={on ? `${tag} 필터 해제` : `${tag} 필터 적용`}
                 disabled={empty}
                 onClick={() => toggle(tag)}
-                className={`min-h-10 rounded-full border px-3.5 text-sm disabled:cursor-not-allowed disabled:opacity-40 ${
+                className={`relative min-h-10 cursor-pointer rounded-full border px-3.5 text-sm transition disabled:cursor-not-allowed disabled:opacity-40 ${
                   on
-                    ? "border-brand-purple bg-tint font-medium text-brand-purple"
-                    : "border-line bg-white text-muted hover:border-brand-purple/50"
+                    ? "border-brand-purple bg-tint pr-5 font-medium text-brand-purple shadow-2xs"
+                    : "border-line bg-white text-muted hover:border-brand-purple/50 hover:text-ink"
                 }`}
               >
                 {tag} <span className="text-xs opacity-70">{n}</span>
+                {on && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -right-1 -top-1.5 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-brand-purple text-white shadow-xs"
+                  >
+                    <svg
+                      width="10"
+                      height="10"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="3.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="block"
+                    >
+                      <path d="M18 6 6 18M6 6l12 12" />
+                    </svg>
+                  </span>
+                )}
               </button>
             );
           })}
@@ -205,12 +230,23 @@ export default function GameBrowser({ games }: { games: GameInfo[] }) {
             <button
               type="button"
               onClick={reset}
-              className="min-h-10 px-2 text-sm text-muted underline"
+              className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-slate-300 bg-slate-50 px-3.5 text-sm font-medium text-slate-700 shadow-2xs transition hover:border-brand-purple hover:bg-tint hover:text-brand-purple active:scale-97"
             >
+              <span aria-hidden="true">↺</span>
               필터 지우기
             </button>
           )}
         </div>
+
+        {selected.length > 1 && (
+          <div className="flex items-center gap-2 rounded-xl border border-brand-purple/20 bg-tint/60 px-3.5 py-2 text-xs font-medium text-brand-purple">
+            <span className="inline-block h-1.5 w-1.5 rounded-full bg-brand-purple" />
+            <span>
+              선택한 태그({selected.join(", ")}) 중 하나라도 가진 게임을 보여
+              줘요.
+            </span>
+          </div>
+        )}
       </div>
 
       {filtered.length > 0 ? (
@@ -223,13 +259,11 @@ export default function GameBrowser({ games }: { games: GameInfo[] }) {
       ) : (
         <div className="card-brand px-6 py-10 text-center">
           <p className="font-medium">맞는 게임이 없어요</p>
-          <p className="mt-1 text-sm text-muted">
-            검색어를 바꾸거나 태그를 줄여 보세요.
-          </p>
+
           <button
             type="button"
             onClick={reset}
-            className="btn-primary mt-5 px-6"
+            className="btn-primary mt-5 cursor-pointer px-6"
           >
             필터 지우기
           </button>
