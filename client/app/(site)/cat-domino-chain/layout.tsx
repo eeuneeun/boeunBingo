@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "냥냥 도미노 체인 | bingo.io.kr 미니게임",
   description:
-    "1·2·3·4 구역 게이트를 타이밍에 맞춰 세워 연쇄 도미노를 만드는 네온 퍼즐 미니게임. 콤보로 배율을 높이고 최고 기록에 도전하세요.",
+    "빈틈을 메우고 폭탄을 피해 고양이 피니셔까지 연쇄 도미노를 쓰러뜨리는 네온 퍼즐 미니게임. 콤보로 배율을 높이고 최고 기록에 도전하세요.",
   keywords: [
     "냥냥 도미노 체인",
     "bingo.io.kr",
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "냥냥 도미노 체인 | bingo.io.kr",
     description:
-      "구역 게이트 전환 + 연쇄 콤보 + 폭탄 회피. 끊기지 않는 도미노 체인으로 최고 기록을 세우세요.",
+      "직렬 도미노 배치 + 연쇄 쓰러짐 파동 + 고양이 피니셔. 끊기지 않는 체인으로 최고 기록을 세우세요.",
     type: "website",
     url: "https://bingo.io.kr/cat-domino-chain",
     siteName: "bingo.io.kr",
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "냥냥 도미노 체인 | bingo.io.kr",
-    description: "타이밍 게이트로 연쇄 도미노를 완성하는 네온 미니게임.",
+    description: "도미노를 세워 고양이까지 연쇄 쓰러뜨리는 네온 퍼즐 미니게임.",
   },
 };
 
