@@ -8,7 +8,7 @@ import path from "path";
 // 개인정보는 저장하지 않아요. 접속 구분용 무작위 번호는 메모리에만 있고, IP는 10분 동안 중복 집계를 막는 데만 메모리에서 씁니다.
 // 주의: 서버가 한 개(프로세스 1개)일 때 정확해요. 여러 개로 늘리면 Redis 같은 공유 저장소가 필요합니다.
 
-export const dynamic = "force-dynamic";
+// export const dynamic = "force-dynamic";
 
 const FILE =
   process.env.STATS_FILE || path.join(process.cwd(), ".data", "stats.json");
