@@ -9,7 +9,6 @@ import path from "path";
 // 주의: 서버가 한 개(프로세스 1개)일 때 정확해요. 여러 개로 늘리면 Redis 같은 공유 저장소가 필요합니다.
 
 export const dynamic = "force-dynamic";
-export const runtime = "nodejs";
 
 const FILE =
   process.env.STATS_FILE || path.join(process.cwd(), ".data", "stats.json");
