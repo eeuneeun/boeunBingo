@@ -260,7 +260,7 @@ export default function CatShake() {
   const fillHeight = Math.max(12, Math.min(132, (foam / 100) * 132));
 
   return (
-    <div className="flex w-full max-w-md flex-col items-center gap-2.5 overflow-hidden bg-amber-50/75 px-3 select-none h-[calc(100dvh-140px)]">
+    <div className="flex w-full max-w-md flex-col items-center gap-2.5 bg-amber-50/75 px-3 select-none">
       {/* HUD */}
       <div className="flex w-full max-w-[390px] items-center justify-between rounded-2xl bg-white px-3.5 py-2 text-sm font-bold text-slate-800 shadow-xs ring-1 ring-amber-200">
         <span>⏱ {timeLeft}s</span>

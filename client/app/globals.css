@@ -124,3 +124,35 @@ body {
     animation: none;
   }
 }
+
+/* 메인화면/페이지 기본 스크롤은 항상 살아있게 유지 */
+html,
+body {
+  height: auto;
+  min-height: 100%;
+  overflow-x: clip;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* 게임 화면 전용 래퍼에만 스크롤 가드 적용 (메인화면 전역에 강제 적용 X) */
+.safari-scroll-guard {
+  min-height: calc(100dvh - var(--safari-chrome-guard, 80px));
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-height: 740px) {
+  .safari-scroll-guard {
+    height: auto;
+    min-height: calc(100svh - var(--safari-chrome-guard, 80px));
+    max-height: none;
+    overflow-y: auto;
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  }
+}
+
+@media (max-width: 425px) {
+  header > div {
+    padding: 15px !important;
+  }
+}

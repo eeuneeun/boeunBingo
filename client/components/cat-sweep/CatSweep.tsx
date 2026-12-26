@@ -552,7 +552,7 @@ export default function CatSweep() {
         : "1단계 · 기본";
 
   return (
-    <div className="flex w-full flex-col items-center  gap-2 overflow-hidden h-[calc(100dvh-100px)] px-3 select-none">
+    <div className="flex w-full flex-col items-center gap-2 px-3 select-none">
       {/* HUD */}
       <div className="flex w-full max-w-[390px] items-center justify-between rounded-2xl bg-white px-3.5 py-2 text-sm font-bold text-slate-800 shadow-xs ring-1 ring-amber-200">
         <span>⏱ {timeLeft}s</span>

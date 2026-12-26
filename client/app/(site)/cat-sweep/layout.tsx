@@ -16,7 +16,9 @@ export default function BingoLayout({
   return (
     <>
       <HomeHeader />
-      <main className="py-4 h-[calc(100dvh-100px)] ">{children}</main>
+      <main className="h-[calc(100dvh-100px)] safari-scroll-guard">
+        {children}
+      </main>
     </>
   );
 }

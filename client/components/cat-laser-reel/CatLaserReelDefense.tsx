@@ -3,14 +3,14 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
 type Phase = "title" | "play" | "over";
-type Lane = 1 | 2 | 3; // 1: 상층, 2: 중층, 3: 하층
+type Lane = 1 | 2 | 3;
 type TargetKind = "gold_fish" | "coin" | "cucumber" | "boot";
 
 interface TargetEntity {
   id: number;
   kind: TargetKind;
   lane: Lane;
-  x: number; // 0 ~ 360
+  x: number;
   hp: number;
   maxHp: number;
   speed: number;
@@ -125,7 +125,7 @@ export default function CatLaserReelDefense() {
     createDeterministicInitialTargets(),
   );
   const [pulses, setPulses] = useState<BeamPulse[]>([]);
-  const [tension, setTension] = useState(10); // 0 ~ 100
+  const [tension, setTension] = useState(10);
   const [shieldHp, setShieldHp] = useState(3);
   const [score, setScore] = useState(0);
   const [best, setBest] = useState(0);
@@ -165,16 +165,24 @@ export default function CatLaserReelDefense() {
   }, [soundOn]);
 
   useEffect(() => {
+    let active = true;
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved) setBest(Number(saved) || 0);
-      if (window.localStorage.getItem(GUIDE_HIDE_KEY) === "1") {
+      if (active && saved) setBest(Number(saved) || 0);
+
+      // 로컬에서 자동 닫힘 때문에 시작이 막히는 걸 피하려면
+      // 저장된 값이 "1"이더라도 체크박스 상태만 반영하고 팝업은 유지할 수 있습니다.
+      const hidden = window.localStorage.getItem(GUIDE_HIDE_KEY) === "1";
+      if (active && hidden) {
         setDontShowGuide(true);
-        setShowGuideModal(false);
+        setShowGuideModal(true);
       }
     } catch {
       // ignore
     }
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -240,9 +248,8 @@ export default function CatLaserReelDefense() {
   );
 
   const showToast = useCallback((msg: string) => {
-    if (toastTimerRef.current !== null) {
+    if (toastTimerRef.current !== null)
       window.clearTimeout(toastTimerRef.current);
-    }
     setToast(msg);
     toastTimerRef.current = window.setTimeout(() => {
       setToast(null);
@@ -276,7 +283,6 @@ export default function CatLaserReelDefense() {
         : [...reservedRef.current, lane];
       reservedRef.current = next;
       setReservedLanes(next);
-
       activeLaneRef.current = lane;
       setActiveLane(lane);
       dwellRef.current = 0.55;
@@ -295,7 +301,6 @@ export default function CatLaserReelDefense() {
       );
       const nextLane = LANES[nextIdx];
       if (nextLane === activeLaneRef.current) return;
-
       activeLaneRef.current = nextLane;
       setActiveLane(nextLane);
       if (!reservedRef.current.includes(nextLane)) {
@@ -318,13 +323,10 @@ export default function CatLaserReelDefense() {
       showToast("현재 레인에 버릴 쓰레기가 없어요!");
       return;
     }
-
     targetsRef.current = targetsRef.current.filter((_, i) => i !== idx);
     setTargets(targetsRef.current);
-
     tensionRef.current = Math.max(0, tensionRef.current - 26);
     setTension(Math.round(tensionRef.current));
-
     scoreRef.current += 25;
     setScore(scoreRef.current);
     showToast("쓰레기 투척! +25점 & 텐션 완화");
@@ -333,11 +335,8 @@ export default function CatLaserReelDefense() {
 
   const startGame = useCallback(() => {
     try {
-      if (dontShowGuide) {
-        window.localStorage.setItem(GUIDE_HIDE_KEY, "1");
-      } else {
-        window.localStorage.removeItem(GUIDE_HIDE_KEY);
-      }
+      if (dontShowGuide) window.localStorage.setItem(GUIDE_HIDE_KEY, "1");
+      else window.localStorage.removeItem(GUIDE_HIDE_KEY);
     } catch {
       // ignore
     }
@@ -357,6 +356,8 @@ export default function CatLaserReelDefense() {
     scoreRef.current = 0;
     comboRef.current = 0;
 
+    phaseRef.current = "play";
+    setPhase("play");
     setShowGuideModal(false);
     setFiringVisual(false);
     setTargets(initial);
@@ -369,12 +370,9 @@ export default function CatLaserReelDefense() {
     setCombo(0);
     setTimeLeft(ROUND_SEC);
     setToast(null);
-    setPhase("play");
-    phaseRef.current = "play";
     playTone(680, 0.09, "triangle", 0.12);
   }, [dontShowGuide, playTone]);
 
-  // 키보드 조작: 1/2/3 또는 ↑/↓ 레인 예약·이동, Space/Enter 릴 빔, X/Backspace 투척, M 소리, H/? 규칙, R 재시작
   useEffect(() => {
     const isTypingTarget = (target: EventTarget | null) => {
       if (!(target instanceof HTMLElement)) return false;
@@ -388,15 +386,10 @@ export default function CatLaserReelDefense() {
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (isTypingTarget(e.target)) return;
+      if (e.repeat || isTypingTarget(e.target)) return;
 
       if (showGuideModal) {
-        if (e.key === "Escape") {
-          e.preventDefault();
-          startGame();
-          return;
-        }
-        if (e.key === "Enter" || e.code === "Space") {
+        if (e.key === "Enter" || e.code === "Space" || e.key === "Escape") {
           e.preventDefault();
           startGame();
         }
@@ -408,20 +401,17 @@ export default function CatLaserReelDefense() {
         startGame();
         return;
       }
-
       if (e.key === "m" || e.key === "M") {
         e.preventDefault();
         setSoundOn((prev) => !prev);
         return;
       }
-
       if (e.key === "h" || e.key === "H" || e.key === "?") {
         e.preventDefault();
         setBeamHolding(false);
         setShowGuideModal(true);
         return;
       }
-
       if (phaseRef.current !== "play") return;
 
       if (e.key === "1") {
@@ -449,14 +439,9 @@ export default function CatLaserReelDefense() {
     };
 
     const onKeyUp = (e: KeyboardEvent) => {
-      if (e.code === "Space" || e.key === "Enter") {
-        setBeamHolding(false);
-      }
+      if (e.code === "Space" || e.key === "Enter") setBeamHolding(false);
     };
-
-    const onBlur = () => {
-      setBeamHolding(false);
-    };
+    const onBlur = () => setBeamHolding(false);
 
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
@@ -475,7 +460,6 @@ export default function CatLaserReelDefense() {
     setBeamHolding,
   ]);
 
-  // 타이머
   useEffect(() => {
     if (phase !== "play") return;
     const id = window.setInterval(() => {
@@ -491,7 +475,6 @@ export default function CatLaserReelDefense() {
     return () => window.clearInterval(id);
   }, [phase, finishGame]);
 
-  // 메인 루프
   useEffect(() => {
     if (phase !== "play") return;
     let raf = 0;
@@ -501,7 +484,6 @@ export default function CatLaserReelDefense() {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
 
-      // 스폰
       spawnAccRef.current += dt;
       if (spawnAccRef.current >= 1.35) {
         spawnAccRef.current = 0;
@@ -524,7 +506,6 @@ export default function CatLaserReelDefense() {
                 : kind === "cucumber"
                   ? { hp: 1, speed: 60, points: -60, tensionCost: 14 }
                   : { hp: 1, speed: 40, points: -50, tensionCost: 18 };
-
           targetsRef.current = [
             ...targetsRef.current,
             {
@@ -542,12 +523,9 @@ export default function CatLaserReelDefense() {
         }
       }
 
-      // 예약 정차 dwell 타이머
-      if (dwellRef.current > 0) {
+      if (dwellRef.current > 0)
         dwellRef.current = Math.max(0, dwellRef.current - dt);
-      }
 
-      // 텐션 과열 복구 vs 자연 감쇠
       const isBroken = now < brokenUntilRef.current;
       if (isBroken) {
         if (holdingFireRef.current) {
@@ -559,13 +537,11 @@ export default function CatLaserReelDefense() {
         tensionRef.current = Math.max(0, tensionRef.current - 26 * dt);
       }
 
-      // 레이저 릴 발사
       fireCooldownRef.current = Math.max(0, fireCooldownRef.current - dt);
       if (holdingFireRef.current && !isBroken && fireCooldownRef.current <= 0) {
         fireCooldownRef.current = 0.24;
         const lane = activeLaneRef.current;
         const candidate = targetsRef.current.find((t) => t.lane === lane);
-
         if (candidate) {
           tensionRef.current = Math.min(
             100,
@@ -624,16 +600,12 @@ export default function CatLaserReelDefense() {
         }
       }
 
-      // 엔티티 이동 & 창고 충돌
       const survived: TargetEntity[] = [];
       let lostShield = 0;
       for (const t of targetsRef.current) {
         const nx = t.x - t.speed * dt;
         if (nx <= 66) {
-          const isTrash = t.kind === "cucumber" || t.kind === "boot";
-          if (!isTrash) {
-            lostShield += 1;
-          }
+          if (t.kind !== "cucumber" && t.kind !== "boot") lostShield += 1;
         } else {
           survived.push({ ...t, x: nx });
         }
@@ -656,7 +628,6 @@ export default function CatLaserReelDefense() {
       pulsesRef.current = pulsesRef.current
         .map((p) => ({ ...p, age: p.age + dt }))
         .filter((p) => p.age < 0.22);
-
       setTargets(targetsRef.current);
       setPulses(pulsesRef.current);
       setTension(Math.round(tensionRef.current));
@@ -676,8 +647,7 @@ export default function CatLaserReelDefense() {
         : "bg-emerald-500";
 
   return (
-    <div className="flex h-[calc(100dvh-100px)] w-full flex-col items-center  gap-2 overflow-hidden bg-slate-950 px-3 text-white select-none">
-      {/* HUD */}
+    <div className="safari-scroll-guard flex min-h-[calc(100dvh-100px)] w-full flex-col items-center gap-2 overflow-y-auto bg-slate-950 px-3 py-2 text-white select-none">
       <div className="flex w-full max-w-[420px] items-center justify-between rounded-2xl border border-slate-800 bg-slate-900 px-3.5 py-2 text-xs font-bold">
         <span>⏱ {timeLeft}s</span>
         <span className="text-sm font-black text-amber-300">{score}점</span>
@@ -706,7 +676,6 @@ export default function CatLaserReelDefense() {
         </div>
       </div>
 
-      {/* 텐션 바 */}
       <div className="flex w-full max-w-[420px] items-center gap-2 rounded-2xl border border-slate-800 bg-slate-900 px-3.5 py-2 text-xs font-bold">
         <span className="shrink-0 text-slate-300">텐션 {tension}%</span>
         <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-800">
@@ -717,7 +686,6 @@ export default function CatLaserReelDefense() {
         </div>
       </div>
 
-      {/* 메인 스테이지 */}
       <div className="relative w-full max-w-[420px] overflow-hidden rounded-3xl border border-slate-800 bg-gradient-to-r from-[#120826] via-slate-950 to-sky-950 shadow-xl">
         <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full">
           {LANES.map((lane) => {
@@ -751,7 +719,6 @@ export default function CatLaserReelDefense() {
             );
           })}
 
-          {/* 좌측 츄르 창고 & 레이저 포대 */}
           <rect
             x="44"
             y="36"
@@ -764,7 +731,6 @@ export default function CatLaserReelDefense() {
             strokeWidth="1.6"
           />
 
-          {/* 레이저 빔 */}
           {phase === "play" && firingVisual && (
             <line
               x1="66"
@@ -801,6 +767,19 @@ export default function CatLaserReelDefense() {
           </div>
         )}
 
+        {phase === "title" && !showGuideModal && (
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-slate-950/75 p-5 text-center">
+            <div className="text-lg font-black">냥 레이저 릴 디펜스</div>
+            <button
+              type="button"
+              onClick={startGame}
+              className="rounded-2xl bg-amber-400 px-6 py-3 text-sm font-black text-slate-950 hover:bg-amber-300"
+            >
+              ▶ 게임 시작
+            </button>
+          </div>
+        )}
+
         {phase === "over" && (
           <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-slate-950/85 p-5 text-center">
             <div className="text-xl font-black">운행 종료!</div>
@@ -818,7 +797,6 @@ export default function CatLaserReelDefense() {
         )}
       </div>
 
-      {/* 하단 조작: 1~3 레인 예약 정차 + 릴 레이저 + 쓰레기 투척 */}
       <div className="grid w-full max-w-[420px] grid-cols-5 gap-1.5">
         {LANES.map((lane) => {
           const active = activeLane === lane;
@@ -865,7 +843,6 @@ export default function CatLaserReelDefense() {
         </button>
       </div>
 
-      {/* 데스크톱 단축키 안내 */}
       <div className="w-full max-w-[420px] text-center text-[11px] text-slate-400">
         PC 키보드: <strong className="text-slate-200">1·2·3</strong> /{" "}
         <strong className="text-slate-200">↑↓(W·S)</strong> 레인 ·{" "}
@@ -875,7 +852,6 @@ export default function CatLaserReelDefense() {
         <strong className="text-slate-200">R</strong> 재시작
       </div>
 
-      {/* 시작 전 규칙 팝업 */}
       {showGuideModal && (
         <div
           role="dialog"

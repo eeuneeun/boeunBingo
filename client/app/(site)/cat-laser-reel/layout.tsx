@@ -36,9 +36,7 @@ export default function BingoLayout({
   return (
     <>
       <HomeHeader />
-      <main className="mx-auto max-w-md p-3 h-[calc(100dvh-100px)] bg-slate-950">
-        {children}
-      </main>
+      <main className="mx-auto max-w-md p-3 bg-slate-950">{children}</main>
     </>
   );
 }

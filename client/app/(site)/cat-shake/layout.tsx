@@ -16,9 +16,7 @@ export default function BingoLayout({
   return (
     <>
       <HomeHeader />
-      <main className="mx-auto p-3 h-[calc(100dvh-80px)] bg-amber-50/75">
-        {children}
-      </main>
+      <main className="mx-auto p-3 bg-amber-50/75">{children}</main>
     </>
   );
 }
