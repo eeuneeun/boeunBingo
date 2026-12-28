@@ -1,5 +1,5 @@
-import CatDefense from "@/components/cat-defense/CatDefense";
+import CatDetective from "@/components/cat-detective/CatDetective";
 
 export default function CatCafeDefensePage() {
-  return <CatDefense />;
+  return <CatDetective />;
 }
