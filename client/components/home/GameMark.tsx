@@ -63,6 +63,7 @@ const FROM: Record<GameMarkId, [string, string]> = {
   echo: ["#f4bbbb", "#e4c4ff"],
   slingshot: ["#ebff50", "#ca88ff"],
   detective: ["#c1ffb9", "#714d8f"],
+  railswitch: ["#fff8a9", "#cfff9c"],
 };
 
 // 16×16 도트 고양이 (K 윤곽, L 털, W 눈빛, P 몸, R 목도리)
@@ -3162,6 +3163,47 @@ export default function GameMark({
             strokeWidth="3.2"
             strokeLinecap="round"
           />
+        </>
+      )}
+      {id === "railswitch" && (
+        <>
+          <rect x="8" y="8" width="48" height="48" rx="12" fill="#0F172A" />
+          <line
+            x1="14"
+            y1="22"
+            x2="50"
+            y2="22"
+            stroke="#FBBF24"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+          <line
+            x1="14"
+            y1="32"
+            x2="50"
+            y2="32"
+            stroke="#34D399"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+          <line
+            x1="14"
+            y1="42"
+            x2="50"
+            y2="42"
+            stroke="#38BDF8"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+          <circle
+            cx="32"
+            cy="32"
+            r="7"
+            fill="#0F172A"
+            stroke="#FDE047"
+            strokeWidth="2.2"
+          />
+          <circle cx="32" cy="32" r="2.5" fill="#FDE047" />
         </>
       )}
     </svg>

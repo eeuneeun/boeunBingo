@@ -59,7 +59,8 @@ export type GameMarkId =
   | "patrol"
   | "echo"
   | "slingshot"
-  | "detective";
+  | "detective"
+  | "railswitch";
 
 export interface GameInfo {
   id: string;
@@ -636,5 +637,15 @@ export const GAMES: GameInfo[] = [
     tags: ["혼자서", "추리", "논리", "사운드"],
     status: "live",
     mark: "detective",
+  },
+  {
+    id: "railswitch",
+    name: "관악 냥이 전철 스위치",
+    href: "/cat-rail-switch",
+    tagline:
+      "열차 배지 색깔에 맞춰 1·2·3 분기 스위치를 전환해 승강장으로 연결하는 관제 게임!",
+    tags: ["혼자서", "관제", "타이밍", "사운드"],
+    status: "live",
+    mark: "railswitch",
   },
 ];

@@ -39,23 +39,65 @@ const ROUND_SEC = 80;
 const BEST_KEY = "cat_detective_best_v2";
 const GUIDE_HIDE_KEY = "cat_detective_hide_guide_v2";
 
-function pickRandom<T>(arr: T[]): T {
-  return arr[Math.floor(Math.random() * arr.length)];
+function pickAt<T>(arr: readonly T[], index: number): T {
+  const safeIdx = ((index % arr.length) + arr.length) % arr.length;
+  return arr[safeIdx];
 }
 
-function createCaseFile(caseNo: number): CaseFile {
-  const sceneZone = pickRandom(ZONES);
-  const sceneTreat = pickRandom(TREATS);
-  const culpritId = Math.floor(Math.random() * CAST.length);
+function nextClientIndex(maxExclusive: number, fallbackSeed: number): number {
+  if (typeof window === "undefined") {
+    return ((fallbackSeed % maxExclusive) + maxExclusive) % maxExclusive;
+  }
+  try {
+    const cryptoObj = window.crypto;
+    if (cryptoObj && typeof cryptoObj.getRandomValues === "function") {
+      const buf = new Uint32Array(1);
+      cryptoObj.getRandomValues(buf);
+      return buf[0] % maxExclusive;
+    }
+  } catch {
+    // ignore crypto errors
+  }
+  return ((fallbackSeed % maxExclusive) + maxExclusive) % maxExclusive;
+}
+
+function createCaseSnapshot(
+  caseNo: number,
+  useClientEntropy: boolean,
+): CaseFile {
+  const sceneZone = useClientEntropy
+    ? pickAt(ZONES, nextClientIndex(ZONES.length, caseNo * 7 + 1))
+    : pickAt(ZONES, caseNo);
+
+  const sceneTreat = useClientEntropy
+    ? pickAt(TREATS, nextClientIndex(TREATS.length, caseNo * 11 + 2))
+    : pickAt(TREATS, caseNo + 1);
+
+  const culpritId = useClientEntropy
+    ? nextClientIndex(CAST.length, caseNo * 13 + 3)
+    : caseNo % CAST.length;
+
+  const altZones = ZONES.filter((z) => z !== sceneZone);
+  const altTreats = TREATS.filter((t) => t !== sceneTreat);
 
   const suspects: Suspect[] = CAST.map((member, id) => {
     const isCulprit = id === culpritId;
     const zone = isCulprit
-      ? pickRandom(ZONES.filter((z) => z !== sceneZone))
+      ? pickAt(
+          altZones,
+          useClientEntropy
+            ? nextClientIndex(altZones.length, caseNo + id)
+            : caseNo + id,
+        )
       : sceneZone;
     const treat = isCulprit
       ? sceneTreat
-      : pickRandom(TREATS.filter((t) => t !== sceneTreat));
+      : pickAt(
+          altTreats,
+          useClientEntropy
+            ? nextClientIndex(altTreats.length, caseNo * 3 + id)
+            : caseNo * 3 + id,
+        );
 
     const statement = isCulprit
       ? `나는 ${zone}에만 있었고, ${treat}는 본 적도 없어요.`
@@ -89,7 +131,9 @@ export default function CatDetective() {
   const [showGuideModal, setShowGuideModal] = useState(true);
   const [dontShowGuide, setDontShowGuide] = useState(false);
 
-  const [caseFile, setCaseFile] = useState<CaseFile>(() => createCaseFile(1));
+  const [caseFile, setCaseFile] = useState<CaseFile>(() =>
+    createCaseSnapshot(1, false),
+  );
   const [inspected, setInspected] = useState<{ zone: boolean; treat: boolean }>(
     {
       zone: false,
@@ -146,6 +190,13 @@ export default function CatDetective() {
     } catch {
       // ignore storage errors
     }
+
+    const clientFirst = createCaseSnapshot(1, true);
+    if (active) {
+      caseRef.current = clientFirst;
+      setCaseFile(clientFirst);
+    }
+
     return () => {
       active = false;
       if (toastTimerRef.current !== null) {
@@ -219,7 +270,7 @@ export default function CatDetective() {
   }, [playTone]);
 
   const loadCase = useCallback((nextNo: number) => {
-    const fresh = createCaseFile(nextNo);
+    const fresh = createCaseSnapshot(nextNo, true);
     caseRef.current = fresh;
     inspectedRef.current = { zone: false, treat: false };
     selectedRef.current = null;
