@@ -57,8 +57,12 @@ const FROM: Record<GameMarkId, [string, string]> = {
   onecard: ["#caffaf", "#ffb5b5"],
   ballbreak: ["#ffeeaf", "#774545"],
   cranedrop: ["#6D3DF5", "#FF3D9A"],
-  donutslice: ["#aa8dfb", "#651039,"],
-  dominochain: ["#a697cf", "#e7d2a1,"],
+  donutslice: ["#aa8dfb", "#651039"],
+  dominochain: ["#a697cf", "#e7d2a1"],
+  patrol: ["#8effd4", "#ffedc4"],
+  echo: ["#f4bbbb", "#e4c4ff"],
+  slingshot: ["#ebff50", "#ca88ff"],
+  detective: ["#c1ffb9", "#714d8f"],
 };
 
 // 16×16 도트 고양이 (K 윤곽, L 털, W 눈빛, P 몸, R 목도리)
@@ -3016,6 +3020,148 @@ export default function GameMark({
             strokeWidth="1.5"
           />
           <circle cx="32" cy="11" r="4" fill="#67E8F9" />
+        </>
+      )}
+      {id === "patrol" && (
+        <>
+          <rect x="8" y="8" width="48" height="48" rx="12" fill="#0F172A" />
+          <path d="M18 18 L52 34 L34 52 Z" fill="#FDE047" fillOpacity="0.28" />
+          <g stroke="#334155" strokeWidth="1.2" opacity="0.7">
+            <line x1="24" y1="12" x2="24" y2="52" />
+            <line x1="40" y1="12" x2="40" y2="52" />
+            <line x1="12" y1="24" x2="52" y2="24" />
+            <line x1="12" y1="40" x2="52" y2="40" />
+          </g>
+          <rect
+            x="41"
+            y="41"
+            width="11"
+            height="11"
+            rx="2.5"
+            fill="#064E3B"
+            stroke="#34D399"
+            strokeWidth="1.5"
+          />
+          <path d="M44 49 V46 L46.5 44 L49 46 V49 Z" fill="#A7F3D0" />
+          <circle cx="46.5" cy="18" r="3.2" fill="#FDE047" />
+          <circle cx="18" cy="46.5" r="2.6" fill="#38BDF8" />
+          <circle
+            cx="18"
+            cy="18"
+            r="7"
+            fill="#6D3DF5"
+            stroke="#C4B5FD"
+            strokeWidth="1.6"
+          />
+          <path d="M13 14.5 L14.5 9.5 L17 13 Z" fill="#C4B5FD" />
+          <path d="M23 14.5 L21.5 9.5 L19 13 Z" fill="#C4B5FD" />
+          <circle cx="15.8" cy="18" r="1.2" fill="#7DF9FF" />
+          <circle cx="20.2" cy="18" r="1.2" fill="#7DF9FF" />
+          <circle
+            cx="32"
+            cy="32"
+            r="5"
+            fill="#FF3D9A"
+            fillOpacity="0.3"
+            stroke="#FF3D9A"
+            strokeWidth="1.5"
+          />
+          <circle cx="32" cy="32" r="2" fill="#FDE047" />
+        </>
+      )}
+      {id === "echo" && (
+        <>
+          <rect x="8" y="8" width="48" height="48" rx="12" fill="#0F172A" />
+          <rect x="14" y="14" width="16" height="16" rx="5" fill="#FB7185" />
+          <rect x="34" y="14" width="16" height="16" rx="5" fill="#FDE047" />
+          <rect x="14" y="34" width="16" height="16" rx="5" fill="#34D399" />
+          <rect x="34" y="34" width="16" height="16" rx="5" fill="#38BDF8" />
+          <circle
+            cx="32"
+            cy="32"
+            r="8"
+            fill="#0F172A"
+            stroke="#FFFFFF"
+            strokeWidth="1.6"
+          />
+          <path
+            d="M30 35 V28 L35.5 26.5 V33.5"
+            stroke="#FFE37A"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <circle cx="28.5" cy="35" r="1.8" fill="#FFE37A" />
+          <circle cx="34" cy="33.5" r="1.8" fill="#FFE37A" />
+        </>
+      )}
+      {id === "slingshot" && (
+        <>
+          <rect x="8" y="8" width="48" height="48" rx="12" fill="#0C4A6E" />
+          <path
+            d="M14 44 Q30 12 49 36"
+            stroke="#FDE047"
+            strokeWidth="2.2"
+            strokeDasharray="4 3"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <rect x="10" y="44" width="16" height="8" rx="2.5" fill="#475569" />
+          <rect
+            x="40"
+            y="38"
+            width="14"
+            height="10"
+            rx="3"
+            fill="#92400E"
+            stroke="#FDE047"
+            strokeWidth="1.4"
+          />
+          <circle
+            cx="28"
+            cy="24"
+            r="5.5"
+            fill="#FB7185"
+            stroke="#FFF1F2"
+            strokeWidth="1.6"
+          />
+          <circle cx="49" cy="18" r="3" fill="#7DF9FF" opacity="0.85" />
+        </>
+      )}
+      {id === "detective" && (
+        <>
+          <rect x="8" y="8" width="48" height="48" rx="12" fill="#0F172A" />
+          <ellipse
+            cx="28"
+            cy="35"
+            rx="11"
+            ry="10"
+            fill="#FEF3C7"
+            stroke="#92400E"
+            strokeWidth="1.6"
+          />
+          <path d="M19 28 L20 19 L26 26 Z" fill="#F59E0B" />
+          <path d="M37 28 L36 19 L30 26 Z" fill="#F59E0B" />
+          <circle cx="24" cy="34" r="1.5" fill="#1E293B" />
+          <circle cx="32" cy="34" r="1.5" fill="#1E293B" />
+          <circle
+            cx="39"
+            cy="27"
+            r="8.5"
+            fill="#38BDF8"
+            fillOpacity="0.28"
+            stroke="#FDE047"
+            strokeWidth="2.4"
+          />
+          <line
+            x1="45"
+            y1="33"
+            x2="51"
+            y2="41"
+            stroke="#B45309"
+            strokeWidth="3.2"
+            strokeLinecap="round"
+          />
         </>
       )}
     </svg>

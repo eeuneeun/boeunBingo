@@ -55,7 +55,11 @@ export type GameMarkId =
   | "ballbreak"
   | "cranedrop"
   | "donutslice"
-  | "dominochain";
+  | "dominochain"
+  | "patrol"
+  | "echo"
+  | "slingshot"
+  | "detective";
 
 export interface GameInfo {
   id: string;
@@ -592,5 +596,45 @@ export const GAMES: GameInfo[] = [
     tags: ["퍼즐", "타이밍", "체인"],
     status: "live",
     mark: "dominochain",
+  },
+  {
+    id: "patrol",
+    name: "관악 골목 야간순찰",
+    href: "/cat-patrol",
+    tagline:
+      "순찰 불빛을 피해 길냥이를 구조하고 보금자리로 복귀하는 턴제 스텔스 퍼즐!",
+    tags: ["혼자서", "퍼즐", "전략", "사운드"],
+    status: "live",
+    mark: "patrol",
+  },
+  {
+    id: "echo",
+    name: "관악 냥 오케스트라",
+    href: "/cat-echo",
+    tagline:
+      "4마리 고양이의 울음 순서와 멜로디를 기억해 똑같이 따라 치는 사운드 퍼즐!",
+    tags: ["혼자서", "기억력", "사운드", "퍼즐"],
+    status: "live",
+    mark: "echo",
+  },
+  {
+    id: "slingshot",
+    name: "관악 지붕 새총 택배",
+    href: "/cat-slingshot",
+    tagline:
+      "각도·세기·바람을 계산해 츄르 캡슐을 지붕 너머 바구니에 골인시키는 물리 퍼즐!",
+    tags: ["혼자서", "물리", "퍼즐", "사운드"],
+    status: "live",
+    mark: "slingshot",
+  },
+  {
+    id: "detective",
+    name: "관악 냥이 탐정사무소",
+    href: "/cat-detective",
+    tagline:
+      "털 색깔·소품·목격 시간 단서를 조합해 황금 츄르 범인 냥이를 지목하는 추리 게임!",
+    tags: ["혼자서", "추리", "논리", "사운드"],
+    status: "live",
+    mark: "detective",
   },
 ];
