@@ -1,5 +1,7 @@
 import { useId } from "react";
 import type { GameMarkId } from "@/lib/games";
+import YarnWeaveMark from "../cat-yarn-weave/YarnWeaveMark";
+import SpoolStationMark from "../cat-spool/SpoolStationMark";
 
 const FROM: Record<GameMarkId, [string, string]> = {
   bingo: ["#2F7BFF", "#6D3DF5"],
@@ -67,6 +69,10 @@ const FROM: Record<GameMarkId, [string, string]> = {
   figurecafe: ["#ecabe8", "#80f798"],
   balance: ["#927390", "#f8caa7"],
   climbshare: ["#fff9b3", "#93c6ff"],
+  floorlift: ["#b3ffb4", "#9a93ff"],
+  churusort: ["#d0b5ff", "#e293ff"],
+  yarnweave: ["#75ccdf", "#fcbeab"],
+  spoolstation: ["#bdbcfb", "#f7abfc"],
 };
 
 // 16×16 도트 고양이 (K 윤곽, L 털, W 눈빛, P 몸, R 목도리)
@@ -3270,6 +3276,83 @@ export default function GameMark({
           <rect x="36" y="33" width="4" height="4" fill="#0F172A" />
         </>
       )}
+      {id === "floorlift" && (
+        <>
+          <rect x="8" y="8" width="48" height="48" rx="12" fill="#0F172A" />
+          <rect
+            x="24"
+            y="14"
+            width="16"
+            height="36"
+            rx="4"
+            fill="#1E293B"
+            stroke="#FBBF24"
+            strokeWidth="2"
+          />
+          <rect x="27" y="25" width="10" height="12" rx="2" fill="#FDE68A" />
+          <path d="M16 24 L20 18 L24 24 Z" fill="#38BDF8" />
+          <path d="M40 40 L44 46 L48 40 Z" fill="#FB7185" />
+        </>
+      )}
+      {id === "churusort" && (
+        <>
+          {[
+            {
+              x: 8,
+              y: 22,
+              layers: ["#FF6B9A", "#FF6B9A", "#FF6B9A", "#FF6B9A"],
+              done: true,
+            },
+            {
+              x: 25,
+              y: 12,
+              layers: ["#FFD84D", "#4FB7F5", "#FFA23A", "#FFA23A"],
+              done: false,
+            },
+            {
+              x: 42,
+              y: 22,
+              layers: ["#FFA23A", "#FFA23A", "#4FB7F5", "#FFD84D"],
+              done: false,
+            },
+          ].map((c, n) => (
+            <g key={n}>
+              <clipPath id={`${gid}-c${n}`}>
+                <rect x={c.x + 1} y={c.y + 1} width="12" height="32" rx="5" />
+              </clipPath>
+              <path
+                d={`M${c.x + 1} ${c.y - 6}L${c.x + 4.5} ${c.y}H${c.x + 1}ZM${c.x + 13} ${c.y - 6}L${c.x + 9.5} ${c.y}H${c.x + 13}Z`}
+                fill={c.done ? "#22B35E" : "#6B58C8"}
+              />
+              <rect
+                x={c.x}
+                y={c.y}
+                width="14"
+                height="34"
+                rx="6"
+                fill="#fff"
+                fillOpacity=".6"
+                stroke={c.done ? "#22B35E" : "#6B58C8"}
+                strokeWidth="2"
+              />
+              <g clipPath={`url(#${gid}-c${n})`}>
+                {c.layers.map((color, k) => (
+                  <rect
+                    key={k}
+                    x={c.x + 1}
+                    y={c.y + 33 - 8 * (k + 1)}
+                    width="12"
+                    height="7"
+                    fill={color}
+                  />
+                ))}
+              </g>
+            </g>
+          ))}
+        </>
+      )}
+      {id === "yarnweave" && <YarnWeaveMark />}
+      {id === "spoolstation" && <SpoolStationMark />}
     </svg>
   );
 }

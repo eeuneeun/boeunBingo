@@ -1,0 +1,415 @@
+.cs-root {
+  --bg: #f8f6ff;
+  --card: #fff;
+  --ink: #1a1240;
+  --muted: #5b5680;
+  --line: #e4defa;
+  --tint: #efe9ff;
+  --brand: #5b3df5;
+  --btn: #5b3df5;
+  --veil: rgba(248, 246, 255, 0.88);
+  --stage: #ede8ff;
+  --tubeLine: #7a68c8;
+  --tubeBg: rgba(255, 255, 255, 0.7);
+  --lh: 34px;
+
+  box-sizing: border-box;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 16px 16px 32px;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+@media (prefers-color-scheme: dark) {
+  .cs-root:not([data-theme="light"]) {
+    --bg: #0f0b24;
+    --card: #1b1540;
+    --ink: #f3f0ff;
+    --muted: #b7b0db;
+    --line: #342c66;
+    --tint: #2a2160;
+    --brand: #b7a2ff;
+    --btn: #7b4dff;
+    --veil: rgba(15, 11, 36, 0.88);
+    --stage: #1b1540;
+    --tubeLine: #8f7fe0;
+    --tubeBg: rgba(255, 255, 255, 0.06);
+  }
+}
+
+.cs-root[data-theme="dark"] {
+  --bg: #0f0b24;
+  --card: #1b1540;
+  --ink: #f3f0ff;
+  --muted: #b7b0db;
+  --line: #342c66;
+  --tint: #2a2160;
+  --brand: #b7a2ff;
+  --btn: #7b4dff;
+  --veil: rgba(15, 11, 36, 0.88);
+  --stage: #1b1540;
+  --tubeLine: #8f7fe0;
+  --tubeBg: rgba(255, 255, 255, 0.06);
+}
+
+.cs-root *,
+.cs-root *::before,
+.cs-root *::after {
+  box-sizing: inherit;
+}
+
+.cs-root .cs-title {
+  margin: 0 0 4px;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.cs-root .cs-sub {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* 점수판 */
+.cs-root .cs-hud {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.cs-root .cs-stat {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  text-align: center;
+}
+
+.cs-root .cs-stat small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.cs-root .cs-stat b {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-root .cs-sound {
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.cs-root .cs-sound[aria-pressed="false"] {
+  color: var(--muted);
+}
+
+/* 고양이 말풍선 */
+.cs-root .cs-talk {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.cs-root .cs-cat {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+}
+
+.cs-root .cs-cat svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.cs-root .cs-bubble {
+  position: relative;
+  flex: 1;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.cs-root .cs-bubble::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -7px;
+  width: 12px;
+  height: 12px;
+  border-bottom: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  background: var(--card);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+/* 컵 */
+.cs-root .cs-stage {
+  position: relative;
+  margin-bottom: 12px;
+  border-radius: 18px;
+  background: var(--stage);
+}
+
+.cs-root .cs-tubes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 26px 12px;
+  min-height: 220px;
+  padding: 34px 10px 20px;
+}
+
+.cs-root .cs-tube {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  width: 48px;
+  height: 160px;
+  padding: 5px 4px 4px;
+  border: 3px solid var(--tubeLine);
+  border-radius: 10px 10px 26px 26px;
+  background: var(--tubeBg);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* 컵 위의 고양이 귀 */
+.cs-root .cs-tube::before,
+.cs-root .cs-tube::after {
+  content: "";
+  position: absolute;
+  top: -13px;
+  width: 0;
+  height: 0;
+  border-right: 7px solid transparent;
+  border-bottom: 11px solid var(--tubeLine);
+  border-left: 7px solid transparent;
+  pointer-events: none;
+}
+
+.cs-root .cs-tube::before {
+  left: 0;
+}
+
+.cs-root .cs-tube::after {
+  right: 0;
+}
+
+.cs-root .cs-tube:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 4px;
+}
+
+.cs-root .cs-layer {
+  display: flex;
+  flex: 0 0 var(--lh);
+  align-items: center;
+  justify-content: center;
+  height: var(--lh);
+  border-radius: 8px;
+  box-shadow: inset 0 -3px 0 rgba(26, 18, 64, 0.12);
+}
+
+.cs-root .cs-sel {
+  transform: translateY(-16px);
+  border-color: var(--brand);
+}
+
+.cs-root .cs-sel::before,
+.cs-root .cs-sel::after {
+  border-bottom-color: var(--brand);
+}
+
+.cs-root .cs-done {
+  border-color: #22b35e;
+}
+
+.cs-root .cs-done::before,
+.cs-root .cs-done::after {
+  border-bottom-color: #22b35e;
+}
+
+.cs-root .cs-pop {
+  animation: cs-pop 0.3s ease;
+}
+
+.cs-root .cs-shake {
+  animation: cs-shake 0.3s ease;
+}
+
+.cs-root .cs-hintFrom,
+.cs-root .cs-hintTo {
+  animation: cs-hint 0.8s ease-in-out infinite alternate;
+}
+
+.cs-root .cs-hintTo {
+  animation-delay: 0.4s;
+}
+
+@keyframes cs-pop {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes cs-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
+}
+
+@keyframes cs-hint {
+  from {
+    box-shadow: 0 0 0 0 rgba(255, 200, 61, 0);
+  }
+  to {
+    box-shadow: 0 0 0 6px rgba(255, 200, 61, 0.75);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-root .cs-tube {
+    transition: none;
+  }
+  .cs-root .cs-pop,
+  .cs-root .cs-shake {
+    animation: none;
+  }
+}
+
+/* 클리어 창 */
+.cs-root .cs-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  border-radius: 18px;
+  background: var(--veil);
+}
+
+.cs-root .cs-panel {
+  width: 100%;
+  max-width: 300px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  text-align: center;
+}
+
+.cs-root .cs-panelTitle {
+  margin: 0 0 4px;
+  font-size: 22px;
+  color: var(--ink);
+}
+
+.cs-root .cs-panelText {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.cs-root .cs-btn {
+  width: 100%;
+  min-height: 48px;
+  border: none;
+  border-radius: 14px;
+  background: var(--btn);
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* 버튼 줄 */
+.cs-root .cs-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.cs-root .cs-bar button {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.cs-root .cs-bar button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.cs-root .cs-btn:focus-visible,
+.cs-root .cs-bar button:focus-visible,
+.cs-root .cs-sound:focus-visible,
+.cs-root .cs-link:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.cs-root .cs-help {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.cs-root .cs-link {
+  display: block;
+  margin: 0 auto;
+  padding: 8px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}

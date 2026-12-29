@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import CatBaseball from "@/components/cat-baseball/CatBaseball";
+import CatBaseball from "@/components/ads/cat-baseball/CatBaseball";
 
 export const metadata: Metadata = {
   title: "냥 숫자야구 - 관악구의 보은",

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import CatChosung from "@/components/cat-chosung/CatChosung";
+import CatChosung from "@/components/cat-climb/cat-chosung/CatChosung";
 
 export const metadata: Metadata = {
   title: "냥 초성 퀴즈 대전 - 관악구의 보은",

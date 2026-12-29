@@ -63,7 +63,11 @@ export type GameMarkId =
   | "railswitch"
   | "figurecafe"
   | "balance"
-  | "climbshare";
+  | "climbshare"
+  | "floorlift"
+  | "churusort"
+  | "yarnweave"
+  | "spoolstation";
 
 export interface GameInfo {
   id: string;
@@ -680,5 +684,45 @@ export const GAMES: GameInfo[] = [
     tags: ["혼자서", "도트", "매칭", "사운드"],
     status: "live",
     mark: "climbshare",
+  },
+  {
+    id: "floorlift",
+    name: "관악 냥이 층간배송",
+    href: "/cat-floor-lift",
+    tagline:
+      "통일된 고양이 그래픽과 4kg 적재 제한을 관리하며 1~5층 캣타워 승강기로 배송하는 퍼즐!",
+    tags: ["혼자서", "동선", "퍼즐", "사운드"],
+    status: "live",
+    mark: "floorlift",
+  },
+  {
+    id: "churusort",
+    name: "냥 츄르 정렬",
+    href: "/cat-churu-sort",
+    tagline:
+      "컵에서 컵으로 츄르를 부어 같은 색끼리 모아요! 레벨이 오를수록 색이 늘어나요.",
+    tags: ["혼자서", "정렬 퍼즐", "힌트", "사운드"],
+    status: "live",
+    mark: "churusort",
+  },
+  {
+    id: "yarnweave",
+    name: "냥냥 털실 방적소",
+    href: "/cat-yarn-weave",
+    tagline:
+      "스위치를 모두 활성화하고 함정을 피해 털실 방적기에 도달하는 SVG 턴제 퍼즐.",
+    tags: ["혼자서", "턴제", "퍼즐", "SVG"],
+    status: "live",
+    mark: "yarnweave",
+  },
+  {
+    id: "spoolstation",
+    name: "냥냥 실타래 정류장",
+    href: "/cat-spool",
+    tagline:
+      "화살표 스풀을 돌려 1·2·3 정류장을 경유하고 GOAL에 도착하는 SVG 경로 퍼즐.",
+    tags: ["혼자서", "관제", "퍼즐", "SVG"],
+    status: "live",
+    mark: "spoolstation",
   },
 ];

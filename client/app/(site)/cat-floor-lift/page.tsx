@@ -1,5 +1,5 @@
-import CatBalance from "@/components/cat-balance/CatBalance";
+import CatFloorLift from "@/components/cat-floor-lift/CatFloorLift";
 
 export default function CatCafeDefensePage() {
-  return <CatBalance />;
+  return <CatFloorLift />;
 }
