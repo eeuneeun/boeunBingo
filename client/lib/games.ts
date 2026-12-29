@@ -60,7 +60,10 @@ export type GameMarkId =
   | "echo"
   | "slingshot"
   | "detective"
-  | "railswitch";
+  | "railswitch"
+  | "figurecafe"
+  | "balance"
+  | "climbshare";
 
 export interface GameInfo {
   id: string;
@@ -647,5 +650,35 @@ export const GAMES: GameInfo[] = [
     tags: ["혼자서", "관제", "타이밍", "사운드"],
     status: "live",
     mark: "railswitch",
+  },
+  {
+    id: "figurecafe",
+    name: "관악 냥이 피규어 카페",
+    href: "/cat-figure-cafe",
+    tagline:
+      "직접 그린 포켓 냥이 손님들의 취향 음료를 빠르게 서빙하는 파스텔 네온 카페 게임!",
+    tags: ["혼자서", "타이쿤", "캐릭터", "사운드"],
+    status: "live",
+    mark: "figurecafe",
+  },
+  {
+    id: "balance",
+    name: "냥냥 캣타워 시소",
+    href: "/cat-balance",
+    tagline:
+      "아기냥·치즈냥·뚱냥이의 무게와 거리를 계산해 시소 균형(토크 0)을 맞추는 물리 게임!",
+    tags: ["혼자서", "물리", "균형", "사운드"],
+    status: "live",
+    mark: "balance",
+  },
+  {
+    id: "climb-share",
+    name: "관악 냥이 도트 셰어하우스",
+    href: "/cat-climb-share",
+    tagline:
+      "올라간다 냥 도트 고양이들의 희망 방을 맞춰 입주시키는 룸메이트 매칭 게임!",
+    tags: ["혼자서", "도트", "매칭", "사운드"],
+    status: "live",
+    mark: "climbshare",
   },
 ];

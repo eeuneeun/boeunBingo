@@ -22,9 +22,9 @@ export default function ClimbPixelCat({
     if (dizzy) {
       drawPixelMatrix(ctx, CAT_MATRIX_IDLE, skin.colors, 48, 54, 5);
       ctx.fillStyle = "#FFD166";
+      ctx.fillStyle = "#FF7B6B";
       ctx.fillRect(20, 14, 8, 8);
       ctx.fillRect(68, 18, 8, 8);
-      ctx.fillStyle = "#FF7B6B";
       ctx.fillRect(44, 8, 8, 8);
     } else {
       drawPixelMatrix(ctx, CAT_MATRIX_IDLE, skin.colors, 24, 25, 3);

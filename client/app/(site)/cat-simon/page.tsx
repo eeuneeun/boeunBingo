@@ -1,4 +1,4 @@
-import CatSimon from "@/components/cat-slingshot/cat-simon/CatSimon";
+import CatSimon from "@/components/cat-simon/CatSimon";
 
 export default function CatSimonPage() {
   return (

@@ -64,6 +64,9 @@ const FROM: Record<GameMarkId, [string, string]> = {
   slingshot: ["#ebff50", "#ca88ff"],
   detective: ["#c1ffb9", "#714d8f"],
   railswitch: ["#fff8a9", "#cfff9c"],
+  figurecafe: ["#ecabe8", "#80f798"],
+  balance: ["#927390", "#f8caa7"],
+  climbshare: ["#fff9b3", "#93c6ff"],
 };
 
 // 16×16 도트 고양이 (K 윤곽, L 털, W 눈빛, P 몸, R 목도리)
@@ -3204,6 +3207,67 @@ export default function GameMark({
             strokeWidth="2.2"
           />
           <circle cx="32" cy="32" r="2.5" fill="#FDE047" />
+        </>
+      )}
+      {id === "figurecafe" && (
+        <>
+          <rect x="8" y="8" width="48" height="48" rx="14" fill="#2A174B" />
+          <path d="M16 24 L14 14 L24 20 Z" fill="#FBBF24" />
+          <path d="M48 24 L50 14 L40 20 Z" fill="#F472B6" />
+          <ellipse
+            cx="32"
+            cy="34"
+            rx="15"
+            ry="12"
+            fill="#FFF7ED"
+            stroke="#F472B6"
+            strokeWidth="2"
+          />
+          <circle cx="27" cy="33" r="2.2" fill="#1E1B4B" />
+          <circle cx="37" cy="33" r="2.2" fill="#1E1B4B" />
+          <circle cx="23" cy="36" r="2.5" fill="#FB7185" opacity="0.7" />
+          <circle cx="41" cy="36" r="2.5" fill="#FB7185" opacity="0.7" />
+        </>
+      )}
+      {id === "balance" && (
+        <>
+          <rect x="8" y="8" width="48" height="48" rx="12" fill="#1E1B4B" />
+          <polygon points="32,36 22,50 42,50" fill="#F59E0B" />
+          <line
+            x1="12"
+            y1="31"
+            x2="52"
+            y2="39"
+            stroke="#E2E8F0"
+            strokeWidth="4"
+            strokeLinecap="round"
+          />
+          <circle
+            cx="19"
+            cy="23"
+            r="6"
+            fill="#FFF7ED"
+            stroke="#7C2D12"
+            strokeWidth="1.6"
+          />
+          <circle
+            cx="44"
+            cy="28"
+            r="7.5"
+            fill="#FDE68A"
+            stroke="#92400E"
+            strokeWidth="1.6"
+          />
+        </>
+      )}
+      {id === "climbshare" && (
+        <>
+          <rect x="8" y="8" width="48" height="48" rx="12" fill="#0F172A" />
+          <rect x="18" y="20" width="8" height="8" fill="#F59E0B" />
+          <rect x="38" y="20" width="8" height="8" fill="#F59E0B" />
+          <rect x="18" y="28" width="28" height="16" rx="3" fill="#FDE68A" />
+          <rect x="24" y="33" width="4" height="4" fill="#0F172A" />
+          <rect x="36" y="33" width="4" height="4" fill="#0F172A" />
         </>
       )}
     </svg>
