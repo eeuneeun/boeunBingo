@@ -8,7 +8,7 @@ import React, {
   useState,
 } from "react";
 
-type Side = "cho" | "han"; // cho: 초(하단, 붉은 테두리), han: 한(상단, 청록 테두리)
+type Side = "cho" | "han"; // cho: 초(하단), han: 한(상단)
 type PieceKind = "gung" | "cha" | "po" | "ma" | "sang" | "sa" | "jol";
 type Mode = "ai" | "pvp";
 
@@ -154,12 +154,6 @@ const PALACE_DIAGONALS: readonly [number, number][][] = [
   ],
 ];
 
-function canPalaceDiag(r1: number, c1: number, r2: number, c2: number) {
-  return PALACE_DIAGONALS.some(
-    ([a, b]) => a[0] === r1 && a[1] === c1 && b[0] === r2 && b[1] === c2,
-  );
-}
-
 function getPseudoMoves(
   board: (Piece | null)[][],
   r: number,
@@ -275,7 +269,6 @@ function getPseudoMoves(
         nc += dc;
       }
     }
-    // 궁성 대각선 포 넘기
     for (const [a, b] of PALACE_DIAGONALS) {
       if (a[0] === r && a[1] === c) {
         const mid = board[b[0]][b[1]];
@@ -360,7 +353,6 @@ function isInCheck(board: (Piece | null)[][], side: Side): boolean {
   return false;
 }
 
-/** 기물별 입체 고양이 장기말 SVG (그라데이션·볼터치·소품 강화) */
 function CatJanggiPieceSvg({
   piece,
   size = 44,
@@ -421,21 +413,17 @@ function CatJanggiPieceSvg({
         </radialGradient>
       </defs>
 
-      {/* 팔각형 장기말 하단 두께 그림자 */}
       <polygon
         points="20,9 44,9 58,23 58,47 44,61 20,61 6,47 6,23"
         fill="#0F172A"
         opacity="0.28"
       />
-
-      {/* 팔각형 장기말 몸체 */}
       <polygon
         points="20,6 44,6 58,20 58,44 44,58 20,58 6,44 6,20"
         fill={`url(#${woodGradId})`}
         stroke={ringStroke}
         strokeWidth="3.2"
       />
-      {/* 안쪽 얇은 광택 테두리 */}
       <polygon
         points="21,9.5 43,9.5 54.5,21 54.5,43 43,54.5 21,54.5 9.5,43 9.5,21"
         fill="none"
@@ -444,7 +432,6 @@ function CatJanggiPieceSvg({
         opacity="0.7"
       />
 
-      {/* 고양이 귀 + 속귀 */}
       <path
         d="M16 25 L19 11 L29 20 Z"
         fill={pal.ear}
@@ -462,7 +449,6 @@ function CatJanggiPieceSvg({
       <path d="M19.5 22 L21 15 L26 19.5 Z" fill="#FDA4AF" opacity="0.9" />
       <path d="M44.5 22 L43 15 L38 19.5 Z" fill="#FDA4AF" opacity="0.9" />
 
-      {/* 궁: 입체 황금 왕관 */}
       {piece.kind === "gung" && (
         <g>
           <path
@@ -477,7 +463,6 @@ function CatJanggiPieceSvg({
         </g>
       )}
 
-      {/* 고양이 얼굴 베이스 (입체 방사형 그라데이션) */}
       <ellipse
         cx="32"
         cy="33"
@@ -487,7 +472,6 @@ function CatJanggiPieceSvg({
         stroke="#334155"
         strokeWidth="1.6"
       />
-      {/* 이마 상단 하이라이트 */}
       <ellipse
         cx="28"
         cy="23.5"
@@ -497,9 +481,7 @@ function CatJanggiPieceSvg({
         opacity="0.48"
       />
 
-      {/* 기물별 개성 포인트 */}
       {piece.kind === "cha" && (
-        // 턱시도 돌격 바이저·눈썹
         <path
           d="M18 26.5 L28 29 M46 26.5 L36 29"
           stroke="#0F172A"
@@ -508,7 +490,6 @@ function CatJanggiPieceSvg({
         />
       )}
       {piece.kind === "po" && (
-        // 점박이 냥이 무늬
         <g fill="#475569" opacity="0.85">
           <circle cx="23" cy="26" r="2.8" />
           <circle cx="42" cy="35" r="3.1" />
@@ -516,7 +497,6 @@ function CatJanggiPieceSvg({
         </g>
       )}
       {piece.kind === "ma" && (
-        // 치즈 냥이 이마 줄무늬 (고등어/갈기 느낌)
         <g
           stroke="#92400E"
           strokeWidth="2.2"
@@ -529,7 +509,6 @@ function CatJanggiPieceSvg({
         </g>
       )}
       {piece.kind === "sang" && (
-        // 삼색 냥이 앞머리 반점
         <g>
           <path
             d="M24 20 Q32 27 40 20 Q36 18 32 18.5 Q28 18 24 20 Z"
@@ -540,7 +519,6 @@ function CatJanggiPieceSvg({
         </g>
       )}
       {piece.kind === "sa" && (
-        // 호위 무사 뱅갈 줄무늬 & 단호한 눈썹
         <g stroke="#7C2D12" strokeWidth="2.1" strokeLinecap="round">
           <path d="M18 31 H23" />
           <path d="M41 31 H46" />
@@ -548,7 +526,6 @@ function CatJanggiPieceSvg({
         </g>
       )}
       {piece.kind === "jol" && (
-        // 꼬마 냥이 머리띠
         <path
           d="M18 26 Q32 22 46 26"
           fill="none"
@@ -558,13 +535,11 @@ function CatJanggiPieceSvg({
         />
       )}
 
-      {/* 초롱초롱한 눈 + 반짝이 하이라이트 */}
       <circle cx="26.5" cy="32.5" r="2.6" fill="#0F172A" />
       <circle cx="37.5" cy="32.5" r="2.6" fill="#0F172A" />
       <circle cx="27.3" cy="31.5" r="0.95" fill="#FFFFFF" />
       <circle cx="38.3" cy="31.5" r="0.95" fill="#FFFFFF" />
 
-      {/* 볼터치 */}
       <ellipse
         cx="21"
         cy="36.5"
@@ -582,7 +557,6 @@ function CatJanggiPieceSvg({
         opacity="0.52"
       />
 
-      {/* 코 & 수염 */}
       <path d="M30.5 35.2 L33.5 35.2 L32 37.2 Z" fill={pal.nose} />
       <path
         d="M14 35 H19.5 M14.5 38 H19.5 M44.5 35 H50 M44.5 38 H49.5"
@@ -592,7 +566,6 @@ function CatJanggiPieceSvg({
         opacity="0.7"
       />
 
-      {/* 장기 기물 글자 배지 */}
       <rect
         x="21"
         y="42"
@@ -617,7 +590,6 @@ function CatJanggiPieceSvg({
   );
 }
 
-/** 노-이모지 SVG: 스피커 */
 function SoundIcon({
   on,
   className = "h-4 w-4",
@@ -738,7 +710,6 @@ export default function CatJanggi() {
     [board, playSound],
   );
 
-  // 한나라 AI 턴
   useEffect(() => {
     if (winner || mode !== "ai" || turn !== "han") return;
     aiTimerRef.current = window.setTimeout(() => {
@@ -819,7 +790,6 @@ export default function CatJanggi() {
 
   return (
     <div className="safari-scroll-guard flex min-h-[calc(100dvh-100px)] w-full flex-col items-center gap-2.5 overflow-y-auto bg-[#1B120C] px-2.5 py-3 text-amber-50 select-none">
-      {/* HUD */}
       <div className="flex w-full max-w-[540px] flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-500/30 bg-[#2C1E14] px-3.5 py-2 text-xs sm:text-sm font-bold">
         <span className="text-amber-200">{banner}</span>
         <div className="flex items-center gap-1.5">
@@ -856,9 +826,7 @@ export default function CatJanggi() {
         </div>
       </div>
 
-      {/* 9x10 장기판 */}
       <div className="relative aspect-[9/10] w-full max-w-[540px] overflow-hidden rounded-3xl border-4 border-[#5C3A21] bg-[#E6BE8A] p-2 shadow-2xl">
-        {/* 장기판 격자 & 궁성 대각선 SVG */}
         <svg
           viewBox="0 0 900 1000"
           className="pointer-events-none absolute inset-2 h-[calc(100%-16px)] w-[calc(100%-16px)]"
@@ -886,7 +854,6 @@ export default function CatJanggi() {
               strokeWidth="4"
             />
           ))}
-          {/* 한나라 궁성 대각선 */}
           <line
             x1="350"
             y1="50"
@@ -903,7 +870,6 @@ export default function CatJanggi() {
             stroke="#4A2E1B"
             strokeWidth="3.5"
           />
-          {/* 초나라 궁성 대각선 */}
           <line
             x1="350"
             y1="750"
@@ -922,7 +888,6 @@ export default function CatJanggi() {
           />
         </svg>
 
-        {/* 착수 그리드 */}
         <div
           className="relative z-10 grid h-full w-full"
           style={{
@@ -944,16 +909,16 @@ export default function CatJanggi() {
                 >
                   {isValid && (
                     <span
-                      className={`absolute h-4 w-4 rounded-full ${
+                      className={`pointer-events-none absolute z-20 h-4 w-4 rounded-full shadow ${
                         piece
-                          ? "ring-4 ring-rose-500"
-                          : "bg-emerald-500/80 ring-2 ring-white"
+                          ? "ring-4 ring-rose-500 bg-rose-500/35"
+                          : "bg-emerald-500 ring-2 ring-white"
                       }`}
                     />
                   )}
                   {piece && (
                     <div
-                      className={`transition-transform ${
+                      className={`relative z-10 transition-transform ${
                         isSel
                           ? "scale-115 ring-2 ring-amber-300 rounded-2xl"
                           : ""
@@ -969,7 +934,7 @@ export default function CatJanggi() {
         </div>
 
         {winner && (
-          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-slate-950/80 p-4 text-center backdrop-blur-[2px]">
+          <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-slate-950/80 p-4 text-center backdrop-blur-[2px]">
             <CatJanggiPieceSvg
               piece={{ id: "win", side: winner, kind: "gung" }}
               size={72}
