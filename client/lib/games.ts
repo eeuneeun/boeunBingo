@@ -67,7 +67,10 @@ export type GameMarkId =
   | "floorlift"
   | "churusort"
   | "yarnweave"
-  | "spoolstation";
+  | "spoolstation"
+  | "martrush"
+  | "gomoku"
+  | "janggi";
 
 export interface GameInfo {
   id: string;
@@ -724,5 +727,35 @@ export const GAMES: GameInfo[] = [
     tags: ["혼자서", "관제", "퍼즐", "SVG"],
     status: "live",
     mark: "spoolstation",
+  },
+  {
+    id: "martrush",
+    name: "냥이 편의점 바코드 러시",
+    href: "/cat-mart-rush",
+    tagline:
+      "초록 스캔 존 타이밍에 맞춰 1+1 상품과 봉투 요청을 처리하는 리듬 계산 게임",
+    tags: ["리듬", "타이쿤"],
+    status: "live",
+    mark: "martrush",
+  },
+  {
+    id: "gomoku",
+    name: "냥이 오목",
+    href: "/cat-gomoku",
+    tagline:
+      "흑냥이와 백냥이 바둑돌로 15x15 원목 바둑판에서 겨루는 AI·2인용 오목 게임",
+    tags: ["보드", "AI대전"],
+    status: "live",
+    mark: "gomoku",
+  },
+  {
+    id: "janggi",
+    name: "고양이 장기",
+    href: "/cat-janggi",
+    tagline:
+      "궁·차·포·마·상·사·졸을 각기 다른 고양이로 표현한 9x10 AI·2인용 장기 게임",
+    tags: ["보드", "전략"],
+    status: "live",
+    mark: "janggi",
   },
 ];

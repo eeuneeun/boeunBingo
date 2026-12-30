@@ -73,6 +73,9 @@ const FROM: Record<GameMarkId, [string, string]> = {
   churusort: ["#d0b5ff", "#e293ff"],
   yarnweave: ["#75ccdf", "#fcbeab"],
   spoolstation: ["#bdbcfb", "#f7abfc"],
+  martrush: ["#75df85", "#bb77ff"],
+  gomoku: ["#538fa0", "#39cafa"],
+  janggi: ["#c9ffc2", "#ffa7ff"],
 };
 
 // 16×16 도트 고양이 (K 윤곽, L 털, W 눈빛, P 몸, R 목도리)
@@ -3353,6 +3356,149 @@ export default function GameMark({
       )}
       {id === "yarnweave" && <YarnWeaveMark />}
       {id === "spoolstation" && <SpoolStationMark />}
+      {id === "martrush" && (
+        <svg
+          viewBox="0 0 64 64"
+          fill="none"
+          className="h-10 w-10"
+          role="img"
+          aria-label="냥이 편의점 바코드 러시 아이콘"
+        >
+          <rect width="64" height="64" rx="16" fill="#0F172A" />
+          {/* 상단 편의점 컬러 띠 */}
+          <path d="M12 14h13v5H12z" fill="#34D399" />
+          <path d="M25 14h14v5H25z" fill="#F8FAFC" />
+          <path d="M39 14h13v5H39z" fill="#FB923C" />
+          {/* 바코드 카드 */}
+          <rect x="12" y="24" width="40" height="24" rx="5" fill="#F8FAFC" />
+          <rect x="16" y="28" width="2.5" height="16" fill="#0F172A" />
+          <rect x="21" y="28" width="4" height="16" fill="#0F172A" />
+          <rect x="28" y="28" width="2" height="16" fill="#0F172A" />
+          <rect x="33" y="28" width="4.5" height="16" fill="#0F172A" />
+          <rect x="41" y="28" width="2.5" height="16" fill="#0F172A" />
+          <rect x="46" y="28" width="2" height="16" fill="#0F172A" />
+          {/* 골든 스캔 존 + 레이저 */}
+          <rect
+            x="29"
+            y="25"
+            width="6"
+            height="22"
+            rx="1.5"
+            fill="#4ADE80"
+            opacity="0.45"
+          />
+          <line
+            x1="32"
+            y1="21"
+            x2="32"
+            y2="51"
+            stroke="#EF4444"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          />
+          {/* 1+1 배지 */}
+          <rect
+            x="38"
+            y="42"
+            width="18"
+            height="12"
+            rx="4"
+            fill="#F59E0B"
+            stroke="#0F172A"
+            strokeWidth="1.5"
+          />
+          <text
+            x="47"
+            y="50.5"
+            textAnchor="middle"
+            fill="#0F172A"
+            fontSize="7.5"
+            fontWeight="900"
+          >
+            1+1
+          </text>
+        </svg>
+      )}
+      {id === "gomoku" && (
+        <>
+          <svg
+            viewBox="0 0 64 64"
+            fill="none"
+            role="img"
+            aria-label="냥이 오목 아이콘"
+          >
+            <rect width="64" height="64" rx="16" fill="#5C3A21" />
+            <rect x="8" y="8" width="48" height="48" rx="12" fill="#E3B56E" />
+            {/* 바둑판 격자 */}
+            <path
+              d="M20 14v36M32 14v36M44 14v36M14 20h36M14 32h36M14 44h36"
+              stroke="#4A2E1B"
+              strokeWidth="2"
+            />
+            {/* 흑냥이 바둑돌 */}
+            <circle
+              cx="20"
+              cy="44"
+              r="9.5"
+              fill="#0F172A"
+              stroke="#475569"
+              strokeWidth="1.5"
+            />
+            <path d="M14 38l3 4h6l3-4-1 7H15l-1-7Z" fill="#1E293B" />
+            <circle cx="18" cy="41.5" r="1.3" fill="#FDE047" />
+            <circle cx="22" cy="41.5" r="1.3" fill="#FDE047" />
+            {/* 백냥이 바둑돌 */}
+            <circle
+              cx="44"
+              cy="20"
+              r="9.5"
+              fill="#FFFBEB"
+              stroke="#92400E"
+              strokeWidth="1.5"
+            />
+            <path d="M38 14l3 4h6l3-4-1 7H39l-1-7Z" fill="#FEF3C7" />
+            <circle cx="42" cy="17.5" r="1.3" fill="#1E1B4B" />
+            <circle cx="46" cy="17.5" r="1.3" fill="#1E1B4B" />
+            {/* 승리 포인트 링 */}
+            <circle
+              cx="32"
+              cy="32"
+              r="4.5"
+              stroke="#10B981"
+              strokeWidth="2.5"
+            />
+          </svg>
+        </>
+      )}
+      {id === "janggi" && (
+        <>
+          <svg
+            viewBox="0 0 64 64"
+            fill="none"
+            role="img"
+            aria-label="고양이 장기 아이콘"
+          >
+            <rect width="64" height="64" rx="16" fill="#4A2E1B" />
+            <rect x="8" y="8" width="48" height="48" rx="12" fill="#E6BE8A" />
+            <path
+              d="M16 16h32v32H16zM32 16v32M16 32h32M22 16l20 16M42 16L22 32M22 48l20-16M42 48L22 32"
+              stroke="#5C3A21"
+              strokeWidth="1.6"
+            />
+            <circle
+              cx="32"
+              cy="32"
+              r="14"
+              fill="#FFFBEB"
+              stroke="#DC2626"
+              strokeWidth="2.5"
+            />
+            <path d="M24 25l3 4h10l3-4-1.5 8h-13L24 25Z" fill="#F59E0B" />
+            <circle cx="29" cy="30" r="1.6" fill="#0F172A" />
+            <circle cx="35" cy="30" r="1.6" fill="#0F172A" />
+          </svg>
+        </>
+      )}
     </svg>
   );
 }

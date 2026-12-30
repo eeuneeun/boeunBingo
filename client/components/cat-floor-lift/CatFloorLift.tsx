@@ -123,11 +123,10 @@ const ROUND_SEC = 80;
 const BEST_KEY = "cat_floor_lift_best_v5";
 const GUIDE_HIDE_KEY = "cat_floor_lift_hide_guide_v5";
 
-// 세로 길이를 590으로 늘려 대기 냥이 잘림 방지
 const VB_W = 640;
 const VB_H = 590;
 const ROOF_H = 44;
-const FLOOR_STEP = (VB_H - ROOF_H - 16) / 5; // 106
+const FLOOR_STEP = (VB_H - ROOF_H - 16) / 5;
 
 function floorToCenterRatio(floor: number): number {
   const idx = FLOORS.indexOf(floor as (typeof FLOORS)[number]);
@@ -260,13 +259,15 @@ function makeLobbyCat(id: number, seed: number, useRandom: boolean): LiftCat {
   };
 }
 
-/** 관악 냥이 아파트 단면도 배경 SVG (정차 층은 얇은 테두리로만 구분해 가독성 유지) */
+/** 관악 냥이 아파트 단면도 배경 SVG + 좌우 슬라이딩 도어 연출 */
 function ApartmentBackdrop({
   liftPosRatio,
+  doorOpenRatio,
   targetFloor,
   dragDx,
 }: {
   liftPosRatio: number;
+  doorOpenRatio: number;
   targetFloor: number;
   dragDx: number;
 }) {
@@ -278,6 +279,13 @@ function ApartmentBackdrop({
     ROOF_H + 4,
     Math.min(VB_H - carH - 8, carCenterY - carH / 2),
   );
+
+  const carX = 248;
+  const carW = 144;
+  const doorInnerX = carX + 4;
+  const doorInnerW = carW - 8;
+  const halfDoorW = doorInnerW / 2;
+  const slideOffset = halfDoorW * 0.86 * doorOpenRatio;
 
   return (
     <svg
@@ -346,7 +354,7 @@ function ApartmentBackdrop({
         strokeDasharray="5 4"
       />
 
-      {/* 층별 좌·우 복도 (정차 층은 어두운 배경 유지 + 테두리만 강조) */}
+      {/* 층별 좌·우 복도 */}
       {FLOORS.map((floor, idx) => {
         const y = ROOF_H + idx * FLOOR_STEP;
         const h = FLOOR_STEP - 8;
@@ -399,9 +407,9 @@ function ApartmentBackdrop({
 
       {/* 실제 움직이는 엘리베이터 카 */}
       <rect
-        x="248"
+        x={carX}
         y={carY}
-        width="144"
+        width={carW}
         height={carH}
         rx="12"
         fill="#0F172A"
@@ -417,6 +425,49 @@ function ApartmentBackdrop({
         fill="#FDE047"
         opacity="0.9"
       />
+
+      {/* 좌·우 슬라이딩 도어 (도착 시 양옆으로 부드럽게 열림) */}
+      <g opacity={Math.max(0.18, 1 - doorOpenRatio * 0.72)}>
+        <rect
+          x={doorInnerX - slideOffset}
+          y={carY + 14}
+          width={halfDoorW}
+          height={carH - 18}
+          rx="5"
+          fill="#334155"
+          stroke="#94A3B8"
+          strokeWidth="1.5"
+        />
+        <line
+          x1={doorInnerX + halfDoorW - 8 - slideOffset}
+          y1={carY + 26}
+          x2={doorInnerX + halfDoorW - 8 - slideOffset}
+          y2={carY + carH - 14}
+          stroke="#FBBF24"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+        />
+
+        <rect
+          x={doorInnerX + halfDoorW + slideOffset}
+          y={carY + 14}
+          width={halfDoorW}
+          height={carH - 18}
+          rx="5"
+          fill="#334155"
+          stroke="#94A3B8"
+          strokeWidth="1.5"
+        />
+        <line
+          x1={doorInnerX + halfDoorW + 8 + slideOffset}
+          y1={carY + 26}
+          x2={doorInnerX + halfDoorW + 8 + slideOffset}
+          y2={carY + carH - 14}
+          stroke="#FBBF24"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+        />
+      </g>
     </svg>
   );
 }
@@ -428,6 +479,7 @@ export default function CatFloorLift() {
 
   const [liftFloor, setLiftFloor] = useState(1);
   const [liftPosRatio, setLiftPosRatio] = useState(() => floorToCenterRatio(1));
+  const [doorOpenRatio, setDoorOpenRatio] = useState(1);
   const [cabin, setCabin] = useState<LiftCat[]>([]);
   const [hallways, setHallways] = useState<HallwayCat[]>([]);
   const [lobbyQueue, setLobbyQueue] = useState<LiftCat[]>(() => [
@@ -447,6 +499,7 @@ export default function CatFloorLift() {
   const phaseRef = useRef<Phase>("title");
   const liftRef = useRef(1);
   const liftPosRef = useRef(floorToCenterRatio(1));
+  const doorOpenRef = useRef(1);
   const cabinRef = useRef<LiftCat[]>([]);
   const hallwayRef = useRef<HallwayCat[]>([]);
   const lobbyRef = useRef<LiftCat[]>(lobbyQueue);
@@ -497,6 +550,7 @@ export default function CatFloorLift() {
     };
   }, []);
 
+  // 엘리베이터 상하 이동 + 도착 시 좌우 슬라이딩 도어 부드러운 개폐
   useEffect(() => {
     let rafId = 0;
     let last = performance.now();
@@ -507,10 +561,20 @@ export default function CatFloorLift() {
 
       const targetRatio = floorToCenterRatio(liftRef.current);
       const diff = targetRatio - liftPosRef.current;
+      let nextPos = liftPosRef.current;
       if (Math.abs(diff) > 0.0005) {
-        const nextPos = liftPosRef.current + diff * Math.min(1, dt * 11);
+        nextPos = liftPosRef.current + diff * Math.min(1, dt * 11);
         liftPosRef.current = nextPos;
         setLiftPosRatio(nextPos);
+      }
+
+      const arrived = Math.abs(targetRatio - nextPos) < 0.012;
+      const targetDoor = arrived ? 1 : 0;
+      const doorDiff = targetDoor - doorOpenRef.current;
+      if (Math.abs(doorDiff) > 0.002) {
+        const nextDoor = doorOpenRef.current + doorDiff * Math.min(1, dt * 9.5);
+        doorOpenRef.current = nextDoor;
+        setDoorOpenRatio(nextDoor);
       }
 
       rafId = window.requestAnimationFrame(tick);
@@ -610,6 +674,7 @@ export default function CatFloorLift() {
     lobbyRef.current = freshLobby;
     liftRef.current = 1;
     liftPosRef.current = floorToCenterRatio(1);
+    doorOpenRef.current = 1;
     scoreRef.current = 0;
     completedRef.current = 0;
 
@@ -618,6 +683,7 @@ export default function CatFloorLift() {
     setLobbyQueue(freshLobby);
     setLiftFloor(1);
     setLiftPosRatio(floorToCenterRatio(1));
+    setDoorOpenRatio(1);
     setScore(0);
     setCompleted(0);
     setTimeLeft(ROUND_SEC);
@@ -634,8 +700,13 @@ export default function CatFloorLift() {
     (targetFloor: number) => {
       if (phaseRef.current !== "play") return;
       const f = Math.max(1, Math.min(5, targetFloor));
+      const changed = liftRef.current !== f;
       liftRef.current = f;
       setLiftFloor(f);
+      if (changed) {
+        doorOpenRef.current = 0;
+        setDoorOpenRatio(0);
+      }
 
       if (f === 1) {
         const remaining: LiftCat[] = [];
@@ -939,10 +1010,11 @@ export default function CatFloorLift() {
         </div>
       </div>
 
-      {/* 아파트 단면도 스테이지 (세로 길이 확대) */}
+      {/* 아파트 단면도 스테이지 */}
       <div className="relative aspect-[640/590] min-h-[480px] w-full max-w-[640px] overflow-hidden rounded-3xl border-2 border-slate-700 shadow-2xl">
         <ApartmentBackdrop
           liftPosRatio={liftPosRatio}
+          doorOpenRatio={doorOpenRatio}
           targetFloor={activeTargetFloor}
           dragDx={drag?.dx ?? 0}
         />
@@ -964,7 +1036,6 @@ export default function CatFloorLift() {
                 style={{ top: `${topPct}%`, transform: "translateY(-50%)" }}
                 className="absolute inset-x-2 sm:inset-x-3 flex items-center justify-between gap-1"
               >
-                {/* 좌측 복도 / 1F 로비 */}
                 <div className="pointer-events-auto flex w-[35%] items-center justify-start gap-1.5">
                   {floor === 1 ? (
                     <div className="flex flex-wrap items-center gap-1">
@@ -1016,7 +1087,6 @@ export default function CatFloorLift() {
                   )}
                 </div>
 
-                {/* 중앙 층 호출 버튼 */}
                 <button
                   type="button"
                   disabled={phase !== "play"}
@@ -1030,7 +1100,6 @@ export default function CatFloorLift() {
                   {floor}F
                 </button>
 
-                {/* 우측 복도 / 1F 하차존 */}
                 <div className="pointer-events-auto flex w-[35%] items-center justify-end gap-1.5">
                   {floor === 1 ? (
                     <span className="rounded-xl bg-slate-950/90 px-2.5 py-1.5 text-xs font-black text-emerald-300 ring-1 ring-emerald-400/60">
@@ -1069,17 +1138,22 @@ export default function CatFloorLift() {
           })}
         </div>
 
-        {/* 움직이는 엘리베이터 카 내부 승객 (각 냥이 뒤 불투명 배경 적용) */}
+        {/* 움직이는 엘리베이터 카 내부 승객 (도어 개폐 연동) */}
         <div
           style={{
             top: `${liftPosRatio * 100}%`,
             transform: "translate(-50%, -50%)",
+            opacity: Math.max(0.2, doorOpenRatio),
           }}
-          className="pointer-events-auto absolute left-1/2 z-20 flex w-[138px] items-center justify-center gap-1 px-1"
+          className="pointer-events-auto absolute left-1/2 z-20 flex w-[138px] items-center justify-center gap-1 px-1 transition-opacity duration-150"
         >
           {cabin.length === 0 ? (
             <span className="rounded-lg bg-slate-950/95 px-2.5 py-1 text-[11px] font-black text-amber-300 ring-1 ring-amber-400/50">
-              {liftFloor === 1 ? "1F 탑승" : `${liftFloor}F`}
+              {doorOpenRatio < 0.45
+                ? "이동 중…"
+                : liftFloor === 1
+                  ? "1F 탑승"
+                  : `${liftFloor}F`}
             </span>
           ) : (
             cabin.map((cat) => (
