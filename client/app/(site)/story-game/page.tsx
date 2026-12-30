@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import AuthForm from "@/components/AuthForm";
 import { BrandLockup } from "@/components/Logo";
-import { useGameSocket } from "@/public/hooks/useGameSocket";
+import { useGameSocket } from "@/hooks/useGameSocket";
 import { request, socket } from "@/lib/socket";
 import { useAuth } from "@/store/authStore";
 import { useGame } from "@/store/gameStore";

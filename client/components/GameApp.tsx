@@ -3,7 +3,7 @@
 import Lobby from "@/components/Lobby";
 import Play from "@/components/Play";
 import Setup from "@/components/Setup";
-import { useGameSocket } from "@/public/hooks/useGameSocket";
+import { useGameSocket } from "@/hooks/useGameSocket";
 import { request } from "@/lib/socket";
 import { useAuth } from "@/store/authStore";
 import { useGame } from "@/store/gameStore";
