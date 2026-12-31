@@ -70,7 +70,8 @@ export type GameMarkId =
   | "spoolstation"
   | "martrush"
   | "gomoku"
-  | "janggi";
+  | "janggi"
+  | "laundry";
 
 export interface GameInfo {
   id: string;
@@ -757,5 +758,15 @@ export const GAMES: GameInfo[] = [
     tags: ["보드", "전략"],
     status: "live",
     mark: "janggi",
+  },
+  {
+    id: "laundry",
+    name: "냥이 옥상 빨래 걷기",
+    href: "/cat-laundry-catch",
+    tagline:
+      "건조도 타이밍·바람·방수포·세트 조합을 관리하며 20x20 픽셀 냥이와 옥상 빨래를 걷는 전략 퍼즐",
+    tags: ["전략", "픽셀"],
+    status: "live",
+    mark: "laundry",
   },
 ];

@@ -76,6 +76,7 @@ const FROM: Record<GameMarkId, [string, string]> = {
   martrush: ["#75df85", "#bb77ff"],
   gomoku: ["#538fa0", "#39cafa"],
   janggi: ["#c9ffc2", "#ffa7ff"],
+  laundry: ["#ecffd5", "#c5bff6"],
 };
 
 // 16×16 도트 고양이 (K 윤곽, L 털, W 눈빛, P 몸, R 목도리)
@@ -3496,6 +3497,51 @@ export default function GameMark({
             <path d="M24 25l3 4h10l3-4-1.5 8h-13L24 25Z" fill="#F59E0B" />
             <circle cx="29" cy="30" r="1.6" fill="#0F172A" />
             <circle cx="35" cy="30" r="1.6" fill="#0F172A" />
+          </svg>
+        </>
+      )}
+      {id === "laundry" && (
+        <>
+          <svg
+            viewBox="0 0 64 64"
+            fill="none"
+            role="img"
+            aria-label="냥이 옥상 빨래 걷기 아이콘"
+          >
+            <rect width="64" height="64" rx="16" fill="#0F172A" />
+            {/* 노을 하늘 & 옥상 난간 */}
+            <rect x="6" y="8" width="52" height="34" rx="10" fill="#1E293B" />
+            <rect x="6" y="42" width="52" height="16" fill="#334155" />
+            {/* 빨랫줄 */}
+            <path
+              d="M8 20 Q32 28 56 20"
+              stroke="#CBD5E1"
+              strokeWidth="2"
+              strokeDasharray="3 2"
+            />
+            {/* 픽셀 티셔츠 */}
+            <path
+              d="M14 23h4v3h6v-3h4v12H14V23Z"
+              fill="#38BDF8"
+              stroke="#0F172A"
+              strokeWidth="1.5"
+            />
+            {/* 픽셀 양말 */}
+            <path
+              d="M36 23h6v9l5 3-3 5-8-4V23Z"
+              fill="#FDE047"
+              stroke="#0F172A"
+              strokeWidth="1.5"
+            />
+            {/* 픽셀 냥이 귀 실루엣 */}
+            <path
+              d="M22 54v-6l3-3 2 2h10l2-2 3 3v6H22Z"
+              fill="#FDBA74"
+              stroke="#0F172A"
+              strokeWidth="1.5"
+            />
+            <circle cx="29" cy="49" r="1.4" fill="#0F172A" />
+            <circle cx="35" cy="49" r="1.4" fill="#0F172A" />
           </svg>
         </>
       )}
