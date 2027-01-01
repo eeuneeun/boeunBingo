@@ -71,7 +71,8 @@ export type GameMarkId =
   | "martrush"
   | "gomoku"
   | "janggi"
-  | "laundry";
+  | "laundry"
+  | "recycle";
 
 export interface GameInfo {
   id: string;
@@ -768,5 +769,15 @@ export const GAMES: GameInfo[] = [
     tags: ["전략", "픽셀"],
     status: "live",
     mark: "laundry",
+  },
+  {
+    id: "recycle",
+    name: "냥이 분리수거 슈터",
+    href: "/cat-recycle-sort",
+    tagline:
+      "오염된 쓰레기를 물대포로 헹구고 위험물을 격리하며 4종 수거함에 조준 발사하는 픽셀 슈터",
+    tags: ["슈터", "픽셀"],
+    status: "live",
+    mark: "recycle",
   },
 ];

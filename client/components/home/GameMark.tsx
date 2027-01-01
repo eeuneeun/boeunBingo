@@ -77,6 +77,7 @@ const FROM: Record<GameMarkId, [string, string]> = {
   gomoku: ["#538fa0", "#39cafa"],
   janggi: ["#c9ffc2", "#ffa7ff"],
   laundry: ["#ecffd5", "#c5bff6"],
+  recycle: ["#bce8fb", "#bd8bf7"],
 };
 
 // 16×16 도트 고양이 (K 윤곽, L 털, W 눈빛, P 몸, R 목도리)
@@ -3544,6 +3545,46 @@ export default function GameMark({
             <circle cx="35" cy="49" r="1.4" fill="#0F172A" />
           </svg>
         </>
+      )}
+      {id === "recycle" && (
+        <svg
+          viewBox="0 0 64 64"
+          fill="none"
+          role="img"
+          aria-label="냥이 분리수거 슈터 아이콘"
+        >
+          <rect width="64" height="64" rx="16" fill="#09131C" />
+          {/* 조준선 & 순환 링 */}
+          <circle
+            cx="32"
+            cy="30"
+            r="18"
+            stroke="#34D399"
+            strokeWidth="2.5"
+            strokeDasharray="6 4"
+          />
+          <path
+            d="M32 7v7M32 46v7M9 30h7M48 30h7"
+            stroke="#38BDF8"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          />
+          {/* 픽셀 냥이 사수 */}
+          <path
+            d="M19 36v-8l4-5 3 4h12l3-4 4 5v8l-4 7H23l-4-7Z"
+            fill="#FDE68A"
+            stroke="#0F172A"
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          <circle cx="27" cy="33" r="2" fill="#0F172A" />
+          <circle cx="37" cy="33" r="2" fill="#0F172A" />
+          {/* 4종 수거함 컬러 바 */}
+          <rect x="12" y="50" width="9" height="6" rx="1.5" fill="#38BDF8" />
+          <rect x="22.5" y="50" width="9" height="6" rx="1.5" fill="#34D399" />
+          <rect x="33" y="50" width="9" height="6" rx="1.5" fill="#FBBF24" />
+          <rect x="43.5" y="50" width="9" height="6" rx="1.5" fill="#FB7185" />
+        </svg>
       )}
     </svg>
   );
