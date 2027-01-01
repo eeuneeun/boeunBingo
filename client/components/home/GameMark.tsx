@@ -78,6 +78,7 @@ const FROM: Record<GameMarkId, [string, string]> = {
   janggi: ["#c9ffc2", "#ffa7ff"],
   laundry: ["#ecffd5", "#c5bff6"],
   recycle: ["#bce8fb", "#bd8bf7"],
+  nonogram: ["#ffd6b6", "#9effb5"],
 };
 
 // 16×16 도트 고양이 (K 윤곽, L 털, W 눈빛, P 몸, R 목도리)
@@ -3584,6 +3585,41 @@ export default function GameMark({
           <rect x="22.5" y="50" width="9" height="6" rx="1.5" fill="#34D399" />
           <rect x="33" y="50" width="9" height="6" rx="1.5" fill="#FBBF24" />
           <rect x="43.5" y="50" width="9" height="6" rx="1.5" fill="#FB7185" />
+        </svg>
+      )}
+      {id === "nonogram" && (
+        <svg
+          viewBox="0 0 64 64"
+          fill="none"
+          role="img"
+          aria-label="냥이 네모로직 공방 아이콘"
+        >
+          <rect width="64" height="64" rx="16" fill="#0F172A" />
+          {/* 4x4 픽셀 네모로직 그리드 */}
+          <rect
+            x="12"
+            y="12"
+            width="40"
+            height="40"
+            rx="6"
+            fill="#1E293B"
+            stroke="#38BDF8"
+            strokeWidth="2.2"
+          />
+          {/* 고양이 귀 & 얼굴 픽셀 채움 */}
+          <rect x="16" y="16" width="8" height="8" rx="1.5" fill="#FBBF24" />
+          <rect x="40" y="16" width="8" height="8" rx="1.5" fill="#FBBF24" />
+          <rect x="16" y="26" width="8" height="8" rx="1.5" fill="#FDE68A" />
+          <rect x="26" y="26" width="12" height="8" rx="1.5" fill="#FDE68A" />
+          <rect x="40" y="26" width="8" height="8" rx="1.5" fill="#FDE68A" />
+          <rect x="16" y="36" width="32" height="8" rx="1.5" fill="#F59E0B" />
+          {/* X 표시 칸 */}
+          <path
+            d="M29 17l6 6m0-6l-6 6"
+            stroke="#64748B"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
         </svg>
       )}
     </svg>

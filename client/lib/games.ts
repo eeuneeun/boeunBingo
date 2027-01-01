@@ -72,7 +72,8 @@ export type GameMarkId =
   | "gomoku"
   | "janggi"
   | "laundry"
-  | "recycle";
+  | "recycle"
+  | "nonogram";
 
 export interface GameInfo {
   id: string;
@@ -779,5 +780,15 @@ export const GAMES: GameInfo[] = [
     tags: ["슈터", "픽셀"],
     status: "live",
     mark: "recycle",
+  },
+  {
+    id: "nonogram",
+    name: "냥이 네모로직 공방",
+    href: "/cat-nonogram",
+    tagline:
+      "행·열 숫자 힌트를 추리해 숨어 있는 픽셀 고양이와 간식 도안을 완성하는 노노그램 퍼즐",
+    tags: ["혼자서", "노노그램", "논리퍼즐", "도감"],
+    status: "live",
+    mark: "nonogram",
   },
 ];
