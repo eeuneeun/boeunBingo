@@ -79,6 +79,7 @@ const FROM: Record<GameMarkId, [string, string]> = {
   laundry: ["#ecffd5", "#c5bff6"],
   recycle: ["#bce8fb", "#bd8bf7"],
   nonogram: ["#ffd6b6", "#9effb5"],
+  warehouse: ["#a4d3ff", "#ffdca8"],
 };
 
 // 16×16 도트 고양이 (K 윤곽, L 털, W 눈빛, P 몸, R 목도리)
@@ -3621,6 +3622,95 @@ export default function GameMark({
             strokeLinecap="round"
           />
         </svg>
+      )}
+      {id === "warehouse" && (
+        <>
+          <svg
+            viewBox="0 0 64 64"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-label="냥냥 츄르 창고 마크"
+          >
+            {/* 배경 라운드 스퀘어 */}
+            <rect
+              x="4"
+              y="4"
+              width="56"
+              height="56"
+              rx="16"
+              fill="#140A2E"
+              stroke="#6D3DF5"
+              strokeWidth="3"
+            />
+
+            {/* 시안색 목표 발판 (하단 다이아몬드) */}
+            <polygon
+              points="32,46 50,51 32,56 14,51"
+              fill="#083344"
+              stroke="#22D3EE"
+              strokeWidth="2"
+              strokeDasharray="4 2"
+            />
+
+            {/* 고양이 귀 실루엣 (상단 포인트) */}
+            <path
+              d="M21 21 L24 10 L30 18 Z"
+              fill="#FF3D9A"
+              stroke="#FDE047"
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M43 21 L40 10 L34 18 Z"
+              fill="#FF3D9A"
+              stroke="#FDE047"
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+            />
+
+            {/* 중앙 츄르 상자 */}
+            <rect
+              x="17"
+              y="20"
+              width="30"
+              height="28"
+              rx="6"
+              fill="#F59E0B"
+              stroke="#FEF08A"
+              strokeWidth="2.6"
+            />
+
+            {/* 상자 X자 보강 선 */}
+            <line
+              x1="22"
+              y1="25"
+              x2="42"
+              y2="43"
+              stroke="#78350F"
+              strokeWidth="2.6"
+              strokeLinecap="round"
+            />
+            <line
+              x1="42"
+              y1="25"
+              x2="22"
+              y2="43"
+              stroke="#78350F"
+              strokeWidth="2.6"
+              strokeLinecap="round"
+            />
+
+            {/* 중앙 완료 포인트 */}
+            <circle
+              cx="32"
+              cy="34"
+              r="4"
+              fill="#10B981"
+              stroke="#ECFDF5"
+              strokeWidth="1.5"
+            />
+          </svg>
+        </>
       )}
     </svg>
   );

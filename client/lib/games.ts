@@ -73,7 +73,8 @@ export type GameMarkId =
   | "janggi"
   | "laundry"
   | "recycle"
-  | "nonogram";
+  | "nonogram"
+  | "warehouse";
 
 export interface GameInfo {
   id: string;
@@ -790,5 +791,15 @@ export const GAMES: GameInfo[] = [
     tags: ["혼자서", "노노그램", "논리퍼즐", "도감"],
     status: "live",
     mark: "nonogram",
+  },
+  {
+    id: "warehouse",
+    name: "냥냥 츄르 창고",
+    href: "/cat-warehouse",
+    tagline:
+      "상자를 당길 수 없는 소코반 규칙으로 모든 츄르 상자를 발판 위에 밀어 올리는 SVG 논리 퍼즐.",
+    tags: ["혼자서", "소코반", "퍼즐", "SVG"],
+    status: "live",
+    mark: "warehouse",
   },
 ];
